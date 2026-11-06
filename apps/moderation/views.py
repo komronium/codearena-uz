@@ -419,9 +419,6 @@ def submit(request, pk=None):
                         TestCase(problem=obj, input=i, expected=o, order=start + n)
                         for n, (i, o) in enumerate(zipped)
                     ])
-                if problem is not None and set(form.changed_data) & set(Problem.TRANSLATABLE):
-                    from apps.translations import service as translations
-                    translations.stale(obj)  # the original changed: the other language waits for an admin again
                 tests_changed = problem is not None and (formset.has_changed() or bool(zipped))
                 if tests_changed and obj.submissions.filter(verdict__in=Submission.TERMINAL).exists():
                     if request.POST.get("rejudge") == "1":
@@ -788,9 +785,6 @@ def plan_edit(request, pk=None):
     form = StudyPlanForm(request.POST or None, instance=plan)
     if request.method == "POST" and form.is_valid():
         plan = form.save()
-        if form.changed_data and set(form.changed_data) & set(StudyPlan.TRANSLATABLE):
-            from apps.translations import service as translations
-            translations.stale(plan)  # the original changed: the other language waits for an admin again
         messages.success(request, _t("Kurs saqlandi."))
         return redirect("learn:course", plan.slug)
     return render(request, "moderation/plan_form.html", {"form": form, "plan": plan})
@@ -895,9 +889,6 @@ def contest_edit(request, pk=None):
                 form.save_m2m()
                 if writer:
                     contest.authors.add(request.user)
-                if form.changed_data and set(form.changed_data) & set(Contest.TRANSLATABLE):
-                    from apps.translations import service as translations
-                    translations.stale(contest)
                 if formset is not None:
                     formset.instance = contest
                     formset.save()

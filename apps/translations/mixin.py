@@ -1,6 +1,7 @@
-"""Content that reads in the page language. A model that lists its fields in `TRANSLATABLE` (the short ones, shown in lists,
-in `SHORT`) and has a `source_lang` returns the confirmed translation of a field instead of the stored text, but only while a
-template is being rendered: forms, views, saves and JSON built in Python keep seeing the author's own text, so an edit can
+"""Content that reads in the page language. The site speaks one language (Uzbek), so this only matters for a piece an author
+wrote in English (`source_lang == "en"`): it shows the confirmed Uzbek translation of a field instead of the stored text. A model
+that lists its fields in `TRANSLATABLE` (the short ones, shown in lists, in `SHORT`) and has a `source_lang` is read this way, but
+only while a template is being rendered: forms, views, saves and JSON built in Python keep seeing the author's own text, so an edit can
 never write a translation over the original. With no confirmed translation the author's text is shown (see `pending`)."""
 import threading
 
