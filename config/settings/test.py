@@ -17,5 +17,8 @@ GUEST_CACHE_SECONDS = 0
 # The account gate has its own tests (override_settings); everyone else's test users go straight in.
 ACCOUNT_GATE = False
 
+# Likewise the approval wall has its own tests (the settings fixture); other apps' test users are already in.
+VERIFICATION_REQUIRED = False
+
 # Hundreds of tests create users with a password; the site's 300k-round hasher costs about a tenth of a second each time.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

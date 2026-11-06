@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _t
 from django.views.decorators.http import require_POST
 
+from apps.accounts.decorators import verified_required
 from apps.accounts.models import Follow, User
 from apps.accounts.tiers import tier_color
 
@@ -21,6 +22,7 @@ from .models import Duel, DuelAnswer, DuelQuestion
 
 
 @login_required
+@verified_required
 def duel_list(request):
     duels.settle_open(request.user)
     error = ""
@@ -74,6 +76,7 @@ def duel_list(request):
 
 
 @login_required
+@verified_required
 def duel_people(request):
     """Who to challenge, for the duel form's finder (handles are hard to remember): with nothing typed the people
     you follow and the people you have duelled, else up to 8 active users whose handle holds the text, the
@@ -105,6 +108,7 @@ def _my_duel(request, pk):
 
 @login_required
 @require_POST
+@verified_required
 def duel_rematch(request, pk):
     """Revansh: the same opponent and language, new questions; your run starts now, as any challenge."""
     duel = _my_duel(request, pk)
@@ -120,6 +124,7 @@ def duel_rematch(request, pk):
 
 @login_required
 @require_POST
+@verified_required
 def duel_answer(request, pk):
     duel = _my_duel(request, pk)
     if request.POST.get("accept") == "1":
@@ -136,6 +141,7 @@ def duel_answer(request, pk):
 
 
 @login_required
+@verified_required
 def duel_detail(request, pk):
     duel = _my_duel(request, pk)
     duels.settle(duel)
@@ -239,6 +245,7 @@ def _shuffled(options, seed) -> list:
 
 
 @login_required
+@verified_required
 def duel_play(request, pk):
     """Your run: one question at a time with its own 20 seconds (from when the server first showed it, so a
     reload doesn't reset it). An answer gets only its verdict, right or wrong (never the right answer: that

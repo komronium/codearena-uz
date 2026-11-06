@@ -138,6 +138,15 @@ class WelcomeForm(_ProfileFields):
         return name
 
 
+class VerificationForm(forms.Form):
+    """The application for approval (apps.accounts.verification): who the person is and which group they study in, so
+    staff can tell whether they know them."""
+    first_name = forms.CharField(max_length=150, error_messages={"required": _tl("Ismingizni yozing.")})
+    last_name = forms.CharField(max_length=150, error_messages={"required": _tl("Familiyangizni yozing.")})
+    group = forms.CharField(max_length=80, error_messages={"required": _tl("Qaysi guruhda o‘qishingizni yozing.")})
+    note = forms.CharField(max_length=200, required=False)
+
+
 class ProfileEditForm(_ProfileFields):
     """Settings' profile card. The username may change once in USERNAME_CHANGE_DAYS days; a new email has to be
     confirmed again (the account waits on the welcome page until it is)."""

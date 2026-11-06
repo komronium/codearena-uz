@@ -115,6 +115,12 @@
     <a class="ca-btn ca-btn-soft" href="{% url 'welcome' %}">{% if gate_nudge.email_pending %}{% trans "Tasdiqlash" %}{% else %}{% trans "To‘ldirish" %}{% endif %}</a>
   </div>
   {% endif %}
+  {% if verify_nudge and request.resolver_match.url_name != "verify_apply" %}
+  <div class="ca-nudge" role="note">
+    <span>{% if verify_nudge.state == "pending" %}{% trans "Arizangiz ko‘rib chiqilmoqda: tasdiqlangach masala yuborish va musobaqalarda qatnashish ochiladi." %}{% elif verify_nudge.state == "rejected" %}{% trans "Arizangiz rad etildi. Ma’lumotlarni to‘g‘rilab qayta yuborishingiz mumkin." %}{% else %}{% trans "Siz hali tasdiqlanmagansiz: masala yuborish va musobaqalarda qatnashish uchun ariza yuboring." %}{% endif %}</span>
+    <a class="ca-btn ca-btn-soft" href="{% url 'verify_apply' %}">{% if verify_nudge.state == "pending" %}{% trans "Ko‘rish" %}{% elif verify_nudge.state == "rejected" %}{% trans "Qayta yuborish" %}{% else %}{% trans "Ariza yuborish" %}{% endif %}</a>
+  </div>
+  {% endif %}
   {% if messages %}
   <div class="mb-6 space-y-2" role="status" aria-live="polite">
     {% for m in messages %}

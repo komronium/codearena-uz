@@ -5,6 +5,8 @@ import secrets
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+
+from .decorators import verified_required
 from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
@@ -72,6 +74,7 @@ def _unique_slug(name: str) -> str:
 
 @login_required
 @require_POST
+@verified_required
 def club_create(request):
     name = " ".join(request.POST.get("name", "").split())[:80]
     if request.user.club_id:
@@ -98,6 +101,7 @@ def club_create(request):
 
 @login_required
 @require_POST
+@verified_required
 def club_join(request, slug):
     club = get_object_or_404(Club, slug=slug)
     if request.POST.get("code", "") != club.join_code:

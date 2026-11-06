@@ -19,6 +19,7 @@ urlpatterns = [
     path("badges/", views.badges_page, name="badges"),
     path("profile/edit/", views.profile_edit, name="profile_edit"),
     path("welcome/", views.welcome, name="welcome"),
+    path("verify/", views.verify_apply, name="verify_apply"),
     path("export/", views.export_data, name="export_data"),
     path("delete/", views.delete_account, name="delete_account"),
     path("notifications/<int:pk>/", views.notification_open, name="notification_open"),

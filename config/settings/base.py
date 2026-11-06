@@ -37,6 +37,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "apps.accounts.onboarding.OnboardingMiddleware",  # name, country, city and a confirmed email first
+    "apps.accounts.wall.VerificationWallMiddleware",  # a closed site: visitors who are not signed in see the login page
     "apps.classroom.switch.DuelSwitchMiddleware",  # the staff can close the duels for a lesson
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -57,6 +58,7 @@ TEMPLATES = [{
         "apps.accounts.context_processors.tier_up",
         "apps.accounts.context_processors.new_badges",
         "apps.accounts.context_processors.gate_nudge",
+        "apps.accounts.context_processors.verify_nudge",
         "apps.home.context_processors.analytics",
         "apps.accounts.notifications.bell",
         "apps.home.context_processors.nav",
@@ -112,6 +114,10 @@ ANALYTICS_SRC = os.environ.get("ANALYTICS_SRC", "https://plausible.io/js/script.
 
 # Needs working mail in production: set the EMAIL_* above first, or ACCOUNT_GATE=0 holds it off.
 ACCOUNT_GATE = os.environ.get("ACCOUNT_GATE", "1") == "1"
+
+# A closed site: only people staff approve (apps.accounts.verification) may submit, join contests, duel or join clubs;
+# VERIFICATION_REQUIRED=0 opens it again.
+VERIFICATION_REQUIRED = os.environ.get("VERIFICATION_REQUIRED", "1") == "1"
 # an avatar is checked at 2 MB in ProfileEditForm; larger uploads spill to disk instead of memory
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 USERNAME_CHANGE_DAYS = 90  # a user may rename themselves once in this many days

@@ -39,6 +39,9 @@ class User(AbstractUser):
     # the last time the user renamed themselves; once per USERNAME_CHANGE_DAYS
     username_changed_at = models.DateTimeField(null=True, blank=True)
     language = models.CharField(max_length=5, blank=True, default="")  # the page language this person chose ("" = never chose)
+    # staff approved this person's application (apps.accounts.verification); None = not yet, so they can read and try
+    # problems but not submit, join contests, duel or join clubs. Staff themselves never need it.
+    verified_at = models.DateTimeField(null=True, blank=True)
 
     @property
     def country_name(self) -> str:
@@ -64,6 +67,7 @@ class TelegramLink(models.Model):
     notify_badges = models.BooleanField(default=True)  # a badge level reached
     notify_streak = models.BooleanField(default=True)  # the evening before a daily streak would break
     notify_digest = models.BooleanField(default=True)  # the Monday summary
+    notify_applications = models.BooleanField(default=True)  # a new verification application (staff), its decision (the applicant)
     last_error = models.CharField(max_length=200, blank=True)
 
     def __str__(self):
@@ -152,6 +156,7 @@ class Notification(models.Model):
         DUEL = "duel", "Duel"
         BADGE = "badge", _tl("Nishon")
         REPORT = "report", _tl("Murojaat")
+        VERIFY = "verify", _tl("Ariza")
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
     kind = models.CharField(max_length=12, choices=Kind.choices)
@@ -164,6 +169,41 @@ class Notification(models.Model):
     class Meta:
         ordering = ["-created", "-id"]
         constraints = [models.UniqueConstraint(fields=["user", "key"], name="one_notification_per_event")]
+
+
+class VerificationRequest(models.Model):
+    """A person's application to be let in (apps.accounts.verification): who they say they are and which group they
+    study in. Staff approve or reject it; a rejected person may apply again, so a user can have several rows but only
+    one pending."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _tl("Kutilmoqda")
+        APPROVED = "approved", _tl("Tasdiqlandi")
+        REJECTED = "rejected", _tl("Rad etildi")
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="verification_requests")
+    first_name = models.CharField(max_length=150)
+    last_name = models.CharField(max_length=150)
+    group = models.CharField(max_length=80)
+    note = models.CharField(max_length=200, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    reject_reason = models.CharField(max_length=200, blank=True)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"], condition=models.Q(status="pending"), name="one_pending_verification_per_user",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} ({self.group}): {self.status}"
 
 
 class Club(models.Model):
