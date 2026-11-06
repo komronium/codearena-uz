@@ -748,6 +748,9 @@ msgstr "Zambiya"
 msgid "Zimbabve"
 msgstr "Zimbabve"
 
+msgid "Avval tasdiqlanishingiz kerak: ariza yuboring."
+msgstr "Avval tasdiqlanişingiz kerak: ariza yuboring."
+
 msgid "Shaharni tanlang."
 msgstr "Şaharni tanlang."
 
@@ -778,6 +781,12 @@ msgstr "Bu email allaqaçon röyxatdan ötgan."
 
 msgid "Bu foydalanuvchi nomi band."
 msgstr "Bu foydalanuvçi nomi band."
+
+msgid "Familiyangizni yozing."
+msgstr "Familiyangizni yozing."
+
+msgid "Qaysi guruhda o‘qishingizni yozing."
+msgstr "Qaysi guruhda öqişingizni yozing."
 
 msgid "Rasm 2 MB dan oshmasligi kerak."
 msgstr "Rasm 2 MB dan oşmasligi kerak."
@@ -916,6 +925,15 @@ msgstr "Nişon"
 
 msgid "Murojaat"
 msgstr "Murojaat"
+
+msgid "Ariza"
+msgstr "Ariza"
+
+msgid "Tasdiqlandi"
+msgstr "Tasdiqlandi"
+
+msgid "Rad etildi"
+msgstr "Rad etildi"
 
 msgid "CodeArena: emailingizni tasdiqlang"
 msgstr "CodeArena: emailingizni tasdiqlang"
@@ -1129,6 +1147,22 @@ msgstr ""
 "Foydalanuvçi nomi lotin harfi bilan boşlansin va faqat lotin harflari, "
 "raqamlar va _ dan iborat bölsin (3–20 belgi)."
 
+msgid ""
+"Arizangiz tasdiqlandi. Endi masala yuborishingiz va musobaqalarda "
+"qatnashishingiz mumkin."
+msgstr ""
+"Arizangiz tasdiqlandi. Endi masala yuborişingiz va musobaqalarda "
+"qatnaşişingiz mumkin."
+
+msgid "Arizangiz rad etildi."
+msgstr "Arizangiz rad etildi."
+
+msgid "Ma’lumotlarni to‘g‘rilab qayta yuborishingiz mumkin."
+msgstr "Ma’lumotlarni töğrilab qayta yuborişingiz mumkin."
+
+msgid "Yangi ariza"
+msgstr "Yangi ariza"
+
 msgid "Parol almashtirildi."
 msgstr "Parol almaştirildi."
 
@@ -1144,6 +1178,9 @@ msgstr "Havola eskirgan yoki notöğri. Yangi havola sörang."
 msgid "Rahmat! Halol ishlash — eng katta yutuq."
 msgstr "Rahmat! Halol işlaş — eng katta yutuq."
 
+msgid "Arizangiz allaqachon yuborilgan: javobni kuting."
+msgstr "Arizangiz allaqaçon yuborilgan: javobni kuting."
+
 msgid "Parol noto‘g‘ri"
 msgstr "Parol notöğri"
 
@@ -1152,6 +1189,9 @@ msgstr "Xodim hisobi bu yerdan öçirilmaydi."
 
 msgid "Havola hozirgina yuborildi. Bir daqiqadan keyin qayta urinib ko‘ring."
 msgstr "Havola hozirgina yuborildi. Bir daqiqadan keyin qayta urinib köring."
+
+msgid "Arizangiz yuborildi. O‘qituvchi ko‘rib chiqqach, sizga xabar beramiz."
+msgstr "Arizangiz yuborildi. Öqituvçi körib çiqqaç, sizga xabar beramiz."
 
 msgid "{email} manziliga tasdiqlash havolasi yuborildi."
 msgstr "{email} manziliga tasdiqlaş havolasi yuborildi."
@@ -3107,6 +3147,12 @@ msgid ""
 "Navbatdagi yoki rad etilgan masalani ochib bo‘lmaydi: avval tasdiqlang."
 msgstr "Navbatdagi yoki rad etilgan masalani oçib bölmaydi: avval tasdiqlang."
 
+msgid "Ariza hal qilindi: foydalanuvchiga xabar yuborildi."
+msgstr "Ariza hal qilindi: foydalanuvçiga xabar yuborildi."
+
+msgid "Bu ariza allaqachon hal qilingan."
+msgstr "Bu ariza allaqaçon hal qilingan."
+
 msgid "Qaysi mavzuga birlashtirilishini tanlang."
 msgstr "Qaysi mavzuga birlaştirilişini tanlang."
 
@@ -3765,6 +3811,9 @@ msgstr "Kontent"
 msgid "Navbat"
 msgstr "Navbat"
 
+msgid "Arizalar"
+msgstr "Arizalar"
+
 msgid "Kun masalasi"
 msgstr "Kun masalasi"
 
@@ -3824,6 +3873,9 @@ msgstr "Admin"
 
 msgid "Ko‘rib chiqishni kutmoqda"
 msgstr "Körib çiqişni kutmoqda"
+
+msgid "Tasdiq kutayotgan arizalar"
+msgstr "Tasdiq kutayotgan arizalar"
 
 msgid "Barcha urinishlar"
 msgstr "Barça urinişlar"
@@ -5184,6 +5236,52 @@ msgid ""
 "%(total)s ishtirokchi · musobaqadan tashqari yechilgan masalalar ballari"
 msgstr "%(total)s iştirokçi · musobaqadan taşqari yeçilgan masalalar ballari"
 
+msgid "Tasdiqlash uchun ariza"
+msgstr "Tasdiqlaş uçun ariza"
+
+msgid "Arizangiz ko‘rib chiqilmoqda"
+msgstr "Arizangiz körib çiqilmoqda"
+
+msgid ""
+"O‘qituvchi tasdiqlagach masala yuborish, musobaqalarda qatnashish va duellar"
+" ochiladi. Hozircha masalalarni ko‘rishingiz va namunaviy testlarda sinab "
+"ko‘rishingiz mumkin."
+msgstr ""
+"Öqituvçi tasdiqlagaç masala yuboriş, musobaqalarda qatnaşiş va duellar "
+"oçiladi. Hozirça masalalarni körişingiz va namunaviy testlarda sinab "
+"körişingiz mumkin."
+
+msgid "Ism-familiya"
+msgstr "Ism-familiya"
+
+msgid "Guruh"
+msgstr "Guruh"
+
+msgid "Yuborilgan"
+msgstr "Yuborilgan"
+
+msgid ""
+"Sayt yopiq: masala yuborish va musobaqalarda qatnashish uchun o‘qituvchi "
+"sizni tanishi kerak. Ismingiz va guruhingizni yozing."
+msgstr ""
+"Sayt yopiq: masala yuboriş va musobaqalarda qatnaşiş uçun öqituvçi sizni "
+"tanişi kerak. Ismingiz va guruhingizni yozing."
+
+msgid "Oldingi arizangiz rad etildi."
+msgstr "Oldingi arizangiz rad etildi."
+
+msgid "Ariza yuborish"
+msgstr "Ariza yuboriş"
+
+msgid "Qaysi guruhda o‘qiysiz?"
+msgstr "Qaysi guruhda öqiysiz?"
+
+msgid "Izoh (ixtiyoriy)"
+msgstr "Izoh (ixtiyoriy)"
+
+msgid "Masalan, o‘qituvchingiz yoki sizni qayerdan tanishimiz."
+msgstr "Masalan, öqituvçingiz yoki sizni qayerdan tanişimiz."
+
 msgid "Hisobni yakunlash"
 msgstr "Hisobni yakunlaş"
 
@@ -5262,6 +5360,28 @@ msgstr "Tasdiqlaş"
 
 msgid "To‘ldirish"
 msgstr "Töldiriş"
+
+msgid ""
+"Arizangiz ko‘rib chiqilmoqda: tasdiqlangach masala yuborish va musobaqalarda"
+" qatnashish ochiladi."
+msgstr ""
+"Arizangiz körib çiqilmoqda: tasdiqlangaç masala yuboriş va musobaqalarda "
+"qatnaşiş oçiladi."
+
+msgid ""
+"Arizangiz rad etildi. Ma’lumotlarni to‘g‘rilab qayta yuborishingiz mumkin."
+msgstr ""
+"Arizangiz rad etildi. Ma’lumotlarni töğrilab qayta yuborişingiz mumkin."
+
+msgid ""
+"Siz hali tasdiqlanmagansiz: masala yuborish va musobaqalarda qatnashish "
+"uchun ariza yuboring."
+msgstr ""
+"Siz hali tasdiqlanmagansiz: masala yuboriş va musobaqalarda qatnaşiş uçun "
+"ariza yuboring."
+
+msgid "Ko‘rish"
+msgstr "Köriş"
 
 msgid "Sayt bo‘limlari"
 msgstr "Sayt bölimlari"
@@ -7238,9 +7358,6 @@ msgstr "Siz köp yeçadigan qiyinlikdagi, hali yeçilmagan masalalar."
 msgid "So‘nggi urinishlar"
 msgstr "Sönggi urinişlar"
 
-msgid "Yuborilgan"
-msgstr "Yuborilgan"
-
 msgid "Hali urinish yo‘q"
 msgstr "Hali uriniş yöq"
 
@@ -9094,6 +9211,9 @@ msgstr "AI bilan tuziş"
 msgid "Kutayotgan ishlar"
 msgstr "Kutayotgan işlar"
 
+msgid "Tasdiq kutayotgan ariza"
+msgstr "Tasdiq kutayotgan ariza"
+
 msgid "Kutayotgan ish yo‘q."
 msgstr "Kutayotgan iş yöq."
 
@@ -9753,9 +9873,6 @@ msgstr "Rasmni almaştiriş"
 msgid "Tanlangan yangi rasm:"
 msgstr "Tanlangan yangi rasm:"
 
-msgid "Ko‘rish"
-msgstr "Köriş"
-
 msgid ""
 "PNG, JPG, GIF yoki WebP (maksimal 10 MB). Masala sharti tagida alohida "
 "illyustratsiya sifatida ko‘rinadi."
@@ -10091,9 +10208,6 @@ msgstr "Login, email, ism, öquv joyi…"
 msgid "Foydalanuvchi qidirish"
 msgstr "Foydalanuvçi qidiriş"
 
-msgid "Guruh"
-msgstr "Guruh"
-
 msgid "Adminlar"
 msgstr "Adminlar"
 
@@ -10147,6 +10261,28 @@ msgstr "Urinişlari: %(u_username)s"
 
 msgid "Tahrirlash: %(u_username)s"
 msgstr "Tahrirlaş: %(u_username)s"
+
+msgid "Arizalar — boshqaruv"
+msgstr "Arizalar — boşqaruv"
+
+msgid "Rad etish sababi"
+msgstr "Rad etiş sababi"
+
+msgid "Tasdiq kutayotgan ariza yo‘q."
+msgstr "Tasdiq kutayotgan ariza yöq."
+
+msgid "So‘nggi qarorlar"
+msgstr "Sönggi qarorlar"
+
+msgid "Kim va qachon"
+msgstr "Kim va qaçon"
+
+msgid ""
+"Sayt yopiq: foydalanuvchi tasdiqlanmaguncha masala yubora olmaydi va "
+"musobaqada qatnasha olmaydi. Ismi va guruhidan taniysizmi? Tasdiqlang."
+msgstr ""
+"Sayt yopiq: foydalanuvçi tasdiqlanmagunça masala yubora olmaydi va "
+"musobaqada qatnaşa olmaydi. Ismi va guruhidan taniysizmi? Tasdiqlang."
 
 msgid "Bugun yechsangiz, Olov yonadi."
 msgstr "Bugun yeçsangiz, Olov yonadi."
@@ -10417,6 +10553,9 @@ msgstr "Muharrir sozlamalari"
 
 msgid "Shrift"
 msgstr "Şrift"
+
+msgid "Obel Mono"
+msgstr "Obel Mono"
 
 msgid "Anthropic Mono"
 msgstr "Anthropic Mono"
