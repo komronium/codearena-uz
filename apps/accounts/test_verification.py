@@ -1,8 +1,8 @@
 from unittest.mock import patch
 
 import pytest
-from django.urls import reverse
-from django.utils import timezone
+from django.urls import reverse, set_script_prefix
+from django.utils import timezone, translation
 
 from apps.accounts import verification
 from apps.accounts.models import Club, Notification, User, VerificationRequest
@@ -16,6 +16,17 @@ from apps.accounts.verification import AlreadyPending, AlreadyVerified, apply, a
 @pytest.fixture(autouse=True)
 def feature_on(settings):
     settings.VERIFICATION_REQUIRED = True
+
+
+@pytest.fixture(autouse=True)
+def default_language(settings):
+    """A request under /en/ leaves English active and the script prefix at /en/ in this thread (LanguagePathMiddleware);
+    the next test's reverse() would then add /en/."""
+    translation.activate(settings.LANGUAGE_CODE)
+    set_script_prefix("/")
+    yield
+    translation.activate(settings.LANGUAGE_CODE)
+    set_script_prefix("/")
 
 
 @pytest.fixture
@@ -337,3 +348,47 @@ def test_staff_registers_without_an_application(client, staff, contest):
     r = client.post(reverse("contests:register", args=[contest.pk]))
     assert r.status_code == 302 and not _sent_to_apply(r)
     assert Participation.objects.filter(user=staff).exists()
+
+
+# --- the wall for visitors who are not signed in ---------------------------------------------------------------------
+
+def _to_login(response):
+    return response.status_code == 302 and response.url.startswith(reverse("login"))
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("path", ["/", "/problems/", "/contests/", "/accounts/rating/", "/accounts/top/", "/en/problems/"])
+def test_a_visitor_who_is_not_signed_in_is_sent_to_login(client, path):
+    assert _to_login(client.get(path))
+
+
+@pytest.mark.django_db
+def test_the_login_page_keeps_the_original_address(client):
+    r = client.get("/problems/")
+    assert r.url == reverse("login") + "?next=/problems/"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("path", ["/accounts/login/", "/accounts/register/", "/accounts/password-reset/", "/en/accounts/login/",
+                                  "/healthz", "/robots.txt", "/api/v1/"])
+def test_the_pages_a_visitor_needs_stay_open(client, path):
+    assert client.get(path).status_code == 200
+
+
+@pytest.mark.django_db
+def test_the_telegram_webhook_is_not_walled(client):
+    r = client.post("/accounts/telegram/webhook/", data="{}", content_type="application/json")
+    assert not _to_login(r)
+
+
+@pytest.mark.django_db
+def test_an_unverified_signed_in_user_is_not_walled(client, student):
+    client.force_login(student)
+    assert client.get("/").status_code == 200
+    assert client.get("/problems/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_the_wall_is_off_with_the_flag(client, settings):
+    settings.VERIFICATION_REQUIRED = False
+    assert client.get("/").status_code == 200

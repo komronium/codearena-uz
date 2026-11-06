@@ -38,6 +38,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "apps.accounts.language.LanguageMiddleware",  # the page language: cookie, then the account, else Uzbek
     "apps.accounts.onboarding.OnboardingMiddleware",  # name, country, city and a confirmed email first
+    "apps.accounts.wall.VerificationWallMiddleware",  # a closed site: visitors who are not signed in see the login page
     "apps.classroom.switch.DuelSwitchMiddleware",  # the staff can close the duels for a lesson
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
