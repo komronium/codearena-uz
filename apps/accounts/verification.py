@@ -7,7 +7,7 @@ import html
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.utils import timezone, translation
+from django.utils import timezone
 from django.utils.translation import gettext as _t
 
 from .models import Notification, User, VerificationRequest
@@ -100,16 +100,15 @@ def notify_staff(req: VerificationRequest) -> None:
 
 
 def notify_decision(req: VerificationRequest) -> None:
-    """Tell the applicant, in their own language, in the bell and on Telegram, how it went."""
+    """Tell the applicant, in the bell and on Telegram, how it went."""
     approved = req.status == VerificationRequest.Status.APPROVED
-    with translation.override(req.user.language or settings.LANGUAGE_CODE):
-        if approved:
-            text = _t("Arizangiz tasdiqlandi. Endi masala yuborishingiz va musobaqalarda qatnashishingiz mumkin.")
-        else:
-            text = _t("Arizangiz rad etildi.")
-            if req.reject_reason:
-                text += f" {req.reject_reason}."
-            text += " " + _t("Ma’lumotlarni to‘g‘rilab qayta yuborishingiz mumkin.")
+    if approved:
+        text = _t("Arizangiz tasdiqlandi. Endi masala yuborishingiz va musobaqalarda qatnashishingiz mumkin.")
+    else:
+        text = _t("Arizangiz rad etildi.")
+        if req.reject_reason:
+            text += f" {req.reject_reason}."
+        text += " " + _t("Ma’lumotlarni to‘g‘rilab qayta yuborishingiz mumkin.")
     key = f"verify-{req.status}-{req.pk}"
     notify(req.user_id, Notification.Kind.VERIFY, key, text, "/" if approved else APPLY_URL)
     queue_notification(req.user_id, "notify_applications", key, html.escape(text), quiet=False)
