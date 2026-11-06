@@ -23,11 +23,11 @@ own row marked.{% endcomment %}
   <div class="ca7-tools is-board">
     <div class="ca7-trow">
       <form method="get" class="ca7-search" role="search" aria-label="{% trans 'Foydalanuvchini qidirish' %}">
-        {% for k, v in geo_keep %}{% if k != "q" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}{% if geo.city %}<input type="hidden" name="city" value="{{ geo.city }}">{% endif %}{% if geo.school %}<input type="hidden" name="school" value="{{ geo.school }}">{% endif %}
+        {% for k, v in geo_keep %}{% if k != "q" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}{% if geo.city %}<input type="hidden" name="city" value="{{ geo.city }}">{% endif %}{% if geo.school %}<input type="hidden" name="school" value="{{ geo.school }}">{% endif %}{% if geo.group %}<input type="hidden" name="group" value="{{ geo.group }}">{% endif %}
         <i data-lucide="search" class="lu" aria-hidden="true"></i><input class="ca7-fld" type="search" name="q" value="{{ q }}" placeholder="{% trans 'Foydalanuvchi…' %}" aria-label="{% trans 'Foydalanuvchi nomi' %}" autocomplete="off" spellcheck="false">
       </form>
       {% if user.is_authenticated and not q %}<a class="ca-btn ca-btn-soft" href="#me"><i data-lucide="crosshair" class="lu" aria-hidden="true"></i>{% trans "Mening o‘rnim" %}</a>{% endif %}
-      {% if geo.cities or geo.schools %}{% include "accounts/_geo_filters.html" %}{% if geo.active %}<a class="ca-link text-sm" href="{% querystring city=None school=None page=None %}">{% trans "Tozalash" %}</a>{% endif %}{% endif %}
+      {% if geo.cities or geo.schools or geo.groups %}{% include "accounts/_geo_filters.html" %}{% if geo.active %}<a class="ca-link text-sm" href="{% querystring city=None school=None group=None page=None %}">{% trans "Tozalash" %}</a>{% endif %}{% endif %}
       <nav class="ca7-seg ca7-tools-r" aria-label="{% trans 'Saralash' %}">
         <a href="{% querystring sort=None page=None %}"{% if not sort %} aria-current="true"{% endif %}>{% trans "Reyting" %}</a>
         <a href="{% querystring sort='delta' page=None %}"{% if sort == 'delta' %} aria-current="true"{% endif %}>{% trans "Oxirgi o‘zgarish" %}</a>
@@ -35,7 +35,7 @@ own row marked.{% endcomment %}
       </nav>
     </div>
   </div>
-  {% if q or tier_sel or geo.active %}<p class="ca7-found">{% if geo.city or geo.school %}<b>{% if geo.city %}{{ geo.city }}{% endif %}{% if geo.city and geo.school %}, {% endif %}{% if geo.school %}{{ geo.school }}{% endif %}</b>{% endif %}{% if tier_sel %}<b class="ca-tier-ink" style="--tier: {% for t in tiers %}{% if t.name == tier_sel %}{{ t.color }}{% endif %}{% endfor %}">{{ tier_sel }}</b>{% endif %}{% if q %} «{{ q }}»{% endif %}{% blocktrans with users_paginator_count=users.paginator.count %}: {{ users_paginator_count }} ta ·{% endblocktrans %} <a class="ca-link" href="{% url 'rating' %}">{% trans "hammasi" %}</a></p>{% endif %}
+  {% if q or tier_sel or geo.active %}<p class="ca7-found">{% if geo.city or geo.school or geo.group %}<b>{% if geo.city %}{{ geo.city }}{% endif %}{% if geo.city and geo.school %}, {% endif %}{% if geo.school %}{{ geo.school }}{% endif %}{% if geo.group %}{% if geo.city or geo.school %}, {% endif %}{{ geo.group }}{% endif %}</b>{% endif %}{% if tier_sel %}<b class="ca-tier-ink" style="--tier: {% for t in tiers %}{% if t.name == tier_sel %}{{ t.color }}{% endif %}{% endfor %}">{{ tier_sel }}</b>{% endif %}{% if q %} «{{ q }}»{% endif %}{% blocktrans with users_paginator_count=users.paginator.count %}: {{ users_paginator_count }} ta ·{% endblocktrans %} <a class="ca-link" href="{% url 'rating' %}">{% trans "hammasi" %}</a></p>{% endif %}
   {% if users %}
   <div class="overflow-x-auto ca7-board">
   <table class="ca-table ca-table-flat">

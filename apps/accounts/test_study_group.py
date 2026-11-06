@@ -106,3 +106,73 @@ def test_the_staff_message_names_the_study_place(student, staff, django_capture_
         with django_capture_on_commit_callbacks(execute=True):
             _apply(student)
     assert "Osiyo xalqaro universiteti" in queued.call_args.args[3]
+
+
+# --- the boards filter by group ---------------------------------------------------------------------------------------
+
+ROWS = [("Buxoro", "BDU", "CS-21"), ("Buxoro", "BDU", "CS-22"), ("Toshkent", "TATU", "CS-21"), ("Toshkent", "TATU", "")]
+
+
+def test_board_geo_filters_by_group_too(rf):
+    from apps.accounts.geo import board_geo
+
+    cond, ctx = board_geo(rf.get("/", {"group": "CS-21"}), ROWS)
+    assert cond == {"group": "CS-21"} and ctx["geo"]["group"] == "CS-21" and ctx["geo"]["active"]
+    assert dict(ctx["geo"]["groups"]) == {"CS-21": 2, "CS-22": 1}
+    cond, ctx = board_geo(rf.get("/", {"city": "Buxoro"}), ROWS)
+    assert dict(ctx["geo"]["groups"]) == {"CS-21": 1, "CS-22": 1}  # the groups of the people that choice leaves
+    cond, ctx = board_geo(rf.get("/", {"school": "TATU", "group": "CS-21"}), ROWS)
+    assert cond == {"school": "TATU", "group": "CS-21"} and dict(ctx["geo"]["cities"]) == {"Toshkent": 1}
+    cond, ctx = board_geo(rf.get("/", {"group": "XX-9"}), ROWS)
+    assert cond == {} and ctx["geo"]["group"] == "" and not ctx["geo"]["active"]  # a group nobody on the board has is dropped
+    cond, ctx = board_geo(rf.get("/", {"group": "CS-21"}), [("Buxoro", "BDU", ""), ("Toshkent", "", "")])
+    assert ctx["geo"]["groups"] == [] and cond == {}
+
+
+def _rated(name, rating, group="", **kw):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from apps.contests.models import Contest, Participation
+    user = User.objects.create_user(name, password="x", rating=rating, group=group, **kw)
+    contest = Contest.objects.create(title=f"c-{name}", start=timezone.now() - timedelta(days=2), end=timezone.now() - timedelta(days=1))
+    Participation.objects.create(contest=contest, user=user, rating_before=1200, rating_after=rating)
+    return user
+
+
+@pytest.mark.django_db
+def test_the_rating_board_filters_by_group(client, settings):
+    settings.VERIFICATION_REQUIRED = False  # the boards are open to a visitor when the site is
+    _rated("aaa_1", 1500, group="A-1")
+    _rated("bbb_2", 1400, group="B-1")
+    _rated("ccc_3", 1300, group="A-1")
+    page = client.get(reverse("rating")).content.decode()
+    assert "Barcha guruhlar" in page and "A-1" in page and "B-1" in page
+    response = client.get(reverse("rating"), {"group": "A-1"})
+    body = response.content.decode()
+    assert "aaa_1" in body and "ccc_3" in body and "bbb_2" not in body
+    assert [(u.username, u.rank) for u in response.context["users"]] == [("aaa_1", 1), ("ccc_3", 2)]  # ranked within the group
+
+
+@pytest.mark.django_db
+def test_the_group_dropdown_is_hidden_while_nobody_has_a_group(client, settings):
+    settings.VERIFICATION_REQUIRED = False
+    _rated("aaa_1", 1500)
+    _rated("bbb_2", 1400, location="Buxoro")
+    page = client.get(reverse("rating")).content.decode()
+    assert "Barcha guruhlar" not in page and "Barcha shaharlar" in page
+    assert client.get(reverse("rating"), {"group": "A-1"}).status_code == 200  # an unknown group is ignored
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("name", ["top", "duel_board", "badge_board"])
+def test_the_other_boards_filter_by_group(client, settings, name):
+    settings.VERIFICATION_REQUIRED = False
+    User.objects.create_user("aaa_1", password="x", practice_points=50, group="A-1")
+    User.objects.create_user("bbb_2", password="x", practice_points=40, group="B-1")
+    response = client.get(reverse(name), {"group": "A-1"})
+    assert response.status_code == 200
+    if name == "top":
+        body = response.content.decode().split("<tbody>")[1]
+        assert "aaa_1" in body and "bbb_2" not in body

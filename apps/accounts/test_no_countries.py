@@ -98,7 +98,7 @@ def test_staff_user_pages_have_no_country(client):
 def test_board_geo_filters_by_city_and_school_only(rf):
     from apps.accounts.geo import board_geo
 
-    rows = [("Buxoro", "BDU"), ("Toshkent", "TATU"), ("Buxoro", "")]
+    rows = [("Buxoro", "BDU", ""), ("Toshkent", "TATU", ""), ("Buxoro", "", "")]
     cond, ctx = board_geo(rf.get("/", {"city": "Buxoro", "country": "UZ"}), rows)
     assert cond == {"location": "Buxoro"}
     geo = ctx["geo"]

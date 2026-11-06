@@ -194,6 +194,9 @@ msgstr "Familiyangizni yozing."
 msgid "Qaysi guruhda o‘qishingizni yozing."
 msgstr "Qaysi guruhda öqişingizni yozing."
 
+msgid "O‘quv joyini yozing."
+msgstr "Öquv joyini yozing."
+
 msgid "Rasm 2 MB dan oshmasligi kerak."
 msgstr "Rasm 2 MB dan oşmasligi kerak."
 
@@ -3487,6 +3490,12 @@ msgstr "Öquv joyi"
 msgid "Barcha o‘quv joylari"
 msgstr "Barça öquv joylari"
 
+msgid "Guruh"
+msgstr "Guruh"
+
+msgid "Barcha guruhlar"
+msgstr "Barça guruhlar"
+
 msgid "Shahar nomi"
 msgstr "Şahar nomi"
 
@@ -4654,18 +4663,15 @@ msgstr ""
 msgid "Ism-familiya"
 msgstr "Ism-familiya"
 
-msgid "Guruh"
-msgstr "Guruh"
-
 msgid "Yuborilgan"
 msgstr "Yuborilgan"
 
 msgid ""
 "Sayt yopiq: masala yuborish va musobaqalarda qatnashish uchun o‘qituvchi "
-"sizni tanishi kerak. Ismingiz va guruhingizni yozing."
+"sizni tanishi kerak. Ismingiz, o‘quv joyingiz va guruhingizni yozing."
 msgstr ""
 "Sayt yopiq: masala yuboriş va musobaqalarda qatnaşiş uçun öqituvçi sizni "
-"tanişi kerak. Ismingiz va guruhingizni yozing."
+"tanişi kerak. Ismingiz, öquv joyingiz va guruhingizni yozing."
 
 msgid "Oldingi arizangiz rad etildi."
 msgstr "Oldingi arizangiz rad etildi."
@@ -9656,20 +9662,39 @@ msgstr "Urinişlari: %(u_username)s"
 msgid "Tahrirlash: %(u_username)s"
 msgstr "Tahrirlaş: %(u_username)s"
 
-msgid "Arizalar — boshqaruv"
-msgstr "Arizalar — boşqaruv"
+msgid "Ariza — boshqaruv"
+msgstr "Ariza — boşqaruv"
+
+msgid "To‘g‘rilab tasdiqlash"
+msgstr "Töğrilab tasdiqlaş"
 
 msgid "Rad etish sababi"
 msgstr "Rad etiş sababi"
+
+msgid "Sabab"
+msgstr "Sabab"
+
+msgid "Kim va qachon"
+msgstr "Kim va qaçon"
+
+msgid ""
+"Ma’lumotni to‘g‘rilab tasdiqlang: ism, o‘quv joyi va guruh foydalanuvchida "
+"shunday saqlanadi."
+msgstr ""
+"Ma’lumotni töğrilab tasdiqlang: ism, öquv joyi va guruh foydalanuvçida "
+"şunday saqlanadi."
+
+msgid "Arizalar — boshqaruv"
+msgstr "Arizalar — boşqaruv"
+
+msgid "Ko‘rish / to‘g‘rilash"
+msgstr "Köriş / töğrilaş"
 
 msgid "Tasdiq kutayotgan ariza yo‘q."
 msgstr "Tasdiq kutayotgan ariza yöq."
 
 msgid "So‘nggi qarorlar"
 msgstr "Sönggi qarorlar"
-
-msgid "Kim va qachon"
-msgstr "Kim va qaçon"
 
 msgid ""
 "Sayt yopiq: foydalanuvchi tasdiqlanmaguncha masala yubora olmaydi va "

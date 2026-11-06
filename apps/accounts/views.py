@@ -352,7 +352,7 @@ def top(request):
     each match with the place they hold on the whole board."""
     q = request.GET.get("q", "").strip()[:40]
     everyone = practice_board()
-    cond, geo = board_geo(request, list(everyone.values_list("location", "school")))
+    cond, geo = board_geo(request, list(everyone.values_list("location", "school", "group")))
     board = everyone.filter(**cond)  # a place filter makes the places those within the group
     qs = (board.annotate(solved_count=Count("userproblemsolved", distinct=True),
                          rank=Window(expression=Rank(), order_by=F("practice_points").desc()))
@@ -413,7 +413,7 @@ def duel_board(request):
         u.eff = duel_rules.carried(u.duel_rating, u.duel_season, season)
     people.sort(key=lambda u: (-u.eff, u.username))
     q = request.GET.get("q", "").strip()[:40]
-    cond, geo = board_geo(request, [(u.location, u.school) for u in people])
+    cond, geo = board_geo(request, [(u.location, u.school, u.group) for u in people])
     scope = [u for u in people if all(getattr(u, k) == v for k, v in cond.items())]  # a place filter: places within it
     shown = [u for u in scope if q.lower() in u.username.lower()] if q else scope
     page = Paginator(shown, 50).get_page(request.GET.get("page"))
@@ -471,7 +471,7 @@ def rating(request):
                     last_delta=Subquery(last.values("d")[:1]),
                     last_rated=Max("participations__contest__end", filter=Q(participations__rating_after__isnull=False)))
           .filter(contest_count__gt=0, last_rated__gte=_board_cutoff()).order_by("-rating", "username"))
-    rows = list(qs.values_list("rating", "location", "school"))  # highest first
+    rows = list(qs.values_list("rating", "location", "school", "group"))  # highest first
     everyone = [r[0] for r in rows]
     cond, geo = board_geo(request, [r[1:] for r in rows])
     scope = qs.filter(**cond) if cond else qs  # a place filter makes the places those within the group
@@ -563,7 +563,7 @@ def badge_board(request):
     everyone = _badge_ranking()
     people = User.objects.in_bulk([r["user"] for r in everyone])
     q = request.GET.get("q", "").strip()[:40]
-    cond, geo = board_geo(request, [(u.location, u.school) for u in people.values()])
+    cond, geo = board_geo(request, [(u.location, u.school, u.group) for u in people.values()])
     rows = [r for r in everyone if all(getattr(people[r["user"]], k) == v for k, v in cond.items())]  # places within it
     if cond:  # the places of the group, not of the whole board
         for i, r in enumerate(rows):

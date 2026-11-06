@@ -738,7 +738,7 @@ def test_place_filter_ranks_within_the_group_and_ignores_unknown_values(client):
     r = client.get(reverse("rating"), {"city": "Nowhere", "school": "?"})
     assert r.status_code == 200 and len(r.context["users"]) == 2 and not r.context["geo"]["active"]
     from django.test import RequestFactory
-    cond, ctx = board_geo(RequestFactory().get("/", {"city": "Qarshi"}), [("Buxoro", "")])
+    cond, ctx = board_geo(RequestFactory().get("/", {"city": "Qarshi"}), [("Buxoro", "", "")])
     assert cond == {} and ctx["geo"]["city"] == ""  # a city nobody on the board has is dropped
 
 
