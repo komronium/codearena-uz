@@ -3053,30 +3053,6 @@ msgstr "{other} ga qarşi"
 msgid "{g} duelda"
 msgstr "{g} duelda"
 
-msgid "AI kaliti sozlanmagan (ANTHROPIC_API_KEY)."
-msgstr "AI kaliti sozlanmagan (ANTHROPIC_API_KEY)."
-
-msgid "Tarjima tasdiqlandi."
-msgstr "Tarjima tasdiqlandi."
-
-msgid "Qoralama saqlandi."
-msgstr "Qoralama saqlandi."
-
-msgid "AI tarjima qilmoqda: bir necha soniyadan keyin sahifani yangilang."
-msgstr "AI tarjima qilmoqda: bir neça soniyadan keyin sahifani yangilang."
-
-msgid "AI tarjimasi tayyor."
-msgstr "AI tarjimasi tayyor."
-
-msgid "{n} ta matn tasdiqlandi."
-msgstr "{n} ta matn tasdiqlandi."
-
-msgid "{n} ta matn tasdiqlandi ({objs} ta element)."
-msgstr "{n} ta matn tasdiqlandi ({objs} ta element)."
-
-msgid "{n} ta tarjima navbatga qo‘yildi."
-msgstr "{n} ta tarjima navbatga qöyildi."
-
 msgid "masala"
 msgstr "masala"
 
@@ -3728,9 +3704,6 @@ msgstr "Namunaviy test yöq — öz inputingizni kiriting"
 msgid "O‘zbekcha"
 msgstr "Özbekça"
 
-msgid "Yuborish"
-msgstr "Yuboriş"
-
 msgid "Ruxsat yo‘q"
 msgstr "Ruxsat yöq"
 
@@ -3780,15 +3753,6 @@ msgstr "Hammasi öqildi"
 msgid "Hozircha xabar yo‘q. Duel chaqiruvlari va nishonlar shu yerda chiqadi."
 msgstr "Hozirça xabar yöq. Duel çaqiruvlari va nişonlar şu yerda çiqadi."
 
-msgid "English"
-msgstr "English"
-
-msgid "EN"
-msgstr "EN"
-
-msgid "UZ"
-msgstr "UZ"
-
 msgid "Boshqaruv bo‘limlari"
 msgstr "Boşqaruv bölimlari"
 
@@ -3806,9 +3770,6 @@ msgstr "Kun masalasi"
 
 msgid "Teglar"
 msgstr "Teglar"
-
-msgid "Tarjimalar"
-msgstr "Tarjimalar"
 
 msgid "Musobaqa"
 msgstr "Musobaqa"
@@ -6493,6 +6454,9 @@ msgstr "Umumiy savol"
 msgid "Savol"
 msgstr "Savol"
 
+msgid "Yuborish"
+msgstr "Yuboriş"
+
 msgid "Nimani so‘rash mumkin"
 msgstr "Nimani söraş mumkin"
 
@@ -7331,6 +7295,13 @@ msgstr "%(live_n_problems)s ta masala. Hali qatnaşmagansiz."
 
 msgid "bugun <b class=\"tabular text-ink\">%(ds_solvers)s</b> kishi yechdi"
 msgstr "bugun <b class=\"tabular text-ink\">%(ds_solvers)s</b> kişi yeçdi"
+
+msgid ""
+"«%(ds_next_badge_name)s» nishoniga yana <b>%(ds_next_badge_left)s</b> kun "
+"ketma-ket yechish kerak."
+msgstr ""
+"«%(ds_next_badge_name)s» nişoniga yana <b>%(ds_next_badge_left)s</b> kun "
+"ketma-ket yeçiş kerak."
 
 msgid "Bugun yeching: Olov %(next)s kunga yetadi."
 msgstr "Bugun yeçing: Olov %(next)s kunga yetadi."
@@ -9135,9 +9106,6 @@ msgstr "Reyting kutayotgan raund"
 msgid "Belgi va shikoyat"
 msgstr "Belgi va şikoyat"
 
-msgid "Tasdiqlanmagan tarjima"
-msgstr "Tasdiqlanmagan tarjima"
-
 msgid "Kelgusi raund yo‘q"
 msgstr "Kelgusi raund yöq"
 
@@ -10048,78 +10016,6 @@ msgstr "«%(t_name)s» boşqa tegga birlaştiriladi va öçadi. Davom etasizmi?"
 msgid "«%(t_name)s» tegi o‘chiriladi. Davom etasizmi?"
 msgstr "«%(t_name)s» tegi öçiriladi. Davom etasizmi?"
 
-msgid "Tarjima"
-msgstr "Tarjima"
-
-msgid "Tasdiqlangan"
-msgstr "Tasdiqlangan"
-
-msgid "Tarjima yo‘q"
-msgstr "Tarjima yöq"
-
-msgid "AI bilan tarjima qilish"
-msgstr "AI bilan tarjima qiliş"
-
-msgid "qoralama"
-msgstr "qoralama"
-
-msgid "(AI)"
-msgstr "(AI)"
-
-msgid "Qoralama sifatida saqlash"
-msgstr "Qoralama sifatida saqlaş"
-
-msgid "Saqlash va tasdiqlash"
-msgstr "Saqlaş va tasdiqlaş"
-
-msgid "Asl matn chapda, tarjima o‘ngda."
-msgstr "Asl matn çapda, tarjima öngda."
-
-msgid "Tarjimalar — boshqaruv"
-msgstr "Tarjimalar — boşqaruv"
-
-msgid ""
-"Muallif bitta tilda yozadi; ikkinchi tilni AI yoki admin to‘ldiradi. Admin "
-"tasdiqlamaguncha u o‘quvchilarga ko‘rinmaydi."
-msgstr ""
-"Muallif bitta tilda yozadi; ikkinçi tilni AI yoki admin töldiradi. Admin "
-"tasdiqlamagunça u öquvçilarga körinmaydi."
-
-msgid "Tarjima turi"
-msgstr "Tarjima turi"
-
-msgid "AI kaliti sozlanmagan"
-msgstr "AI kaliti sozlanmagan"
-
-msgid "Tarjimasizlarni AI bilan"
-msgstr "Tarjimasizlarni AI bilan"
-
-msgid "Qoralamalarni tasdiqlash"
-msgstr "Qoralamalarni tasdiqlaş"
-
-msgid ""
-"AI orqali tarjima hozir ishlamaydi (kalit yoki hisob yo‘q). Matnni qo‘lda "
-"kiritib, tasdiqlang."
-msgstr ""
-"AI orqali tarjima hozir işlamaydi (kalit yoki hisob yöq). Matnni qölda "
-"kiritib, tasdiqlang."
-
-msgid "Sarlavha yoki raqam…"
-msgstr "Sarlavha yoki raqam…"
-
-msgid "Asl til"
-msgstr "Asl til"
-
-msgid "Tarjimasiz %(n)s ta matn AI bilan tarjima qilinadi. Davom etasizmi?"
-msgstr "Tarjimasiz %(n)s ta matn AI bilan tarjima qilinadi. Davom etasizmi?"
-
-msgid ""
-"%(n)s ta qoralama tasdiqlanadi va o‘quvchilarga ko‘rinadi: %(s)s… Davom "
-"etasizmi?"
-msgstr ""
-"%(n)s ta qoralama tasdiqlanadi va öquvçilarga körinadi: %(s)s… Davom "
-"etasizmi?"
-
 msgid "email tasdiqlanmagan"
 msgstr "email tasdiqlanmagan"
 
@@ -10269,13 +10165,6 @@ msgstr "Bugun yeçsangiz, Olov <b>%(ds_streak)s</b> kun böladi."
 
 msgid "Eng uzuni <b>%(ds_best)s</b> kun."
 msgstr "Eng uzuni <b>%(ds_best)s</b> kun."
-
-msgid ""
-"«%(ds_next_badge_name)s» nishoniga yana <b>%(ds_next_badge_left)s</b> kun "
-"ketma-ket yechish kerak."
-msgstr ""
-"«%(ds_next_badge_name)s» nişoniga yana <b>%(ds_next_badge_left)s</b> kun "
-"ketma-ket yeçiş kerak."
 
 msgid "%(p_get_difficulty_display)s, reyting %(p_rating)s"
 msgstr "%(p_get_difficulty_display)s, reyting %(p_rating)s"
