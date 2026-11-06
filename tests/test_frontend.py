@@ -68,6 +68,34 @@ def _covers(ranges: str, code: int):
         yield low <= code <= high
 
 
+def test_the_editor_defaults_to_obel_mono_with_a_fallback_for_the_glyphs_it_lacks():
+    """Obel Mono has no U+02BB (the o‘ g‘ apostrophe), so the stack falls through to JetBrains Mono for it."""
+    page = (ROOT / "templates" / "problems" / "detail.html").read_text()
+    picker = re.search(r'<select data-pref="font".*?</select>', page, flags=re.S).group(0)
+    assert re.findall(r'<option value="(\w+)">', picker)[0] == "obel"
+    assert re.search(r'obel: \'"Obel Mono", "JetBrains Mono", ui-monospace, monospace\'', page)
+    assert re.search(r'let prefs = \{[^}]*font: "obel"', page)
+    assert "FONTS[prefs.font] || FONTS.obel" in page
+
+
+def test_a_saved_anthropic_mono_moves_to_obel_mono_once():
+    """The editor saves its settings on every visit, so everybody who ever opened a problem has "anthropic" stored: that was
+    the default, not a choice. It moves once (flag obelDefault); a choice made afterwards stays."""
+    page = (ROOT / "templates" / "problems" / "detail.html").read_text()
+    migration = re.search(r"if \(!saved\.obelDefault\) \{(.*?)\n", page).group(1)
+    assert 'saved.font === "anthropic"' in migration and 'saved.font = "obel"' in migration and "saved.obelDefault = true" in migration
+
+
+def test_obel_mono_is_self_hosted_with_its_licence():
+    built = (ROOT / "static" / "css" / "app.css").read_text()
+    for style, file in (("normal", "ObelMono-VF.woff2"), ("italic", "ObelMono-Italic-VF.woff2")):
+        face = re.search(r'@font-face\s*\{[^}]*font-family:\s*"?Obel Mono"?[^}]*font-style:\s*%s[^}]*\}' % style, built)
+        assert face and file in face.group(0) and "100 900" in face.group(0), style
+        assert (ROOT / "static" / "fonts" / file).stat().st_size > 50_000
+    licence = (ROOT / "static" / "fonts" / "OBEL-MONO-OFL.txt").read_text()
+    assert "SIL OPEN FONT LICENSE Version 1.1" in licence and "Obel Mono Project Authors" in licence
+
+
 def test_tier_colours_are_not_used_raw_as_text():
     """Several tier colours fail contrast as text (Ustoz orange is 2.3:1 on white); text goes
     through .ca-tier-ink, which mixes the tier toward the theme's ink."""

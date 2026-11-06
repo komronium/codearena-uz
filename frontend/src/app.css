@@ -5,6 +5,10 @@
  * class names built in templates (ca-verdict-{{ v }}) are invisible to Tailwind's scan. */
 
 /* Public Sans for words (SIL OFL 1.1, the variable font from npm @fontsource-variable/public-sans, declared by build.mjs: every weight 100-900 is real) and JetBrains Mono for code. Anthropic Mono is the editor's default; Lilex, Fira Code and Iosevka stay as editor options. */
+/* Obel Mono 1.002 (SIL OFL 1.1, no Reserved Font Name; OBEL-MONO-OFL.txt beside the files), the editor's default: the variable
+   roman and italic from typographic.systems, weights 100-900. It lacks U+02BB, so the editor's stack falls through to JetBrains Mono for it. */
+@font-face { font-family: "Obel Mono"; font-weight: 100 900; font-style: normal; font-display: swap; src: url("../fonts/ObelMono-VF.woff2") format("woff2"); }
+@font-face { font-family: "Obel Mono"; font-weight: 100 900; font-style: italic; font-display: swap; src: url("../fonts/ObelMono-Italic-VF.woff2") format("woff2"); }
 @font-face { font-family: "Anthropic Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/AnthropicMono-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Anthropic Mono"; font-weight: 400; font-style: italic; font-display: swap; src: url("../fonts/AnthropicMono-Italic.woff2") format("woff2"); }
 
