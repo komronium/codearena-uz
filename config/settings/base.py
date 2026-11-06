@@ -113,6 +113,10 @@ ANALYTICS_SRC = os.environ.get("ANALYTICS_SRC", "https://plausible.io/js/script.
 
 # Needs working mail in production: set the EMAIL_* above first, or ACCOUNT_GATE=0 holds it off.
 ACCOUNT_GATE = os.environ.get("ACCOUNT_GATE", "1") == "1"
+
+# A closed site: only people staff approve (apps.accounts.verification) may submit, join contests, duel or join clubs;
+# VERIFICATION_REQUIRED=0 opens it again.
+VERIFICATION_REQUIRED = os.environ.get("VERIFICATION_REQUIRED", "1") == "1"
 # an avatar is checked at 2 MB in ProfileEditForm; larger uploads spill to disk instead of memory
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 USERNAME_CHANGE_DAYS = 90  # a user may rename themselves once in this many days
