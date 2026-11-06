@@ -70,7 +70,7 @@ class Command(BaseCommand):
                     role=User.Role.STUDENT,
                     rating=random.randint(900, 1600),
                     practice_points=random.randint(0, 3000),
-                    country="UZ", location=random.choice(CITIES),
+                    location=random.choice(CITIES),
                     school=random.choice(SCHOOLS),
                 ))
                 if not user.has_usable_password():

@@ -155,8 +155,6 @@ def clist_standings(request, pk):
                 "place": None if row["author"] or row["disqualified"] else row["rank"],
                 "solving": row["solved"] if icpc else row["score"], "penalty": row["penalty"],
                 "solved": row["solved"], "problems": results}
-        if user.country:
-            item["country"] = user.country
         if row["author"] or row["out"]:
             item["out_of_competition"] = True
         if row["participation"].rating_after is not None:
@@ -215,13 +213,11 @@ def _board():
 
 @api
 def user_list(request):
-    """The rating board, best first. ?q=<part of the username>, ?country=UZ, ?city=, ?school=."""
+    """The rating board, best first. ?q=<part of the username>, ?city=, ?school=."""
     qs = _board()
     everyone = list(qs.values_list("rating", flat=True))
     if q := request.GET.get("q", "").strip()[:50]:
         qs = qs.filter(username__icontains=q)
-    if country := request.GET.get("country", "").upper()[:2]:
-        qs = qs.filter(country=country)
     if city := request.GET.get("city", "").strip()[:100]:
         qs = qs.filter(location__iexact=city)
     if school := request.GET.get("school", "").strip()[:150]:

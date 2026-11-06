@@ -144,7 +144,7 @@ def test_users_are_the_rating_board_with_ranks(client, past):
     users = client.get("/api/v1/users/").json()["data"]
     assert [(u["username"], u["rank"]) for u in users] == [("ali", 1), ("vali", 2), ("sami", 3)]
     one = client.get("/api/v1/users/vali/").json()["user"]
-    assert one["rank"] == 2 and one["max_rating"] == 40 and one["country"] == "UZ"
+    assert one["rank"] == 2 and one["max_rating"] == 40
 
 
 def test_a_user_off_the_board_has_a_profile_but_no_rank(client, past):
@@ -220,4 +220,28 @@ def test_places_are_as_stored_in_uzbek(client, past):
     User.objects.filter(username="ali").update(location="Toshkent", school="Osiyo xalqaro universiteti")
     for url in ("/api/v1/users/ali/", "/api/v1/users/ali/?lang=en", "/api/v1/users/ali/?lang=uz"):
         user = client.get(url).json()["user"]
-        assert (user["city"], user["school"], user["country_name"]) == ("Toshkent", "Osiyo xalqaro universiteti", "O‘zbekiston"), url
+        assert (user["city"], user["school"]) == ("Toshkent", "Osiyo xalqaro universiteti"), url
+
+
+def test_the_api_serves_no_country(client, past):
+    import json
+    users = client.get("/api/v1/users/").json()["data"]
+    assert users and all("country" not in u and "country_name" not in u for u in users)
+    one = client.get("/api/v1/users/vali/").json()["user"]
+    assert "country" not in one and "country_name" not in one
+    assert [u["username"] for u in client.get("/api/v1/users/?country=US").json()["data"]] == ["ali", "vali", "sami"]  # ignored
+    for path in (f"/api/v1/contests/{past.pk}/standings/", f"/api/v1/contests/{past.pk}/clist-standings/", f"/api/v1/contests/{past.pk}/"):
+        assert "country" not in json.dumps(client.get(path).json()), path
+
+
+def test_no_country_module_flags_or_docs_remain():
+    import importlib
+    from pathlib import Path
+
+    from django.conf import settings
+    root = Path(settings.BASE_DIR)
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("apps.accounts.countries")
+    assert not (root / "static" / "flags").exists()
+    assert not hasattr(User, "country_name")
+    assert "country" not in (root / "docs" / "api.md").read_text(encoding="utf-8").lower()

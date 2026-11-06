@@ -6,7 +6,6 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import get_language
 
-from apps.accounts.countries import COUNTRIES
 from apps.accounts.tiers import rating_tier, tier_color
 from apps.translations.mixin import confirmed_text
 
@@ -112,7 +111,6 @@ def standings_row(request, row, labels) -> dict:
     return {
         "member": user.username,
         "name": user.get_full_name() or None,
-        "country": user.country or None,
         "place": place,
         "score": row["score"],
         "solved": row["solved"],
@@ -155,8 +153,6 @@ def user_item(request, user, rank=None) -> dict:
         "tier": rating_tier(user.rating),
         "tier_color": tier_color(user.rating),
         "rank": rank,
-        "country": user.country or None,
-        "country_name": str(COUNTRIES.get(user.country, "")) or None,
         "city": _place(user.location, needs_letter=True),
         "school": _place(user.school),
         "club": user.club.name if user.club_id else None,

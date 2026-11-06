@@ -43,11 +43,6 @@ class User(AbstractUser):
     # problems but not submit, join contests, duel or join clubs. Staff themselves never need it.
     verified_at = models.DateTimeField(null=True, blank=True)
 
-    @property
-    def country_name(self) -> str:
-        from .countries import country_name
-        return country_name(self.country)
-
 
 class TelegramLink(models.Model):
     """A user's private Telegram chat and their notification preferences."""

@@ -8,7 +8,7 @@ begun, and a marathon's (personal-clock round's) problems and board stay shut un
 - **Limits:** 120 requests a minute per address (`429` with `Retry-After`). Responses are cacheable for 30 s and
   open to any origin (CORS `*`).
 - **Language:** all text is Uzbek, the site's only language (it was English before; `?lang=` is ignored now). Problem titles
-  and statements, contest descriptions and badges, country names, division labels, cities and schools come back as the
+  and statements, contest descriptions and badges, division labels, cities and schools come back as the
   site shows them. `language` on a problem or contest is always `uz`. Names people typed themselves (usernames, full
   names) are returned as typed.
 - **Lists** page like samcoding.uz: `{"status":"ok","page":1,"pagesCount":3,"pageSize":50,"count":123,"data":[…]}`.
@@ -25,8 +25,8 @@ begun, and a marathon's (personal-clock round's) problems and board stay shut un
 | `GET /contests/{id}/clist-standings/` | the whole board in the shape of clist's `Statistic.get_standings` |
 | `GET /problems/` | public problems. `?difficulty=` `?kind=` `?tag=` `?q=` |
 | `GET /problems/{slug}/` | statement, input/output, samples |
-| `GET /users/` | the open rating board, best first, with rank. `?q=` `?country=UZ` `?city=` `?school=` |
-| `GET /users/{username}/` | public profile: rating, tier, rank, country, city, school, club, counts |
+| `GET /users/` | the open rating board, best first, with rank. `?q=` `?city=` `?school=` |
+| `GET /users/{username}/` | public profile: rating, tier, rank, city, school, club, counts |
 | `GET /users/{username}/ratings/` | rating history, oldest first |
 
 ## Contest
@@ -37,7 +37,7 @@ begun, and a marathon's (personal-clock round's) problems and board stay shut un
 
 ## Standings row
 
-`member` (username), `name`, `country`, `place` (null for authors and the disqualified), `score`, `solved`,
+`member` (username), `name`, `place` (null for authors and the disqualified), `score`, `solved`,
 `penalty` (minutes), `rating_before`/`rating_after`/`rating_change` (null until the rating is applied), `author`,
 `disqualified`, `out_of_competition` (authors and players outside the division's range: on the board, not rated),
 `problems`: `{ "A": {"result":"+","points":500,"wrong_tries":0,"time":"00:12","minutes":12,"first_solve":true,"solved_at":…}, "B": {"result":"-2",…} }`.
