@@ -92,6 +92,8 @@ class Contest(Translatable, models.Model):
     type = models.CharField(max_length=10, choices=Type.choices, default=Type.SCORE)
     is_rated = models.BooleanField(default=False)
     allowed_ip_prefix = models.CharField(max_length=50, blank=True)
+    # ISO country code from the days the site had countries: no longer shown or enforced, kept as stored (production has it, migration 0029)
+    only_country = models.CharField(max_length=2, blank=True)
     rating_applied = models.BooleanField(default=False)
     # A round with a window longer than the time each person gets (a marathon): every participant starts their
     # own clock with "Boshlash" and has this many minutes from then, never past `end`. 0 = one clock for all.
