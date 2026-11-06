@@ -78,6 +78,20 @@ def test_the_editor_defaults_to_obel_mono_with_a_fallback_for_the_glyphs_it_lack
     assert "FONTS[prefs.font] || FONTS.obel" in page
 
 
+def test_the_editor_measures_again_when_its_font_or_size_changes():
+    """CodeMirror measures its lines itself. A font or size set through CSS variables (or a font that has only just
+    loaded) left the line numbers at the old height until the next click: the numbers and the code drifted apart."""
+    page = (ROOT / "templates" / "problems" / "detail.html").read_text()
+    apply_prefs = re.search(r"const applyPrefs = \(\) => \{(.*?)\n  \};", page, flags=re.S).group(1)
+    assert "remeasure();" in apply_prefs
+    # a theme change is what makes CodeMirror measure its text again, so the font and size go in as one (a CSS variable alone does not)
+    body = re.search(r"(?<!let )remeasure = \(\) => \{(.*?)\n  \};", page, flags=re.S).group(1)
+    assert "fontC.reconfigure(EditorView.theme(" in body and "fontSize" in body and "fontFamily" in body
+    assert "document.fonts.load(" in body and "requestAnimationFrame(set)" in body  # again on the next frame and when the font has arrived
+    assert "fontC.of([])" in page
+    assert 'document.fonts.addEventListener?.("loadingdone"' in page
+
+
 def test_a_saved_anthropic_mono_moves_to_obel_mono_once():
     """The editor saves its settings on every visit, so everybody who ever opened a problem has "anthropic" stored: that was
     the default, not a choice. It moves once (flag obelDefault); a choice made afterwards stays."""
