@@ -1,6 +1,6 @@
 {% load static tiers seo %}
 <!doctype html>
-<html lang="{{ LANGUAGE_CODE|default:'en' }}" class="h-full">
+<html lang="{{ LANGUAGE_CODE|default:'uz' }}" class="h-full">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -138,7 +138,6 @@
       <a href="{% url 'rating' %}">{% trans "Reyting" %}</a>
       <a href="{% url 'honor' %}">{% trans "Halollik qoidalari" %}</a>
     </nav>
-    <span class="md:hidden">{% include "_lang_switch.html" %}</span>
     <p class="ca-footer-note">© {% now "Y" %} {% trans "CodeArena · o‘zbek tilida dasturlash" %}</p>
   </div>
 </footer>

@@ -30,13 +30,12 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "apps.accounts.language.LanguagePathMiddleware",  # /en/... is the same page in English: the prefix leaves the path
+    "apps.accounts.language.UzbekOnlyMiddleware",  # one language, Uzbek: an old /uz/ or /en/ address moves to the plain one
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
-    "apps.accounts.language.LanguageMiddleware",  # the page language: cookie, then the account, else Uzbek
     "apps.accounts.onboarding.OnboardingMiddleware",  # name, country, city and a confirmed email first
     "apps.classroom.switch.DuelSwitchMiddleware",  # the staff can close the duels for a lesson
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -127,12 +126,12 @@ TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME", "").lstrip("@")
 TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
 SITE_URL = os.environ.get("SITE_URL", "https://codearena.uz").rstrip("/")
 
-LANGUAGE_CODE = "en"  # the main language: the plain address, and what a person who chose nothing sees
-LANGUAGES = [("en", "English"), ("uz", "O‘zbekcha")]
-# The source strings (msgids) in the code are Uzbek. locale/en: their English; locale_uz: the Uzbek itself in the new
-# spelling (O‘ -> Ö, G‘ -> Ğ, Sh -> Ş, Ch -> Ç; tools/uz_alphabet.py), a line for every msgid because the fallback of a
-# missing Uzbek line is the English catalog. Take locale_uz out of the list to go back to the old spelling.
-LOCALE_PATHS = [BASE_DIR / "locale", BASE_DIR / "locale_uz"]
+LANGUAGE_CODE = "uz"  # the only language of the site, at the plain address
+LANGUAGES = [("uz", "O‘zbekcha")]
+# The source strings (msgids) in the code are Uzbek in the old spelling; locale_uz carries the same Uzbek in the new
+# spelling (O‘ -> Ö, G‘ -> Ğ, Sh -> Ş, Ch -> Ç; tools/uz_alphabet.py), a line for every msgid. Set LOCALE_PATHS to [] to go
+# back to the old spelling.
+LOCALE_PATHS = [BASE_DIR / "locale_uz"]
 FORMAT_MODULE_PATH = ["config.formats"]  # one decimal point in both languages: numbers also land in CSS and scripts
 TIME_ZONE = "Asia/Tashkent"
 USE_TZ = True

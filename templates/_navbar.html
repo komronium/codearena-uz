@@ -34,7 +34,6 @@ menu sheet (base.html). Badges: a pulsing dot while a contest runs, waiting duel
       <i data-lucide="search" class="lu" aria-hidden="true"></i>{% trans "<span>Qidirish…</span><kbd class=\"ca-kbd\" aria-hidden=\"true\">Ctrl K</kbd>" %}
     </button>
     <button type="button" class="ca-icon-btn lg:hidden" data-palette-open aria-label="{% trans 'Qidirish' %}"><i data-lucide="search" class="lu" aria-hidden="true"></i></button>
-    <span class="hidden md:block">{% include "_lang_switch.html" %}</span>
     <span class="hidden md:block">{% include "_theme_menu.html" %}</span>
     {% if user.is_authenticated %}
     {% include "_bell.html" %}

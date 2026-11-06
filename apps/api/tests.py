@@ -194,13 +194,12 @@ def _english(obj, **fields):
                                           field=field, text=text, confirmed=True)
 
 
-def test_text_is_english_by_default_and_uzbek_on_request(client, teacher, problems):
+def test_text_is_the_authors_uzbek_whatever_is_stored_or_asked(client, teacher, problems):
     open_one = Problem.objects.create(slug="open", title="Salom", statement_md="Matn", author=teacher, is_public=True)
-    _english(open_one, title="Hello", statement_md="Text")
-    shown = client.get("/api/v1/problems/open/").json()["problem"]
-    assert (shown["title"], shown["statement_md"], shown["language"]) == ("Hello", "Text", "en")
-    uz = client.get("/api/v1/problems/open/?lang=uz").json()["problem"]
-    assert (uz["title"], uz["statement_md"], uz["language"]) == ("Salom", "Matn", "uz")
+    _english(open_one, title="Hello", statement_md="Text")  # an old stored translation is never served
+    for url in ("/api/v1/problems/open/", "/api/v1/problems/open/?lang=en", "/api/v1/problems/open/?lang=uz"):
+        shown = client.get(url).json()["problem"]
+        assert (shown["title"], shown["statement_md"], shown["language"]) == ("Salom", "Matn", "uz"), url
 
 
 def test_a_problem_without_a_confirmed_translation_says_which_language_it_is_in(client, teacher):
@@ -209,14 +208,16 @@ def test_a_problem_without_a_confirmed_translation_says_which_language_it_is_in(
     assert (shown["title"], shown["language"]) == ("Salom", "uz")
 
 
-def test_round_problem_names_are_english_in_the_contest_and_clist_boards(client, past, problems):
-    _english(problems[0], title="First")
-    assert client.get(f"/api/v1/contests/{past.pk}/").json()["contest"]["problems"][0]["title"] == "First"
-    assert client.get(f"/api/v1/contests/{past.pk}/clist-standings/").json()["problems"][0]["name"] == "First"
+def test_round_problem_names_are_the_authors_in_the_contest_and_clist_boards(client, past, problems):
+    _english(problems[0], title="First")  # an old stored translation is never served
+    title = problems[0].title
+    assert title != "First"
+    assert client.get(f"/api/v1/contests/{past.pk}/").json()["contest"]["problems"][0]["title"] == title
+    assert client.get(f"/api/v1/contests/{past.pk}/clist-standings/").json()["problems"][0]["name"] == title
 
 
-def test_places_are_english(client, past):
+def test_places_are_as_stored_in_uzbek(client, past):
     User.objects.filter(username="ali").update(location="Toshkent", school="Osiyo xalqaro universiteti")
-    user = client.get("/api/v1/users/ali/").json()["user"]
-    assert (user["city"], user["school"], user["country_name"]) == ("Tashkent", "Asia International University", "Uzbekistan")
-    assert client.get("/api/v1/users/ali/?lang=uz").json()["user"]["city"] == "Toshkent"
+    for url in ("/api/v1/users/ali/", "/api/v1/users/ali/?lang=en", "/api/v1/users/ali/?lang=uz"):
+        user = client.get(url).json()["user"]
+        assert (user["city"], user["school"], user["country_name"]) == ("Toshkent", "Osiyo xalqaro universiteti", "O‘zbekiston"), url

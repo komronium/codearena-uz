@@ -1093,22 +1093,16 @@ def test_a_visitor_without_a_cookie_stays_on_the_uzbek_address(client):
     assert client.get("/en").status_code == 301 and client.get("/en")["Location"] == "/en/"
 
 
-def test_the_language_switch_goes_to_the_same_page_in_the_other_language(client):
-    for lang, nxt, where in (("en", "/problems/?tag=math", "/en/problems/?tag=math"), ("uz", "/en/problems/?tag=math", "/problems/?tag=math")):
-        response = client.post("/i18n/language/", {"language": lang, "next": nxt})
-        assert response.status_code == 302 and response["Location"] == where
-
-
-def test_robots_keeps_the_english_copies_of_private_pages_out_too(client):
+def test_robots_keeps_private_pages_out(client):
     robots = client.get("/robots.txt").content.decode()
-    assert "Disallow: /moderation/" in robots and "Disallow: /en/moderation/" in robots and "Disallow: /en/api/" in robots
+    assert "Disallow: /moderation/" in robots and "Disallow: /api/" in robots and "/en/" not in robots and "/uz/" not in robots
 
 
 @pytest.mark.django_db
-def test_the_sitemap_lists_each_page_in_both_languages_with_hreflang(client):
+def test_the_sitemap_lists_each_page_once_at_its_plain_address(client):
     xml = client.get("/sitemap-sections.xml").content.decode()
-    assert "<loc>http://testserver/problems/</loc>" in xml and "<loc>http://testserver/en/problems/</loc>" in xml
-    assert 'hreflang="en" href="http://testserver/en/problems/"' in xml and 'hreflang="x-default" href="http://testserver/problems/"' in xml
+    assert xml.count("<loc>http://testserver/problems/</loc>") == 1
+    assert "/en/" not in xml and "/uz/" not in xml and "hreflang" not in xml
 
 
 def test_an_avatar_is_stored_as_a_small_square_webp():

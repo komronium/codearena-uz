@@ -2,6 +2,7 @@
 limit per address (the API is public and its standings are the costly part)."""
 import functools
 
+from django.conf import settings
 from django.http import Http404, JsonResponse
 from django.utils import translation
 from django.views.decorators.http import require_safe
@@ -24,11 +25,6 @@ def error(status, message):
     return respond({"status": "error", "error": message}, status=status, cache_seconds=0)
 
 
-def language(request) -> str:
-    """Text comes back in English unless ?lang=uz asks for the Uzbek the site was written in."""
-    return "uz" if request.GET.get("lang") == "uz" else "en"
-
-
 def api(view):
     """A read-only (GET and HEAD), rate-limited JSON endpoint."""
     @require_safe
@@ -39,7 +35,7 @@ def api(view):
             response["Retry-After"] = str(RATE_WINDOW)
             return response
         try:
-            with translation.override(language(request)):
+            with translation.override(settings.LANGUAGE_CODE):  # one language: Uzbek (an old ?lang= is ignored)
                 return view(request, *args, **kwargs)
         except Http404:
             return error(404, "not found")

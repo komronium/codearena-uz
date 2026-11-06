@@ -61,15 +61,6 @@ def test_english_text_is_shown_only_once_an_admin_confirms_it(client, problem):
     assert problem.title == "Yig‘indi"
 
 
-def test_a_problem_written_in_english_is_translated_into_uzbek(client, problem):
-    Problem.objects.filter(pk=problem.pk).update(source_lang="en", title="Sum", statement_md="Find the sum.")
-    problem.refresh_from_db()
-    assert service.other(problem.source_lang) == "uz"
-    service.save_draft(problem, "statement_md", "uz", "Yig‘indini toping.", confirm=True)
-    assert "Yig‘indini toping." in client.get(reverse("problems:detail", args=["sum"])).content.decode()  # the default page language is Uzbek
-    assert "Find the sum." in _en(client).get(reverse("problems:detail", args=["sum"])).content.decode()
-
-
 def test_editing_the_original_sends_the_translation_back_to_the_admins(client, problem):
     admin = User.objects.create_user("boss", password="x", is_staff=True)
     service.save_draft(problem, "statement_md", "en", "Find the sum.", confirm=True, user=admin)
