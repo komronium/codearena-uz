@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load tiers places %}
+{% extends "base.html" %}{% load tiers %}
 {% block title %}{{ club.name }}{% endblock %}
 {% block description %}{% blocktrans with club_name=club.name members=members|length team=team %}{{ club_name }}: CodeArena klubi, {{ members }} a’zo, jamoa reytingi {{ team }}.{% endblocktrans %}{% endblock %}
 {% block band %}
@@ -32,7 +32,7 @@
       {% for m in members %}
       <tr{% if m == user %} class="ca-row-me"{% endif %}>
         <td class="text-center"><span class="tabular text-mute">{{ forloop.counter }}</span></td>
-        <td>{% include "accounts/_u7.html" with u=m you=False flag=True %}{% if m.pk == club.owner_id %} <span class="text-xs text-mute">{% trans "yaratuvchi" %}</span>{% endif %}</td>
+        <td>{% include "accounts/_u7.html" with u=m you=False %}{% if m.pk == club.owner_id %} <span class="text-xs text-mute">{% trans "yaratuvchi" %}</span>{% endif %}</td>
         <td class="text-right tabular">{{ m.practice_points }}</td>
         <td class="text-right tabular font-bold"><span class="ca-tier-ink" style="--tier: {{ m.rating|tier_color }}">{{ m.rating }}</span></td>
       </tr>

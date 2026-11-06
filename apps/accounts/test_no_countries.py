@@ -91,3 +91,48 @@ def test_staff_user_pages_have_no_country(client):
     assert rows(page) and rows(page) == rows(client.get(reverse("moderation:users") + "?country=UZ").content.decode())  # ignored
     edit = client.get(reverse("moderation:user_edit", args=[other.pk])).content.decode()
     assert 'name="country"' not in edit and not re.search(r"\bDavlat\b", edit)
+
+
+# --- the boards and the profile ---------------------------------------------------------------------------------------
+
+def test_board_geo_filters_by_city_and_school_only(rf):
+    from apps.accounts.geo import board_geo
+
+    rows = [("Buxoro", "BDU"), ("Toshkent", "TATU"), ("Buxoro", "")]
+    cond, ctx = board_geo(rf.get("/", {"city": "Buxoro", "country": "UZ"}), rows)
+    assert cond == {"location": "Buxoro"}
+    geo = ctx["geo"]
+    assert "countries" not in geo and "country" not in geo and "country_name" not in geo
+    assert dict(geo["cities"]) == {"Buxoro": 2, "Toshkent": 1} and geo["city"] == "Buxoro" and geo["active"]
+    assert dict(geo["schools"]) == {"BDU": 1}  # the schools of the people in that city
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("name", ["top", "rating", "duel_board", "badge_board"])
+def test_old_country_links_change_nothing(client, name):
+    user = _user(country="US", practice_points=50)
+    client.force_login(user)
+    plain = client.get(reverse(name))
+    old = client.get(reverse(name) + "?country=UZ")
+    assert plain.status_code == old.status_code == 200
+    links = lambda r: re.findall(r"/accounts/profile/\w+/", r.content.decode())  # noqa: E731
+    assert links(plain) == links(old)
+
+
+@pytest.mark.django_db
+def test_no_page_draws_a_flag_or_a_country_word(client):
+    user = _user(country="UZ", practice_points=50)
+    client.force_login(user)
+    for url in (reverse("top"), reverse("rating"), reverse("duel_board"), reverse("badge_board"), reverse("profile", args=[user.username])):
+        page = client.get(url).content.decode()
+        assert "ca-flag" not in page and "flags/" not in page and not re.search(r"\b[Dd]avlat\b", page), url
+
+
+def test_templates_never_mention_country_or_the_flag_tag():
+    offenders = []
+    for path in sorted((ROOT / "templates").rglob("*.html")):
+        text = path.read_text(encoding="utf-8")
+        for needle in ("{% flag", "geo.countries", "geo.country", ".country", "country_name", 'name="country"', "country=None"):
+            if needle in text:
+                offenders.append(f"{path.relative_to(ROOT)}: {needle}")
+    assert not offenders, "\n".join(offenders)

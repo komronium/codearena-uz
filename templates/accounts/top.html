@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load tiers places %}
+{% extends "base.html" %}{% load tiers %}
 {% block title %}{% trans "Amaliyot ballari" %}{% endblock %}
 {% block description %}{% blocktrans with total=total %}Amaliyot ballari: musobaqadan tashqari yechilgan masalalar uchun {{ total }} ishtirokchining ballari.{% endblocktrans %}{% endblock %}
 {% block band %}
@@ -22,7 +22,7 @@
   {% for u in users %}
   <tr{% if u == user %} class="ca-row-me" id="me"{% endif %}>
     <td class="text-center">{% if u.rank <= 3 %}<span class="ca7-medal m{{ u.rank }}">{{ u.rank }}</span>{% else %}<span class="tabular text-mute">{{ u.rank }}</span>{% endif %}</td>
-    <td>{% if u == user %}{% include "accounts/_u7.html" with u=u you=True flag=True %}{% else %}{% include "accounts/_u7.html" with u=u you=False flag=True %}{% endif %}</td>
+    <td>{% if u == user %}{% include "accounts/_u7.html" with u=u you=True %}{% else %}{% include "accounts/_u7.html" with u=u you=False %}{% endif %}</td>
     <td class="text-right tabular">{{ u.solved_count }}</td>
     <td class="text-right tabular font-bold">{{ u.practice_points }}</td>
   </tr>

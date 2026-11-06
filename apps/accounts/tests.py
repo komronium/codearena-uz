@@ -652,7 +652,7 @@ def test_someone_elses_notification_is_a_404(client):
     assert client.get(reverse("notification_open", args=[Notification.objects.get().pk])).status_code == 404
 
 
-# ---- country -> city -> school pickers (apps.accounts.places) ----
+# ---- city -> school pickers (apps.accounts.places) ----
 
 def test_places_tidy_spellings_and_keep_unknown_text():
     from .places import canon_city, canon_school
@@ -702,7 +702,7 @@ def test_settings_school_from_the_picker_or_typed(client):
     assert 'id="places-data"' in page and 'data-value="12-maktab"' in page
 
 
-# ---- place filters and flags on the boards (apps.accounts.geo) ----
+# ---- place filters on the boards (apps.accounts.geo) ----
 
 def _rated_in(name, rating, **kw):
     """A user with one rated contest, so the rating board lists them."""
@@ -716,39 +716,37 @@ def _rated_in(name, rating, **kw):
 
 
 @pytest.mark.django_db
-def test_rating_filters_by_country_city_and_school(client):
-    _rated_in("ali", 1500, country="UZ", location="Buxoro", school="Osiyo xalqaro universiteti")
-    _rated_in("vali", 1400, country="UZ", location="Toshkent")
-    _rated_in("kair", 1300, country="KZ", location="Ostona")
+def test_rating_filters_by_city_and_school(client):
+    _rated_in("bux_a", 1500, location="Buxoro", school="Osiyo xalqaro universiteti")
+    _rated_in("tosh_b", 1400, location="Toshkent")
+    _rated_in("qar_c", 1300, location="Qarshi")
     page = client.get(reverse("rating")).content.decode()
-    assert "O‘zbekiston" in page and "Qozog‘iston" in page and "/static/flags/uz.svg" in page
-    uz = client.get(reverse("rating"), {"country": "UZ"}).content.decode()
-    assert "vali" in uz and "ali" in uz and "kair" not in uz and "Barcha shaharlar" in uz
-    city = client.get(reverse("rating"), {"country": "UZ", "city": "Buxoro"}).content.decode()
-    assert "ali" in city and "vali" not in city and "Barcha o‘quv joylari" in city
-    school = client.get(reverse("rating"), {"country": "UZ", "city": "Buxoro", "school": "Osiyo xalqaro universiteti"})
-    assert school.status_code == 200 and "vali" not in school.content.decode()
+    assert "Buxoro" in page and "Toshkent" in page and "Barcha shaharlar" in page and "/static/flags/" not in page
+    city = client.get(reverse("rating"), {"city": "Buxoro"}).content.decode()
+    assert "bux_a" in city and "tosh_b" not in city and "qar_c" not in city and "Barcha o‘quv joylari" in city
+    school = client.get(reverse("rating"), {"city": "Buxoro", "school": "Osiyo xalqaro universiteti"})
+    assert school.status_code == 200 and "tosh_b" not in school.content.decode()
 
 
 @pytest.mark.django_db
 def test_place_filter_ranks_within_the_group_and_ignores_unknown_values(client):
     from .geo import board_geo
-    _rated_in("top", 1900, country="KZ", location="Ostona")
-    _rated_in("ali", 1500, country="UZ", location="Buxoro")
-    r = client.get(reverse("rating"), {"country": "UZ"})
-    assert [u.rank for u in r.context["users"]] == [1]  # first among Uzbeks, not second overall
-    r = client.get(reverse("rating"), {"country": "XX", "city": "Nowhere", "school": "?"})
+    _rated_in("top", 1900, location="Qarshi")
+    _rated_in("ali", 1500, location="Buxoro")
+    r = client.get(reverse("rating"), {"city": "Buxoro"})
+    assert [u.rank for u in r.context["users"]] == [1]  # first in Buxoro, not second overall
+    r = client.get(reverse("rating"), {"city": "Nowhere", "school": "?"})
     assert r.status_code == 200 and len(r.context["users"]) == 2 and not r.context["geo"]["active"]
     from django.test import RequestFactory
-    cond, ctx = board_geo(RequestFactory().get("/", {"country": "UZ", "city": "Qarshi"}), [("UZ", "Buxoro", "")])
-    assert cond == {"country": "UZ"} and ctx["geo"]["city"] == ""  # a city nobody on the board has is dropped
+    cond, ctx = board_geo(RequestFactory().get("/", {"city": "Qarshi"}), [("Buxoro", "")])
+    assert cond == {} and ctx["geo"]["city"] == ""  # a city nobody on the board has is dropped
 
 
 @pytest.mark.django_db
-def test_practice_board_filters_by_country(client):
-    User.objects.create_user("ali", password="x", practice_points=50, country="UZ", location="Buxoro")
-    User.objects.create_user("kair", password="x", practice_points=40, country="KZ", location="Ostona")
-    page = client.get(reverse("top"), {"country": "KZ"}).content.decode()
+def test_practice_board_filters_by_city(client):
+    User.objects.create_user("ali", password="x", practice_points=50, location="Buxoro")
+    User.objects.create_user("kair", password="x", practice_points=40, location="Qarshi")
+    page = client.get(reverse("top"), {"city": "Qarshi"}).content.decode()
     assert "kair" in page and "ali" not in page.split("<tbody>")[1]
 
 
@@ -765,11 +763,11 @@ def test_backfill_gives_uzbek_cities_their_country():
 
 @pytest.mark.django_db
 def test_school_filter_is_independent_of_the_home_city(client):
-    _rated_in("ali", 1500, country="UZ", location="Qarshi", school="Osiyo xalqaro universiteti")
-    _rated_in("vali", 1400, country="UZ", location="Buxoro", school="Osiyo xalqaro universiteti")
-    page = client.get(reverse("rating"), {"country": "UZ", "school": "Osiyo xalqaro universiteti"}).content.decode()
+    _rated_in("ali", 1500, location="Qarshi", school="Osiyo xalqaro universiteti")
+    _rated_in("vali", 1400, location="Buxoro", school="Osiyo xalqaro universiteti")
+    page = client.get(reverse("rating"), {"school": "Osiyo xalqaro universiteti"}).content.decode()
     assert "Qarshi" in page and "Buxoro" in page  # both home cities are still offered
-    r = client.get(reverse("rating"), {"country": "UZ", "city": "Qarshi", "school": "Osiyo xalqaro universiteti"})
+    r = client.get(reverse("rating"), {"city": "Qarshi", "school": "Osiyo xalqaro universiteti"})
     assert [u.username for u in r.context["users"]] == ["ali"]
 
 
