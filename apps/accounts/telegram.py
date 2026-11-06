@@ -289,7 +289,7 @@ def notify_duel_challenge(duel_id: int):
         duel = Duel.objects.select_related("challenger", "opponent").filter(pk=duel_id).first()
         if duel is None or duel.opponent_id is None:
             return
-        with translation.override(duel.opponent.language or settings.LANGUAGE_CODE):  # the message speaks the recipient's language
+        with translation.override(settings.LANGUAGE_CODE):
             text = ("<b>" + _t("⚔️ Sizni duelga chaqirishdi") + "</b>\n\n"
                     + _t("<b>{username}</b> — {language}: {n} ta savol, har biriga 20 soniya.").format(
                         username=html.escape(duel.challenger.username), language=duel.get_language_display(), n=len(duel.questions))
@@ -317,7 +317,7 @@ def notify_duel_result(duel_id: int):
             right[player.pk] = r.points if r else 0
         for me, them, delta in ((duel.challenger, duel.opponent, duel.challenger_delta),
                                 (duel.opponent, duel.challenger, duel.opponent_delta)):
-            with translation.override(me.language or settings.LANGUAGE_CODE):
+            with translation.override(settings.LANGUAGE_CODE):
                 head = (_t("🏆 G‘alaba!") if duel.winner_id == me.pk else _t("Durang") if duel.winner_id is None else _t("Mag‘lubiyat"))
                 text = (f"<b>{head}</b>\n\n"
                         + _t("{username} bilan duel: <b>{mine} : {theirs}</b>").format(
@@ -342,7 +342,7 @@ def notify_rating_changes(contest_id: int):
         total = rows.count()
         for p in rows:
             before = p.rating_before or 0
-            with translation.override(p.user.language or settings.LANGUAGE_CODE):
+            with translation.override(settings.LANGUAGE_CODE):
                 text = ("<b>" + _t("📈 Reyting yangilandi") + "</b>\n\n"
                         + f"{html.escape(contest.title)}\n"
                         + _t("Reyting: <b>{before} → {after}</b> ({delta})").format(

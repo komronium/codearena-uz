@@ -282,6 +282,18 @@ once staff answers it, it's visible to every participant — standard CP
 clarification-board behavior, so answers get shared but questions in flight
 don't leak a hint to everyone.
 
+## Language: Uzbek only
+
+The site speaks one language, Uzbek, at the plain address. The source strings in the code and templates are Uzbek in the
+old spelling; `locale_uz/` carries the same Uzbek in the new spelling (O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç; `tools/uz_alphabet.py`)
+and is what `LOCALE_PATHS` serves. Set `LOCALE_PATHS = []` to go back to the old spelling.
+
+- After adding or changing a string, rebuild the catalog: `python tools/i18n_build.py` (needs `polib`) and commit `locale_uz/`.
+- Old `/uz/...` and `/en/...` addresses answer 301 to the plain address. Accept-Language, the `ca_lang` cookie and
+  `User.language` change nothing; there is no language switch, hreflang or English API text (`?lang=` is ignored).
+- Stored data stays: the `ContentTranslation` table, `User.language` and the `source_lang` columns are untouched. A piece
+  an author wrote in English still shows its confirmed Uzbek translation; nothing writes new translations any more.
+
 ## Tests
 
     pytest                                             # unit

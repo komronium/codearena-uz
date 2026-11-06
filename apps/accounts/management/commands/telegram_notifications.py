@@ -40,7 +40,7 @@ def push(user_ids, preference: str, key: str, build, quiet: bool | None = None) 
 
     by_lang: dict = {}
     for uid, lang in User.objects.filter(pk__in=list(user_ids)).values_list("pk", "language"):
-        by_lang.setdefault(lang or settings.LANGUAGE_CODE, []).append(uid)
+        by_lang.setdefault(settings.LANGUAGE_CODE, []).append(uid)
     for lang, ids in by_lang.items():
         with translation.override(lang):
             text = build()
@@ -75,7 +75,7 @@ def morning(now, site_url, daily, day) -> None:
              .filter(Q(notify_daily_problem=True) | Q(notify_trending_problem=True) | Q(notify_daily_tip=True))
              .values_list("user_id", "user__language", "notify_daily_problem", "notify_trending_problem", "notify_daily_tip"))
     for uid, lang, want_daily, want_trend, want_tip in links:
-        groups.setdefault((lang or settings.LANGUAGE_CODE, bool(want_daily and daily), bool(want_trend and trend),
+        groups.setdefault((settings.LANGUAGE_CODE, bool(want_daily and daily), bool(want_trend and trend),
                            bool(want_tip)), []).append((uid, want_daily, want_trend))
     for (lang, has_daily, has_trend, has_tip), people in groups.items():
         if not (has_daily or has_trend or has_tip):

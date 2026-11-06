@@ -54,7 +54,6 @@ def _staff_todo() -> dict:
 
         from apps.contests.models import Contest
         from apps.integrity.models import Report, SimilarityFlag
-        from apps.translations.models import ContentTranslation
 
         queue = Problem.objects.filter(status=Problem.Status.PENDING).count()
         flags = SimilarityFlag.objects.filter(reviewed=False).count()
@@ -62,8 +61,7 @@ def _staff_todo() -> dict:
         to_rate = Contest.objects.filter(is_rated=True, rating_applied=False, end__lte=timezone.now(), is_draft=False,
                                          participations__isnull=False).distinct().count()
         drafts = Contest.objects.filter(is_draft=True).count()
-        drafts_tr = ContentTranslation.objects.filter(confirmed=False).exclude(text="").count()
-        todo = {"queue": queue, "flags": flags, "reports": reports, "to_rate": to_rate, "rounds": drafts, "translations": drafts_tr,
+        todo = {"queue": queue, "flags": flags, "reports": reports, "to_rate": to_rate, "rounds": drafts,
                 "total": queue + flags + reports + to_rate + drafts}
         cache.set("nav-staff-todo", todo, 30)
     return todo

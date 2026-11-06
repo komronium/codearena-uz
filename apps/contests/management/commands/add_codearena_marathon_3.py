@@ -3,9 +3,6 @@ of the ten hidden problems are about strings (A, C, D, E, G, I, J), three are no
 problem is a few lines, small inputs, one small trap each (ties, digits, wrap-around, a boundary), from vowels and upper vs
 lower case up to the deciding J (the shortest repeating block of a string). None repeats a problem already on the portal.
 
-Every problem and the contest also get an English version, stored as unconfirmed drafts (an admin confirms them at
-/moderation/translations/). Texts that already have a translation are left alone on a re-run.
-
 Every expected output comes from a reference solution here, never typed by hand. Safe to re-run: problems that
 already exist (by slug) are reused, not duplicated.
 
@@ -15,15 +12,9 @@ already exist (by slug) are reused, not duplicated.
 import string
 from math import isqrt
 
-from django.contrib.contenttypes.models import ContentType
-
 from apps.contests.management.commands.add_codearena_marathon_1 import _arr, _size, _uniq
 from apps.contests.management.commands.add_codearena_marathon_2 import Command as MarathonCommand
 from apps.contests.management.commands.add_weekend_contest_1 import _lines
-from apps.contests.models import Contest
-from apps.problems.models import Problem
-from apps.translations import service
-from apps.translations.models import ContentTranslation
 
 TITLE = "CodeArena Marathon #3"
 BADGE = "Marathon #3"
@@ -444,30 +435,5 @@ PROBLEMS = [
 
 class Command(MarathonCommand):
     help = ("Creates CodeArena Marathon #3 (rated, 120-minute personal clock, seven of ten problems on strings) "
-            "if needed and attaches its 10 problems (hidden) as A..J, with English drafts.")
+            "if needed and attaches its 10 problems (hidden) as A..J.")
     title, badge, description, problems, prefix = TITLE, BADGE, DESCRIPTION, PROBLEMS, "cam3-"
-
-    def handle(self, *args, **opts):
-        super().handle(*args, **opts)
-        if not opts["dry_run"]:
-            self._english(opts["contest"])
-
-    def _draft(self, row, field, text):
-        """An English draft (closed to readers until an admin confirms it); a text that has one already is left alone."""
-        ct = ContentType.objects.get_for_model(row)
-        if ContentTranslation.objects.filter(content_type=ct, object_id=row.pk, lang="en", field=field).exists():
-            return 0
-        service.save_draft(row, field, "en", text, by_ai=True)
-        return 1
-
-    def _english(self, contest_title):
-        saved = 0
-        contest = Contest.objects.get(title__iexact=contest_title)
-        for field, text in (("title", TITLE), ("badge", BADGE), ("description_md", DESCRIPTION_EN)):
-            saved += self._draft(contest, field, text)
-        for spec in PROBLEMS:
-            problem = Problem.objects.get(slug=spec["slug"])
-            for field, key in (("title", "title"), ("statement_md", "statement"), ("input_md", "input"),
-                               ("output_md", "output")):
-                saved += self._draft(problem, field, spec["en"][key])
-        self.stdout.write(f"English: {saved} ta qoralama saqlandi (Boshqaruv → Tarjimalar'da tasdiqlanadi).")

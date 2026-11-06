@@ -10,8 +10,6 @@ from apps.accounts.countries import COUNTRIES
 from apps.accounts.tiers import rating_tier, tier_color
 from apps.translations.mixin import confirmed_text
 
-from . import english
-
 
 def text(obj, name: str) -> str:
     """A translatable field in the API's language: the confirmed translation, else the author's own text (which
@@ -140,8 +138,15 @@ def _cell(c) -> dict | None:
     return {"result": f"-{c['wrong']}", "points": 0, "wrong_tries": c["wrong"]}
 
 
+def _place(name: str, needs_letter: bool = False) -> str | None:
+    """A city or school as the person stored it; None for nothing (for a city, also for junk with no letter in it)."""
+    name = (name or "").strip()
+    if not name or (needs_letter and not any(ch.isalpha() for ch in name)):
+        return None
+    return name
+
+
 def user_item(request, user, rank=None) -> dict:
-    lang = get_language()
     return {
         "username": user.username,
         "name": user.get_full_name() or None,
@@ -152,8 +157,8 @@ def user_item(request, user, rank=None) -> dict:
         "rank": rank,
         "country": user.country or None,
         "country_name": str(COUNTRIES.get(user.country, "")) or None,
-        "city": english.city(user.location, lang),
-        "school": english.school(user.school, lang),
+        "city": _place(user.location, needs_letter=True),
+        "school": _place(user.school),
         "club": user.club.name if user.club_id else None,
         "practice_points": user.practice_points,
         "duel_rating": user.duel_rating,

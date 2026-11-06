@@ -1,6 +1,6 @@
-"""The other-language text of content that lives in the database (problems, hints, courses, contests). The author writes
-a piece in ONE language (its `source_lang`); the other language is added later, by an admin or by the AI, and stays
-closed to readers until an admin confirms it."""
+"""The other-language text of content that lives in the database (problems, hints, courses, contests). The site speaks one
+language now (Uzbek) and the tools that wrote these rows (the staff pages, the AI drafts, the export/import commands) are
+gone; the table stays, and mixin.py still shows a confirmed Uzbek text for a piece an author wrote in English."""
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType

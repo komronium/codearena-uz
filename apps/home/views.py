@@ -11,7 +11,6 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import cache_control
 
-from apps.accounts.language import path_codes
 from apps.accounts.models import User
 from apps.accounts.tiers import next_tier as _next_tier
 from apps.classroom import duels
@@ -166,9 +165,7 @@ _LIST_PARAMS = ["q", "sort", "dir", "status", "kind", "random"]
 
 
 def robots_txt(request):
-    # each of them under every language's prefix too
-    blocked = [f"{prefix}{path}" for prefix in ("", *(f"/{code}" for code in path_codes())) for path in _NOT_FOR_CRAWLERS]
-    lines = ["User-agent: *", *(f"Disallow: {path}" for path in blocked),
+    lines = ["User-agent: *", *(f"Disallow: {path}" for path in _NOT_FOR_CRAWLERS),
              *(f"Disallow: /*{sep}{param}=" for param in _LIST_PARAMS for sep in "?&"),
              "", f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}"]
     return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")

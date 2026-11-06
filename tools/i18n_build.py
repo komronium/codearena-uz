@@ -1,11 +1,9 @@
-"""Builds locale/en/LC_MESSAGES/django.po and .mo from the sources (no gettext binaries needed: polib).
-  python tools/i18n_build.py              extract msgids, merge tools/i18n_en.json, write .po/.mo, report what is missing
-  python tools/i18n_build.py --todo 150   print the next 150 untranslated msgids (numbered) to translate
+"""Builds locale_uz/uz/LC_MESSAGES/django.po and .mo from the sources (no gettext binaries needed: polib): every Uzbek source
+string in the new spelling (tools/uz_alphabet.py). Run it after adding or changing a string.
+  python tools/i18n_build.py
 msgids come from {% trans %}, {% blocktrans %}, {% jt %} in templates and _t()/_tl()/gettext() in Python."""
 import ast
-import json
 import re
-import sys
 from collections import OrderedDict
 from pathlib import Path
 
@@ -13,7 +11,6 @@ import polib
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP = {".venv", "venv", "node_modules", "staticfiles"}
-TR = ROOT / "tools" / "i18n_en.json"
 KINDS: dict = {}  # msgid -> where it is looked up from: "trans" (a template literal: % is doubled), "block", "plain"
 
 
@@ -74,15 +71,9 @@ def extract() -> "OrderedDict[str, list]":
     return ids
 
 
-def shape(s: str):
-    """What a translation must keep: placeholders and tags."""
-    return (sorted(re.findall(r"%\([a-z_0-9]+\)s", s)), sorted(re.findall(r"\{[a-z_0-9]+\}", s)),
-            sorted(re.findall(r"\$\{[^}]*\}", s)), sorted(re.findall(r"</?[A-Za-z][A-Za-z0-9]*", s)))  # tag names: an attribute inside a tag may be translated
-
-
 def build_uzbek(ids):
-    """locale/uz: every Uzbek source string in the new spelling (tools/uz_alphabet.py), plus Django's own Uzbek messages
-    converted the same way. Delete the folder to go back to the old spelling."""
+    """locale_uz: every Uzbek source string in the new spelling (tools/uz_alphabet.py), plus Django's own Uzbek messages
+    converted the same way. Take it out of LOCALE_PATHS to go back to the old spelling."""
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
     from uz_alphabet import convert
@@ -100,7 +91,7 @@ def build_uzbek(ids):
             forms.append(msgid)
         for mid in dict.fromkeys(forms):
             new = convert(mid)
-            if mid not in seen:  # every msgid, spelled or not: the fallback of a missing Uzbek entry is the English catalog
+            if mid not in seen:  # every msgid, spelled or not, so a string with nothing to convert is listed too
                 seen.add(mid)
                 po.append(polib.POEntry(msgid=mid, msgstr=new))
     import django
@@ -121,56 +112,8 @@ def build_uzbek(ids):
 
 def main():
     ids = extract()
-    tr = json.loads(TR.read_text(encoding="utf-8")) if TR.exists() else {}
-    if "--todo" in sys.argv:
-        n = int(sys.argv[sys.argv.index("--todo") + 1])
-        todo = [m for m in ids if m not in tr]
-        for i, m in enumerate(todo[:n]):
-            print(f"{i}\t{m}")
-        print(f"# {len(todo)} untranslated of {len(ids)}", file=sys.stderr)
-        return
-    if "--apply" in sys.argv:  # stdin: "index<TAB>English" lines against the current --todo order
-        todo = [m for m in ids if m not in tr]
-        n = 0
-        for line in sys.stdin.read().splitlines():
-            if not line.strip():
-                continue
-            idx, _, en = line.partition("\t")
-            if not en.strip() or not idx.isdigit() or int(idx) >= len(todo):
-                continue
-            msgid = todo[int(idx)]
-            if shape(msgid) != shape(en):
-                print("SHAPE MISMATCH, skipped:", idx, msgid[:80], "=>", en[:80]); continue
-            tr[msgid] = en; n += 1
-        TR.write_text(json.dumps(tr, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
-        print(f"applied {n}; {len([m for m in ids if m not in tr])} left")
-        return
-    po = polib.POFile()
-    po.metadata = {"Project-Id-Version": "CodeArena", "Language": "en", "MIME-Version": "1.0",
-                   "Content-Type": "text/plain; charset=UTF-8", "Content-Transfer-Encoding": "8bit"}
-    missing = bad = 0
-    for msgid, refs in ids.items():
-        msgstr = tr.get(msgid, "")
-        if msgstr and shape(msgid) != shape(msgstr):
-            print("SHAPE MISMATCH:", msgid[:90], "=>", msgstr[:90]); bad += 1; msgstr = ""
-        if not msgstr:
-            missing += 1
-        forms = []  # a template literal is looked up with its % doubled, Python and {% jt %} as written
-        kinds = KINDS.get(msgid, {"plain"})
-        if "trans" in kinds:
-            forms.append((msgid.replace("%", "%%"), msgstr.replace("%", "%%")))
-        if kinds - {"trans"}:
-            forms.append((msgid, msgstr))
-        forms = list(dict.fromkeys(forms))
-        for mid, mstr in forms:
-            po.append(polib.POEntry(msgid=mid, msgstr=mstr, occurrences=[(r, "") for r in refs[:2]]))
-    out = ROOT / "locale" / "en" / "LC_MESSAGES"
-    out.mkdir(parents=True, exist_ok=True)
-    po.save(str(out / "django.po"))
-    po.save_as_mofile(str(out / "django.mo"))
     build_uzbek(ids)
-    stale = [m for m in tr if m not in ids]
-    print(f"{len(ids)} msgids, {len(ids) - missing} translated, {missing} missing, {bad} shape errors, {len(stale)} stale translations")
+    print(f"{len(ids)} msgids")
 
 
 if __name__ == "__main__":

@@ -12,7 +12,6 @@ from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
 from django.utils.translation import get_language, gettext, gettext_lazy as _tl
 
-from apps.accounts.language import localize, path_codes, split_path
 
 register = template.Library()
 
@@ -76,25 +75,14 @@ def robots_meta(context) -> str:
 
 @register.simple_tag(takes_context=True)
 def language_links(context, robots="") -> str:
-    """The page's address in every language, for the head: hreflang links (Google lists the right language to
-    each searcher; the main language's address is the x-default). Left out where the page itself stays out of the index."""
-    request = context["request"]
-    if "noindex" in str(robots):
-        return ""
-    tail = f"?page={_plain_page(request)}" if _plain_page(request) else ""
-    bare = split_path(request.path)[1]
-    links = [(lang, request.build_absolute_uri(localize(bare, lang)) + tail) for lang in [settings.LANGUAGE_CODE, *path_codes()]]
-    links.append(("x-default", links[0][1]))
-    return format_html_join("\n  ", '<link rel="alternate" hreflang="{}" href="{}">', links)
+    """The head's hreflang links: the site has one language, so there are none (kept so the template needs no change)."""
+    return ""
 
 
 @register.simple_tag
 def og_locales() -> str:
-    """og:locale for the page language and og:locale:alternate for the others."""
-    names = {"uz": "uz_UZ", "en": "en_US"}
-    current = get_language() or settings.LANGUAGE_CODE
-    return format_html_join("\n  ", '<meta property="{}" content="{}">',
-                            [("og:locale", names[current]), *(("og:locale:alternate", names[c]) for c in names if c != current)])
+    """og:locale: the site's one language."""
+    return mark_safe('<meta property="og:locale" content="uz_UZ">')
 
 
 @register.simple_tag
