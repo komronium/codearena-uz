@@ -39,7 +39,7 @@ def staff(db):
 
 
 def _apply(user, **kw):
-    data = {"first_name": " Ali ", "last_name": "Valiyev", "group": "CS-21"}
+    data = {"first_name": " Ali ", "last_name": "Valiyev", "school": "Osiyo xalqaro universiteti", "group": "CS-21"}
     data.update(kw)
     return apply(user, **data)
 
@@ -171,7 +171,7 @@ def test_unconfigured_bot_does_not_break_the_flow(student, staff, django_capture
 
 # --- the applicant's page and the banner ------------------------------------------------------------------------------
 
-GOOD = {"first_name": "Ali", "last_name": "Valiyev", "group": "CS-21"}
+GOOD = {"first_name": "Ali", "last_name": "Valiyev", "school": "Osiyo xalqaro universiteti", "group": "CS-21"}
 
 
 def test_apply_url_is_the_one_notifications_point_to():

@@ -32,7 +32,7 @@ def applicant(db):
 
 @pytest.fixture
 def pending(applicant):
-    return verification.apply(applicant, first_name="Ali", last_name="Valiyev", group="CS-21", note="Dilshod ustozning talabasi")
+    return verification.apply(applicant, first_name="Ali", last_name="Valiyev", school="Osiyo xalqaro universiteti", group="CS-21", note="Dilshod ustozning talabasi")
 
 
 @pytest.mark.django_db

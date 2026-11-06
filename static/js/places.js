@@ -11,7 +11,7 @@
   const labels = data.labels || {};  // an English page shows the English spelling; the value stays the stored one
   const label = (name) => labels[name] || name;
   const $ = (id) => document.getElementById(id);
-  const city = { select: $("id_location"), other: $("id_location_other") };
+  const city = { select: $("id_location"), other: $("id_location_other") };  // absent on the application page (a study place only)
   const school = { select: $("id_school"), other: $("id_school_other") };
 
   const option = (value, text, disabled) => {
@@ -66,13 +66,15 @@
   }
 
   const initial = (box) => [box.select.dataset.value || "", box.other.dataset.value || ""];
-  fillCity(...initial(city));
+  if (city.select) fillCity(...initial(city));
   if (school.select) fillSchool(...initial(school));
 
-  city.select.addEventListener("change", () => {
-    city.other.hidden = city.select.value !== OTHER;
-    if (!city.other.hidden) city.other.focus();
-  });
+  if (city.select) {
+    city.select.addEventListener("change", () => {
+      city.other.hidden = city.select.value !== OTHER;
+      if (!city.other.hidden) city.other.focus();
+    });
+  }
   if (school.select) {
     school.select.addEventListener("change", () => {
       school.other.hidden = school.select.value !== OTHER;

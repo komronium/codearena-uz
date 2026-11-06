@@ -19,6 +19,8 @@ class User(AbstractUser):
     country = models.CharField(max_length=2, blank=True)  # ISO 3166-1 alpha-2; no longer asked, shown or filtered by: kept as stored
     location = models.CharField(max_length=100, blank=True)  # the city
     school = models.CharField(max_length=150, blank=True)
+    # the study group ("CS-21"): written in the application, set by staff when they approve (or in their user form); the boards filter by it
+    group = models.CharField(max_length=80, blank=True, default="")
     # may write problems (moderation.submit): they land in the staff queue as pending and carry the author's name once
     # approved. Set by staff in the user's edit form.
     is_setter = models.BooleanField(default=False)
@@ -179,6 +181,7 @@ class VerificationRequest(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="verification_requests")
     first_name = models.CharField(max_length=150)
     last_name = models.CharField(max_length=150)
+    school = models.CharField(max_length=150, blank=True, default="")  # the study place: a listed one or what they wrote
     group = models.CharField(max_length=80)
     note = models.CharField(max_length=200, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)

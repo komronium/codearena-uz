@@ -290,7 +290,9 @@ def verify_apply(request):
         form = VerificationForm(request.POST)
         if pending is None and form.is_valid():
             try:
-                verification.apply(user, **form.cleaned_data)
+                data = form.cleaned_data
+                verification.apply(user, first_name=data["first_name"], last_name=data["last_name"], school=data["school"],
+                                   group=data["group"], note=data["note"])
             except verification.AlreadyVerified:
                 return redirect("home")
             except verification.AlreadyPending:

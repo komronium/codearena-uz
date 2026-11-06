@@ -20,7 +20,7 @@ ctx: form (VerificationForm), pending (the waiting application or None), rejecte
     {% else %}
     <div>
       <h1 class="text-xl font-bold">{% trans "Tasdiqlash uchun ariza" %}</h1>
-      <p class="mt-1 text-sm text-mute">{% trans "Sayt yopiq: masala yuborish va musobaqalarda qatnashish uchun o‘qituvchi sizni tanishi kerak. Ismingiz va guruhingizni yozing." %}</p>
+      <p class="mt-1 text-sm text-mute">{% trans "Sayt yopiq: masala yuborish va musobaqalarda qatnashish uchun o‘qituvchi sizni tanishi kerak. Ismingiz, o‘quv joyingiz va guruhingizni yozing." %}</p>
     </div>
     {% if rejected %}
     <div class="ca-alert ca-alert-bad">{% trans "Oldingi arizangiz rad etildi." %}{% if rejected.reject_reason %} {{ rejected.reject_reason }}{% endif %}</div>
@@ -30,6 +30,7 @@ ctx: form (VerificationForm), pending (the waiting application or None), rejecte
         {% include "registration/_auth_field.html" with name="first_name" label=_("Ism") type="text" icon="user" autocomplete="given-name" value=form.first_name.value errors=form.first_name.errors %}
         {% include "registration/_auth_field.html" with name="last_name" label=_("Familiya") type="text" icon="user" autocomplete="family-name" value=form.last_name.value errors=form.last_name.errors %}
       </div>
+      {% include "accounts/_place_fields.html" with with_school=True school_only=True %}
       {% include "registration/_auth_field.html" with name="group" label=_("Qaysi guruhda o‘qiysiz?") type="text" icon="users" autocomplete="off" value=form.group.value errors=form.group.errors %}
       {% include "registration/_auth_field.html" with name="note" label=_("Izoh (ixtiyoriy)") type="text" icon="message-square" autocomplete="off" value=form.note.value errors=form.note.errors optional=True hint=_("Masalan, o‘qituvchingiz yoki sizni qayerdan tanishimiz.") %}
       <button type="submit" class="ca-btn ca-btn-primary w-full !py-2.5">{% trans "Ariza yuborish" %}<i data-lucide="send" class="lu" aria-hidden="true"></i></button>

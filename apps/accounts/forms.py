@@ -138,8 +138,21 @@ class VerificationForm(forms.Form):
     staff can tell whether they know them."""
     first_name = forms.CharField(max_length=150, error_messages={"required": _tl("Ismingizni yozing.")})
     last_name = forms.CharField(max_length=150, error_messages={"required": _tl("Familiyangizni yozing.")})
+    school = forms.CharField(max_length=150, required=False)  # a listed place, or places.OTHER with the text in school_other
+    school_other = forms.CharField(max_length=150, required=False)
     group = forms.CharField(max_length=80, error_messages={"required": _tl("Qaysi guruhda o‘qishingizni yozing.")})
     note = forms.CharField(max_length=200, required=False)
+
+    def clean(self):
+        data = super().clean()
+        school = (data.get("school") or "").strip()
+        if school == OTHER:
+            school = (data.get("school_other") or "").strip()
+        school = canon_school("UZ", school)  # "oxu 2-att-25" is the list's university
+        if not school:
+            self.add_error("school", _t("O‘quv joyini yozing."))
+        data["school"] = school
+        return data
 
 
 class ProfileEditForm(_ProfileFields):

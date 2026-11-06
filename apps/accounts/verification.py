@@ -49,14 +49,14 @@ def pending_request(user) -> VerificationRequest | None:
     return user.verification_requests.filter(status=VerificationRequest.Status.PENDING).first()
 
 
-def apply(user, *, first_name: str, last_name: str, group: str, note: str = "") -> VerificationRequest:
+def apply(user, *, first_name: str, last_name: str, school: str, group: str, note: str = "") -> VerificationRequest:
     """Record an application. Never creates a second pending one, and never one for somebody already in."""
     if _approved(user):
         raise AlreadyVerified
     try:
         with transaction.atomic():  # the savepoint keeps a lost race from poisoning the caller's transaction
             req = VerificationRequest.objects.create(
-                user=user, first_name=first_name.strip(), last_name=last_name.strip(),
+                user=user, first_name=first_name.strip(), last_name=last_name.strip(), school=school.strip(),
                 group=group.strip(), note=note.strip())
     except IntegrityError:
         raise AlreadyPending from None
@@ -64,8 +64,12 @@ def apply(user, *, first_name: str, last_name: str, group: str, note: str = "") 
     return req
 
 
-def _decide(req: VerificationRequest, by, status: str, reason: str = "") -> bool:
-    """Close a pending application once. False, and nothing changed, if it was already decided (two staff clicking)."""
+CORRECTABLE = ("first_name", "last_name", "school", "group")  # what staff may fix while approving
+
+
+def _decide(req: VerificationRequest, by, status: str, reason: str = "", corrections: dict | None = None) -> bool:
+    """Close a pending application once. False, and nothing changed, if it was already decided (two staff clicking).
+    Approving stores the applicant's name, study place and group on the user, as corrected by staff when they were."""
     with transaction.atomic():
         row = VerificationRequest.objects.select_for_update().select_related("user").get(pk=req.pk)
         if row.status != VerificationRequest.Status.PENDING:
@@ -73,17 +77,24 @@ def _decide(req: VerificationRequest, by, status: str, reason: str = "") -> bool
             return False
         row.status, row.decided_by, row.decided_at = status, by, timezone.now()
         row.reject_reason = reason.strip()[:200]
-        row.save(update_fields=["status", "decided_by", "decided_at", "reject_reason"])
+        fixed = []
         if status == VerificationRequest.Status.APPROVED:
-            User.objects.filter(pk=row.user_id).update(
-                verified_at=row.decided_at, first_name=row.first_name, last_name=row.last_name)
+            for name in CORRECTABLE:
+                if corrections and name in corrections:
+                    setattr(row, name, str(corrections[name]).strip())
+                fixed.append(name)
+        row.save(update_fields=["status", "decided_by", "decided_at", "reject_reason", *fixed])
+        if status == VerificationRequest.Status.APPROVED:
+            User.objects.filter(pk=row.user_id).update(verified_at=row.decided_at, **{name: getattr(row, name) for name in CORRECTABLE})
     req.status, req.decided_by, req.decided_at, req.reject_reason = row.status, row.decided_by, row.decided_at, row.reject_reason
+    for name in fixed:
+        setattr(req, name, getattr(row, name))
     transaction.on_commit(lambda: notify_decision(req))
     return True
 
 
-def approve(req: VerificationRequest, by) -> bool:
-    return _decide(req, by, VerificationRequest.Status.APPROVED)
+def approve(req: VerificationRequest, by, corrections: dict | None = None) -> bool:
+    return _decide(req, by, VerificationRequest.Status.APPROVED, corrections=corrections)
 
 
 def reject(req: VerificationRequest, by, reason: str = "") -> bool:
@@ -92,8 +103,8 @@ def reject(req: VerificationRequest, by, reason: str = "") -> bool:
 
 def notify_staff(req: VerificationRequest) -> None:
     """Tell every active staff member on Telegram that someone applied (text only: the page decides)."""
-    text = html.escape("{}: {} {} ({}) — @{}\n".format(
-        _t("Yangi ariza"), req.first_name, req.last_name, req.group, req.user.username)) \
+    text = html.escape("{}: {} {} ({}, {}) — @{}\n".format(
+        _t("Yangi ariza"), req.first_name, req.last_name, req.school, req.group, req.user.username)) \
         + f"{settings.SITE_URL.rstrip('/')}{REVIEW_URL}"
     for staff_id in User.objects.filter(is_staff=True, is_active=True).values_list("pk", flat=True):
         queue_notification(staff_id, "notify_applications", f"verify-new-{req.pk}", text, quiet=False)
