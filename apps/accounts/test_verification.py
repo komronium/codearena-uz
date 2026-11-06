@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 import pytest
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts import verification
@@ -152,3 +153,80 @@ def test_unconfigured_bot_does_not_break_the_flow(student, staff, django_capture
         assert approve(req, staff) is True
     student.refresh_from_db()
     assert student.verified_at is not None
+
+
+# --- the applicant's page and the banner ------------------------------------------------------------------------------
+
+GOOD = {"first_name": "Ali", "last_name": "Valiyev", "group": "CS-21"}
+
+
+def test_apply_url_is_the_one_notifications_point_to():
+    assert reverse("verify_apply") == verification.APPLY_URL
+
+
+@pytest.mark.django_db
+def test_apply_page_requires_login(client):
+    r = client.get(reverse("verify_apply"))
+    assert r.status_code == 302 and r.url.startswith(reverse("login"))
+
+
+@pytest.mark.django_db
+def test_apply_form_creates_request(client, student):
+    client.force_login(student)
+    r = client.post(reverse("verify_apply"), GOOD)
+    assert r.status_code == 302 and r.url == reverse("verify_apply")
+    req = VerificationRequest.objects.get(user=student)
+    assert (req.status, req.group) == ("pending", "CS-21")
+
+
+@pytest.mark.django_db
+def test_double_post_makes_one_request(client, student):
+    client.force_login(student)
+    client.post(reverse("verify_apply"), GOOD)
+    r = client.post(reverse("verify_apply"), GOOD)
+    assert r.status_code == 302
+    assert VerificationRequest.objects.filter(user=student).count() == 1
+
+
+@pytest.mark.django_db
+def test_missing_group_shows_an_error_and_creates_nothing(client, student):
+    client.force_login(student)
+    r = client.post(reverse("verify_apply"), {**GOOD, "group": " "})
+    assert r.status_code == 200 and b'name="group"' in r.content
+    assert VerificationRequest.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_verified_user_is_sent_home(client, student):
+    student.verified_at = timezone.now()
+    student.save()
+    client.force_login(student)
+    r = client.post(reverse("verify_apply"), GOOD)
+    assert r.status_code == 302 and r.url == reverse("home")
+    assert VerificationRequest.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_pending_state_is_shown_not_the_form(client, student):
+    _apply(student)
+    client.force_login(student)
+    r = client.get(reverse("verify_apply"))
+    assert b"chiqilmoqda" in r.content and b'name="group"' not in r.content
+
+
+@pytest.mark.django_db
+def test_rejected_reason_is_shown_and_reapply_works(client, student, staff):
+    reject(_apply(student), staff, "Guruhingiz royxatda yoq")
+    client.force_login(student)
+    page = client.get(reverse("verify_apply"))
+    assert "Guruhingiz royxatda yoq" in page.content.decode() and b'name="group"' in page.content
+    client.post(reverse("verify_apply"), {**GOOD, "group": "CS-22"})
+    assert verification.pending_request(student).group == "CS-22"
+
+
+@pytest.mark.django_db
+def test_banner_for_unverified_not_for_staff(client, student, staff):
+    client.force_login(student)
+    assert f'href="{verification.APPLY_URL}"'.encode() in client.get(reverse("home")).content
+    client.force_login(staff)
+    assert verification.APPLY_URL.encode() not in client.get(reverse("home")).content

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{% trans "Tasdiqlash uchun ariza" %}{% endblock %}
+{% comment %}The application for approval (apps.accounts.verification), in the sign-in pages' frame.
+ctx: form (VerificationForm), pending (the waiting application or None), rejected (the last rejected one or None).{% endcomment %}
+{% block content %}
+<div class="ca-auth">
+  {% include "registration/_auth_brand.html" %}
+  <div class="ca-panel ca-auth-card space-y-4">
+    {% if pending %}
+    <div>
+      <h1 class="text-xl font-bold">{% trans "Arizangiz ko‘rib chiqilmoqda" %}</h1>
+      <p class="mt-1 text-sm text-mute">{% trans "O‘qituvchi tasdiqlagach masala yuborish, musobaqalarda qatnashish va duellar ochiladi. Hozircha masalalarni ko‘rishingiz va namunaviy testlarda sinab ko‘rishingiz mumkin." %}</p>
+    </div>
+    <dl class="space-y-1 text-sm">
+      <div class="flex gap-2"><dt class="text-mute">{% trans "Ism-familiya" %}:</dt><dd class="font-medium">{{ pending.first_name }} {{ pending.last_name }}</dd></div>
+      <div class="flex gap-2"><dt class="text-mute">{% trans "Guruh" %}:</dt><dd class="font-medium">{{ pending.group }}</dd></div>
+      <div class="flex gap-2"><dt class="text-mute">{% trans "Yuborilgan" %}:</dt><dd class="tabular">{{ pending.created_at|date:"d.m.Y H:i" }}</dd></div>
+    </dl>
+    <a class="ca-btn ca-btn-primary w-full !py-2.5" href="{% url 'problems:list' %}">{% trans "Masalalarga o‘tish" %}</a>
+    {% else %}
+    <div>
+      <h1 class="text-xl font-bold">{% trans "Tasdiqlash uchun ariza" %}</h1>
+      <p class="mt-1 text-sm text-mute">{% trans "Sayt yopiq: masala yuborish va musobaqalarda qatnashish uchun o‘qituvchi sizni tanishi kerak. Ismingiz va guruhingizni yozing." %}</p>
+    </div>
+    {% if rejected %}
+    <div class="ca-alert ca-alert-bad">{% trans "Oldingi arizangiz rad etildi." %}{% if rejected.reject_reason %} {{ rejected.reject_reason }}{% endif %}</div>
+    {% endif %}
+    <form method="post" novalidate class="space-y-4">{% csrf_token %}
+      <div class="grid grid-cols-2 gap-3">
+        {% include "registration/_auth_field.html" with name="first_name" label=_("Ism") type="text" icon="user" autocomplete="given-name" value=form.first_name.value errors=form.first_name.errors %}
+        {% include "registration/_auth_field.html" with name="last_name" label=_("Familiya") type="text" icon="user" autocomplete="family-name" value=form.last_name.value errors=form.last_name.errors %}
+      </div>
+      {% include "registration/_auth_field.html" with name="group" label=_("Qaysi guruhda o‘qiysiz?") type="text" icon="users" autocomplete="off" value=form.group.value errors=form.group.errors %}
+      {% include "registration/_auth_field.html" with name="note" label=_("Izoh (ixtiyoriy)") type="text" icon="message-square" autocomplete="off" value=form.note.value errors=form.note.errors optional=True hint=_("Masalan, o‘qituvchingiz yoki sizni qayerdan tanishimiz.") %}
+      <button type="submit" class="ca-btn ca-btn-primary w-full !py-2.5">{% trans "Ariza yuborish" %}<i data-lucide="send" class="lu" aria-hidden="true"></i></button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% include "registration/_auth_script.html" %}
+{% endblock %}

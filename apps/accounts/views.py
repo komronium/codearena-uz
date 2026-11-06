@@ -26,10 +26,10 @@ from apps.problems.progress import solved_ring
 from apps.problems.skills import skill_map
 from apps.submissions.models import Submission
 
-from . import onboarding, throttle
-from .forms import ProfileEditForm, RegisterForm, WelcomeForm
+from . import onboarding, throttle, verification
+from .forms import ProfileEditForm, RegisterForm, VerificationForm, WelcomeForm
 from .geo import board_geo
-from .models import Follow, Notification, TelegramLink, User
+from .models import Follow, Notification, TelegramLink, User, VerificationRequest
 
 from .tiers import RATING_TIERS as _RATING_TIERS
 from .tiers import next_tier as _next_tier
@@ -276,6 +276,36 @@ def welcome(request):
         return redirect("welcome")
     return render(request, "accounts/welcome.html", {
         "form": form, "missing": onboarding.missing(user), "email_pending": not onboarding.missing(user)})
+
+
+@login_required
+def verify_apply(request):
+    """Ask staff to let this account in (apps.accounts.verification): name and group. One application waits at a time;
+    a rejected one shows why, and the form is there again."""
+    user = request.user
+    if verification.is_verified(user):
+        return redirect("home")
+    pending = verification.pending_request(user)
+    if request.method == "POST":
+        form = VerificationForm(request.POST)
+        if pending is None and form.is_valid():
+            try:
+                verification.apply(user, **form.cleaned_data)
+            except verification.AlreadyVerified:
+                return redirect("home")
+            except verification.AlreadyPending:
+                messages.info(request, _t("Arizangiz allaqachon yuborilgan: javobni kuting."))
+            else:
+                messages.success(request, _t("Arizangiz yuborildi. O‘qituvchi ko‘rib chiqqach, sizga xabar beramiz."))
+            return redirect("verify_apply")
+        if pending is not None:
+            messages.info(request, _t("Arizangiz allaqachon yuborilgan: javobni kuting."))
+            return redirect("verify_apply")
+    else:
+        form = VerificationForm(initial={"first_name": user.first_name, "last_name": user.last_name})
+    rejected = None if pending else user.verification_requests.filter(
+        status=VerificationRequest.Status.REJECTED).first()
+    return render(request, "accounts/verify_apply.html", {"form": form, "pending": pending, "rejected": rejected})
 
 
 @login_required

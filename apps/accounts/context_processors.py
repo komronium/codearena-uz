@@ -63,3 +63,16 @@ def gate_nudge(request):
         return {}
     from . import onboarding
     return {"gate_nudge": onboarding.nudge(user)}
+
+
+def verify_nudge(request):
+    """{"verify_nudge": {"state": "apply" | "pending" | "rejected"}}: what a signed-in person who staff have not let in
+    yet should be told in the slim banner (apps.accounts.verification); nothing for the approved and for staff."""
+    user = getattr(request, "user", None)
+    if not (user and user.is_authenticated) or request.headers.get("HX-Request"):
+        return {}
+    from . import verification
+    if verification.is_verified(user):
+        return {}
+    last = user.verification_requests.values_list("status", flat=True).first()  # the newest: Meta.ordering is -created_at
+    return {"verify_nudge": {"state": last if last in ("pending", "rejected") else "apply"}}

@@ -58,6 +58,7 @@ TEMPLATES = [{
         "apps.accounts.context_processors.tier_up",
         "apps.accounts.context_processors.new_badges",
         "apps.accounts.context_processors.gate_nudge",
+        "apps.accounts.context_processors.verify_nudge",
         "apps.home.context_processors.analytics",
         "apps.accounts.notifications.bell",
         "apps.home.context_processors.nav",
