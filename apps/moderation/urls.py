@@ -10,6 +10,7 @@ urlpatterns = [
     path("daily-problem/clear/", views.daily_problem_clear, name="daily_problem_clear"),
     path("queue/", views.queue, name="queue"),
     path("verifications/", views.verifications, name="verifications"),
+    path("verifications/<int:pk>/", views.verification_review, name="verification_review"),
     path("verifications/<int:pk>/approve/", views.verification_approve, name="verification_approve"),
     path("verifications/<int:pk>/reject/", views.verification_reject, name="verification_reject"),
     path("<int:pk>/approve/", views.approve, name="approve"),

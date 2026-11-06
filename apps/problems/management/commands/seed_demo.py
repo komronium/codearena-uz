@@ -23,6 +23,7 @@ USERNAMES = ["aziz", "dilnoza", "javlon", "malika", "sardor", "nodira", "bekzod"
 
 CITIES = ["Toshkent", "Samarqand", "Buxoro", "Andijon", "Farg'ona", "Namangan"]
 SCHOOLS = ["INHA Toshkent", "TATU", "Najot Ta'lim", "IT Park Academy", "TDTU"]
+GROUPS = ["CS-21", "CS-22", "SE-21", "IT-23", "DS-22"]
 
 VERDICTS = ["AC"] * 5 + ["WA"] * 3 + ["TLE", "MLE", "RE", "CE"]
 
@@ -71,7 +72,7 @@ class Command(BaseCommand):
                     rating=random.randint(900, 1600),
                     practice_points=random.randint(0, 3000),
                     location=random.choice(CITIES),
-                    school=random.choice(SCHOOLS),
+                    school=random.choice(SCHOOLS), group=random.choice(GROUPS),
                 ))
                 if not user.has_usable_password():
                     user.set_unusable_password()

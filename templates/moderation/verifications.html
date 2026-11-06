@@ -10,6 +10,7 @@
     <tr>
       <th scope="col">{% trans "Foydalanuvchi" %}</th>
       <th scope="col">{% trans "Ism-familiya" %}</th>
+      <th scope="col">{% trans "O‘quv joyi" %}</th>
       <th scope="col">{% trans "Guruh" %}</th>
       <th scope="col">{% trans "Izoh" %}</th>
       <th scope="col">{% trans "Yuborilgan" %}</th>
@@ -21,11 +22,13 @@
   <tr>
     <td>{% include "accounts/_user.html" with u=r.user %}</td>
     <td class="font-medium">{{ r.first_name }} {{ r.last_name }}</td>
+    <td class="max-w-[14rem] text-[0.8125rem]">{{ r.school|default:"—" }}</td>
     <td>{{ r.group }}</td>
     <td class="max-w-[16rem] text-[0.8125rem] text-mute">{{ r.note|default:"—" }}</td>
     <td class="tabular whitespace-nowrap text-mute">{{ r.created_at|date:"d.m.Y H:i" }}</td>
     <td class="text-right">
       <div class="flex flex-wrap items-center justify-end gap-2">
+        <a class="ca-link text-sm" href="{% url 'moderation:verification_review' r.pk %}">{% trans "Ko‘rish / to‘g‘rilash" %}</a>
         <form method="post" action="{% url 'moderation:verification_approve' r.pk %}">{% csrf_token %}
           <button type="submit" class="ca-btn ca-btn-success !py-1.5"><i data-lucide="check" class="lu" aria-hidden="true"></i>{% trans "Tasdiqlash" %}</button>
         </form>
@@ -52,6 +55,7 @@
     <tr>
       <th scope="col">{% trans "Foydalanuvchi" %}</th>
       <th scope="col">{% trans "Ism-familiya" %}</th>
+      <th scope="col">{% trans "O‘quv joyi" %}</th>
       <th scope="col">{% trans "Guruh" %}</th>
       <th scope="col">{% trans "Qaror" %}</th>
       <th scope="col">{% trans "Kim va qachon" %}</th>
@@ -62,6 +66,7 @@
   <tr>
     <td>{% include "accounts/_user.html" with u=r.user %}</td>
     <td>{{ r.first_name }} {{ r.last_name }}</td>
+    <td>{{ r.school|default:"—" }}</td>
     <td>{{ r.group }}</td>
     <td>{{ r.get_status_display }}{% if r.reject_reason %}<span class="block text-[0.8125rem] text-mute">{{ r.reject_reason }}</span>{% endif %}</td>
     <td class="whitespace-nowrap text-mute">{{ r.decided_by.username|default:"—" }} · <span class="tabular">{{ r.decided_at|date:"d.m.Y H:i" }}</span></td>

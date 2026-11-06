@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{% trans "Ariza — boshqaruv" %}{% endblock %}
+{% block band %}{% include "moderation/_band.html" with title=_("Ariza") subtitle=_("Ma’lumotni to‘g‘rilab tasdiqlang: ism, o‘quv joyi va guruh foydalanuvchida shunday saqlanadi.") back_url=back back_label=_("Arizalar") %}{% endblock %}
+{% comment %}One application. ctx: req (VerificationRequest), form (accounts.forms.VerificationForm, initial = the application), back (list URL).{% endcomment %}
+{% block content %}
+<div class="ca-panel max-w-2xl space-y-4">
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+    {% include "accounts/_user.html" with u=req.user %}
+    <span class="text-mute">{% trans "Yuborilgan" %}: <span class="tabular">{{ req.created_at|date:"d.m.Y H:i" }}</span></span>
+    <span class="ca7-pill">{{ req.get_status_display }}</span>
+  </div>
+  {% if req.note %}<p class="text-sm text-mute">{% trans "Izoh" %}: {{ req.note }}</p>{% endif %}
+
+  {% if req.status == "pending" %}
+  <form method="post" novalidate class="space-y-4">{% csrf_token %}
+    <input type="hidden" name="action" value="approve">
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="ca-label" for="id_first_name">{% trans "Ism" %}</label>
+        <input class="ca-input" type="text" name="first_name" id="id_first_name" value="{{ form.first_name.value|default:'' }}" maxlength="150" required>
+        {% if form.first_name.errors %}<p class="mt-1.5 text-sm text-bad">{{ form.first_name.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="ca-label" for="id_last_name">{% trans "Familiya" %}</label>
+        <input class="ca-input" type="text" name="last_name" id="id_last_name" value="{{ form.last_name.value|default:'' }}" maxlength="150" required>
+        {% if form.last_name.errors %}<p class="mt-1.5 text-sm text-bad">{{ form.last_name.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+    {% include "accounts/_place_fields.html" with with_school=True school_only=True %}
+    <div>
+      <label class="ca-label" for="id_group">{% trans "Guruh" %}</label>
+      <input class="ca-input" type="text" name="group" id="id_group" value="{{ form.group.value|default:'' }}" maxlength="80" required>
+      {% if form.group.errors %}<p class="mt-1.5 text-sm text-bad">{{ form.group.errors.0 }}</p>{% endif %}
+    </div>
+    <button type="submit" class="ca-btn ca-btn-success"><i data-lucide="check" class="lu" aria-hidden="true"></i>{% trans "To‘g‘rilab tasdiqlash" %}</button>
+  </form>
+  <form method="post" class="flex flex-wrap items-center gap-2 border-t border-line pt-4">{% csrf_token %}
+    <input type="hidden" name="action" value="reject">
+    <input class="ca-input max-w-xs" type="text" name="reason" maxlength="200" placeholder="{% trans 'Sabab (ixtiyoriy)' %}" aria-label="{% trans 'Rad etish sababi' %}">
+    <button type="submit" class="ca-btn ca-btn-ghost"><i data-lucide="x" class="lu" aria-hidden="true"></i>{% trans "Rad etish" %}</button>
+  </form>
+  {% else %}
+  <dl class="space-y-1 text-sm">
+    <div class="flex gap-2"><dt class="text-mute">{% trans "Ism-familiya" %}:</dt><dd class="font-medium">{{ req.first_name }} {{ req.last_name }}</dd></div>
+    <div class="flex gap-2"><dt class="text-mute">{% trans "O‘quv joyi" %}:</dt><dd>{{ req.school|default:"—" }}</dd></div>
+    <div class="flex gap-2"><dt class="text-mute">{% trans "Guruh" %}:</dt><dd>{{ req.group }}</dd></div>
+    {% if req.reject_reason %}<div class="flex gap-2"><dt class="text-mute">{% trans "Sabab" %}:</dt><dd>{{ req.reject_reason }}</dd></div>{% endif %}
+    <div class="flex gap-2"><dt class="text-mute">{% trans "Kim va qachon" %}:</dt><dd>{{ req.decided_by.username|default:"—" }} · <span class="tabular">{{ req.decided_at|date:"d.m.Y H:i" }}</span></dd></div>
+  </dl>
+  {% endif %}
+</div>
+{% endblock %}

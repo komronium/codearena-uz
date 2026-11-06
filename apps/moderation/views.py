@@ -715,6 +715,25 @@ def _decided(request, changed: bool):
 
 
 @staff_required
+def verification_review(request, pk):
+    """One application on its own page: staff fix the name, study place and group, then approve (what they submit is what
+    is stored), or reject with a reason."""
+    from apps.accounts.forms import VerificationForm
+
+    req = get_object_or_404(VerificationRequest.objects.select_related("user", "decided_by"), pk=pk)
+    initial = {"first_name": req.first_name, "last_name": req.last_name, "school": req.school, "group": req.group, "note": req.note}
+    form = VerificationForm(initial=initial)
+    if request.method == "POST":
+        if request.POST.get("action") == "reject":
+            return _decided(request, verification.reject(req, request.user, request.POST.get("reason", "")))
+        form = VerificationForm(request.POST)
+        if form.is_valid():
+            data = form.cleaned_data
+            return _decided(request, verification.approve(req, request.user, {name: data[name] for name in verification.CORRECTABLE}))
+    return render(request, "moderation/verification_review.html", {"req": req, "form": form, "back": reverse("moderation:verifications")})
+
+
+@staff_required
 @require_POST
 def verification_approve(request, pk):
     req = get_object_or_404(VerificationRequest, pk=pk)

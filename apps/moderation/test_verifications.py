@@ -117,3 +117,105 @@ def test_the_pending_count_reaches_the_staff_menu_and_clears_on_decision(client,
     client.post(reverse("moderation:verification_approve", args=[pending.pk]))
     assert _staff_todo()["verifications"] == 0
     assert VerificationRequest.objects.filter(status="pending").count() == 0
+
+
+# --- the review page: staff correct the application while approving --------------------------------------------------
+
+def _review_url(req):
+    return reverse("moderation:verification_review", args=[req.pk])
+
+
+def _review_post(**kw):
+    return {"action": "approve", "first_name": "Ali", "last_name": "Valiyev", "school": "Osiyo xalqaro universiteti", "group": "CS-21", **kw}
+
+
+@pytest.mark.django_db
+def test_staff_review_page_shows_the_application_and_its_fields(client, staff, pending):
+    client.force_login(staff)
+    page = client.get(_review_url(pending)).content.decode()
+    for needle in ('value="Ali"', 'value="Valiyev"', 'value="CS-21"', 'id="id_school"', "Dilshod ustozning talabasi", 'name="reason"'):
+        assert needle in page, needle
+    assert 'data-value="Osiyo xalqaro universiteti"' in page
+
+
+@pytest.mark.django_db
+def test_staff_approves_with_corrections(client, staff, applicant, pending):
+    client.force_login(staff)
+    r = client.post(_review_url(pending), _review_post(first_name="Alisher", group="CS-22", school="__other__", school_other="12-maktab"))
+    assert r.status_code == 302 and r.url == reverse("moderation:verifications")
+    applicant.refresh_from_db()
+    pending.refresh_from_db()
+    assert applicant.verified_at is not None and pending.status == "approved"
+    for holder in (applicant, pending):
+        assert (holder.first_name, holder.group, holder.school) == ("Alisher", "CS-22", "12-maktab")
+
+
+@pytest.mark.django_db
+def test_a_blank_required_field_is_refused_and_nothing_changes(client, staff, applicant, pending):
+    client.force_login(staff)
+    for blank in ("group", "first_name", "school"):
+        r = client.post(_review_url(pending), _review_post(**{blank: ""}))
+        assert r.status_code == 200, blank
+    applicant.refresh_from_db()
+    pending.refresh_from_db()
+    assert applicant.verified_at is None and pending.status == "pending" and pending.group == "CS-21"
+
+
+@pytest.mark.django_db
+def test_staff_reject_from_the_review_page_with_a_reason(client, staff, applicant, pending):
+    client.force_login(staff)
+    r = client.post(_review_url(pending), {"action": "reject", "reason": "Guruhingiz royxatda yoq"})
+    assert r.status_code == 302
+    pending.refresh_from_db()
+    assert (pending.status, pending.reject_reason) == ("rejected", "Guruhingiz royxatda yoq")
+
+
+@pytest.mark.django_db
+def test_the_review_page_is_staff_only_and_knows_its_ids(client, applicant, staff, pending):
+    client.force_login(applicant)
+    assert client.get(_review_url(pending)).status_code == 403
+    assert client.post(_review_url(pending), _review_post()).status_code == 403
+    client.force_login(staff)
+    assert client.get(reverse("moderation:verification_review", args=[pending.pk + 99])).status_code == 404
+
+
+@pytest.mark.django_db
+def test_a_decided_application_shows_its_result_and_no_form(client, staff, pending):
+    client.force_login(staff)
+    client.post(_review_url(pending), _review_post())
+    page = client.get(_review_url(pending)).content.decode()
+    assert 'name="action"' not in page and "Tasdiqlandi" in page
+    r = client.post(_review_url(pending), _review_post(group="OTHER"), follow=True)
+    assert "allaqachon hal qilingan" in r.content.decode()
+    pending.refresh_from_db()
+    assert pending.group == "CS-21"
+
+
+@pytest.mark.django_db
+def test_the_list_shows_school_and_group_and_links_the_review(client, staff, pending):
+    client.force_login(staff)
+    page = client.get(reverse("moderation:verifications")).content.decode()
+    assert "Osiyo xalqaro universiteti" in page and "CS-21" in page and _review_url(pending) in page
+
+
+@pytest.mark.django_db
+def test_the_staff_user_form_edits_the_group_and_the_list_shows_it(client, staff, applicant):
+    client.force_login(staff)
+    assert 'name="group"' in client.get(reverse("moderation:user_edit", args=[applicant.pk])).content.decode()
+    data = {"username": "ali", "email": "a@b.uz", "first_name": "Ali", "last_name": "V", "role": "student", "is_active": "on",
+            "rating": "0", "school": "TATU", "location": "Toshkent", "group": "SE-1"}
+    assert client.post(reverse("moderation:user_edit", args=[applicant.pk]), data).status_code == 302
+    applicant.refresh_from_db()
+    assert applicant.group == "SE-1"
+    assert "SE-1" in client.get(reverse("moderation:users")).content.decode()
+
+
+@pytest.mark.django_db
+def test_the_profile_shows_the_group_and_a_user_cannot_set_it(client, applicant):
+    User.objects.filter(pk=applicant.pk).update(group="CS-21", school="TATU", email="a@b.uz", first_name="Ali", location="Toshkent")
+    client.force_login(applicant)
+    assert "CS-21" in client.get(reverse("profile", args=[applicant.username])).content.decode()
+    client.post(reverse("profile_edit"), {"username": "ali", "first_name": "Ali", "last_name": "", "location": "Toshkent",
+                                          "school": "TATU", "email": "a@b.uz", "group": "HACKED"})
+    applicant.refresh_from_db()
+    assert applicant.group == "CS-21"
