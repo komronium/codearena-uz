@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 # name -> (path to measure, the font families it uses)
-PAGES = {"landing": ("/", ["Lato", "JetBrains Mono"])}
+PAGES = {"landing": ("/", ["Public Sans", "JetBrains Mono"])}
 WIDTHS = [360, 412, 600, 768, 820, 1024, 1280, 1366, 1536, 1920]
 THEMES = [("light", None), ("dark", None), ("light", "dark"), ("dark", "light")]  # (OS scheme, theme chosen on the site)
 

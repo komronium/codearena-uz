@@ -25,7 +25,7 @@ module.exports = {
       // one notch up: 12px captions and 14px body read clearly in both themes (Tailwind's 11.25 and 13.1 at the 15px root were too small)
       fontSize: { xs: ["0.8125rem", { lineHeight: "1.2rem" }], sm: ["0.9375rem", { lineHeight: "1.35rem" }] },
       fontFamily: {
-        sans: ["Lato", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        sans: ["Public Sans", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
     },

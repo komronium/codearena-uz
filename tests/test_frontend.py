@@ -35,6 +35,39 @@ def test_committed_build_matches_the_templates():
     assert r.returncode == 0, r.stderr or r.stdout
 
 
+def _public_sans_faces(css: str) -> list[str]:
+    return re.findall(r'@font-face\s*\{[^}]*font-family:\s*"?Public Sans"?[^}]*\}', css, flags=re.I)
+
+
+def test_the_app_font_is_public_sans_and_lato_is_gone():
+    """One sans for the whole app (and the 500 page, which has to carry its own copy of the font)."""
+    source = (FRONTEND / "src" / "app.css").read_text()
+    built = (ROOT / "static" / "css" / "app.css").read_text()
+    page_500 = (ROOT / "templates" / "500.html").read_text()
+    assert re.search(r'--ca-sans:\s*"Public Sans"', source)
+    assert _public_sans_faces(built), "static/css/app.css declares no Public Sans face"
+    assert _public_sans_faces(page_500), "templates/500.html declares no Public Sans face"
+    still_lato = [name for name, text in (("frontend/src/app.css", source), ("static/css/app.css", built),
+                                         ("templates/500.html", page_500), ("templates/base.html", (ROOT / "templates" / "base.html").read_text()))
+                  if re.search(r'font-family:\s*["\']?Lato|lato3-', text, flags=re.I)]
+    assert not still_lato, f"still mention Lato: {still_lato}"
+    assert not list((ROOT / "static" / "fonts").glob("lato3-*")) and not list((FRONTEND / "fonts").glob("lato3-*"))
+
+
+def test_public_sans_covers_the_uzbek_apostrophes():
+    """o‘ and g‘ are written with U+2018 or U+02BB/U+02BC; a face without them would fall back to another font mid-word."""
+    ranges = " ".join(re.findall(r"unicode-range:\s*([^;}]+)", " ".join(_public_sans_faces((ROOT / "static" / "css" / "app.css").read_text())), flags=re.I)).lower()
+    for point in ("02bb", "02bc", "2018", "2019"):
+        assert any(_covers(ranges, int(point, 16))), point
+
+
+def _covers(ranges: str, code: int):
+    for part in re.findall(r"u\+([0-9a-f?]+)(?:-([0-9a-f]+))?", ranges):
+        low = int(part[0].replace("?", "0"), 16)
+        high = int(part[1], 16) if part[1] else (int(part[0].replace("?", "f"), 16) if "?" in part[0] else low)
+        yield low <= code <= high
+
+
 def test_tier_colours_are_not_used_raw_as_text():
     """Several tier colours fail contrast as text (Ustoz orange is 2.3:1 on white); text goes
     through .ca-tier-ink, which mixes the tier toward the theme's ink."""
