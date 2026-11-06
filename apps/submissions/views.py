@@ -1,5 +1,6 @@
 import django_rq
 from django.contrib.auth.decorators import login_required
+from apps.accounts.decorators import verified_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -95,6 +96,7 @@ def _refused(request, problem, message, status):
 
 @login_required
 @require_POST
+@verified_required
 def submit(request, slug):
     problem, contest, error = _gate(request, slug)
     if error:

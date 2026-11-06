@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from apps.accounts.decorators import staff_required
+from apps.accounts.decorators import staff_required, verified_required
 from apps.problems.views import _render_statement
 from apps.submissions.models import VERDICT_LABELS, Submission
 from apps.submissions.solves import refresh_solves
@@ -182,6 +182,7 @@ def _personal_state(contest, me, user) -> dict | None:
 
 @login_required
 @require_POST
+@verified_required
 def begin(request, pk):
     """"Boshlash": start this participant's own clock (once; it cannot be restarted or paused)."""
     contest = _contest_or_404(request, pk)
@@ -230,6 +231,7 @@ def _virtual_ctx(request, contest) -> dict:
 
 @login_required
 @require_POST
+@verified_required
 def register(request, pk):
     contest = _contest_or_404(request, pk)
     if contest.has_ended:
@@ -434,6 +436,7 @@ def clarifications(request, pk):
 
 @login_required
 @require_POST
+@verified_required
 def ask_clarification(request, pk):
     contest = _contest_or_404(request, pk)
     if not Participation.objects.filter(user=request.user, contest=contest).exists():
@@ -470,6 +473,7 @@ def answer_clarification(request, pk, cid):
 
 @login_required
 @require_POST
+@verified_required
 def virtual_start(request, pk):
     contest = _contest_or_404(request, pk)
     if not contest.has_ended:

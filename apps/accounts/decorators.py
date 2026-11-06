@@ -1,7 +1,29 @@
 from functools import wraps
 
+from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
+from django.http import JsonResponse
+from django.shortcuts import redirect
+from django.utils.translation import gettext as _t
+
+
+def verified_required(view):
+    """Staff-approved people only (apps.accounts.verification): put it under @login_required. Everybody else is sent to
+    the application page; a fetch or htmx call (the editor's submit, say) gets the message as JSON with a 403, since
+    it cannot follow a redirect to a page."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        from . import verification
+        if verification.is_verified(request.user):
+            return view(request, *args, **kwargs)
+        message = _t("Avval tasdiqlanishingiz kerak: ariza yuboring.")
+        h = request.headers
+        if h.get("X-Fetch") == "1" or h.get("HX-Request") or "application/json" in h.get("Accept", ""):
+            return JsonResponse({"error": message}, status=403)
+        messages.info(request, message)
+        return redirect("verify_apply")
+    return wrapper
 
 
 def setter_required(view):

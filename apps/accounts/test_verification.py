@@ -5,7 +5,11 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts import verification
-from apps.accounts.models import Notification, User, VerificationRequest
+from apps.accounts.models import Club, Notification, User, VerificationRequest
+from apps.contests.models import Contest, Participation
+from apps.problems.models import Language, Problem
+from apps.problems.models import TestCase as SampleCase
+from apps.submissions.models import Submission
 from apps.accounts.verification import AlreadyPending, AlreadyVerified, apply, approve, is_verified, reject
 
 
@@ -230,3 +234,106 @@ def test_banner_for_unverified_not_for_staff(client, student, staff):
     assert f'href="{verification.APPLY_URL}"'.encode() in client.get(reverse("home")).content
     client.force_login(staff)
     assert verification.APPLY_URL.encode() not in client.get(reverse("home")).content
+
+
+# --- what an unverified person cannot do ------------------------------------------------------------------------------
+
+@pytest.fixture
+def python(db):
+    return Language.objects.create(code="python", name="Python 3", docker_image="x", run_cmd="x")
+
+
+@pytest.fixture
+def problem(db, staff):
+    p = Problem.objects.create(slug="a-plus-b", title="A + B", statement_md="x", author=staff, tl_ms=1000, points=10)
+    SampleCase.objects.create(problem=p, input="1 2\n", expected="3\n", is_sample=True, order=0)
+    return p
+
+
+@pytest.fixture
+def contest(db):
+    now = timezone.now()
+    return Contest.objects.create(title="Sprint", start=now - timezone.timedelta(hours=1), end=now + timezone.timedelta(hours=1))
+
+
+@pytest.fixture
+def verified(db):
+    return User.objects.create_user("vali", password="x", verified_at=timezone.now())
+
+
+def _sent_to_apply(response):
+    return response.status_code == 302 and response.url == reverse("verify_apply")
+
+
+@pytest.mark.django_db
+@patch("apps.submissions.views.django_rq.enqueue")
+def test_unverified_cannot_submit(enqueue, client, student, problem, python):
+    client.force_login(student)
+    r = client.post(reverse("submissions:submit", args=[problem.slug]), {"language": "python", "source": "print(1)"})
+    assert _sent_to_apply(r)
+    assert Submission.objects.count() == 0
+    enqueue.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_unverified_fetch_submit_gets_json_403(client, student, problem, python):
+    client.force_login(student)
+    r = client.post(reverse("submissions:submit", args=[problem.slug]), {"language": "python", "source": "print(1)"},
+                    HTTP_X_FETCH="1")
+    assert r.status_code == 403 and r.json()["error"]
+
+
+@pytest.mark.django_db
+@patch("apps.submissions.views.django_rq.get_queue")
+def test_unverified_can_still_try_the_samples(get_queue, client, student, problem, python):
+    get_queue.return_value.enqueue.return_value.id = "job1"
+    client.force_login(student)
+    r = client.post(reverse("submissions:trial", args=[problem.slug]), {"language": "python", "source": "x"})
+    assert r.status_code == 200 and r.json() == {"id": "job1"}
+
+
+@pytest.mark.django_db
+def test_unverified_cannot_register_or_start_in_a_contest(client, student, contest):
+    client.force_login(student)
+    assert _sent_to_apply(client.post(reverse("contests:register", args=[contest.pk])))
+    assert _sent_to_apply(client.post(reverse("contests:begin", args=[contest.pk])))
+    assert _sent_to_apply(client.post(reverse("contests:virtual", args=[contest.pk])))
+    assert _sent_to_apply(client.post(reverse("contests:ask_clarification", args=[contest.pk]), {"question": "?"}))
+    assert Participation.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_unverified_can_read_contests_and_ratings(client, student, contest):
+    client.force_login(student)
+    for url in (reverse("contests:list"), reverse("contests:detail", args=[contest.pk]),
+                reverse("contests:standings", args=[contest.pk]), reverse("rating")):
+        assert client.get(url).status_code == 200, url
+
+
+@pytest.mark.django_db
+def test_unverified_blocked_from_duels_and_clubs(client, student, staff):
+    club = Club.objects.create(name="Alpha", slug="alpha", join_code="code", owner=staff)
+    client.force_login(student)
+    assert _sent_to_apply(client.get(reverse("classroom:duels")))
+    assert _sent_to_apply(client.get(reverse("classroom:duel_people")))
+    assert _sent_to_apply(client.post(reverse("club_join", args=[club.slug]), {"code": "code"}))
+    assert _sent_to_apply(client.post(reverse("club_create"), {"name": "Beta club"}))
+    student.refresh_from_db()
+    assert student.club_id is None and Club.objects.count() == 1
+
+
+@pytest.mark.django_db
+@patch("apps.submissions.views.django_rq.enqueue")
+def test_verified_user_submits_normally(enqueue, client, verified, problem, python):
+    client.force_login(verified)
+    r = client.post(reverse("submissions:submit", args=[problem.slug]), {"language": "python", "source": "print(1)"})
+    assert r.status_code == 302 and not _sent_to_apply(r)
+    assert Submission.objects.filter(user=verified).count() == 1
+
+
+@pytest.mark.django_db
+def test_staff_registers_without_an_application(client, staff, contest):
+    client.force_login(staff)
+    r = client.post(reverse("contests:register", args=[contest.pk]))
+    assert r.status_code == 302 and not _sent_to_apply(r)
+    assert Participation.objects.filter(user=staff).exists()
