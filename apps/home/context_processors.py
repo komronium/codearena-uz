@@ -63,8 +63,10 @@ def _staff_todo() -> dict:
                                          participations__isnull=False).distinct().count()
         drafts = Contest.objects.filter(is_draft=True).count()
         drafts_tr = ContentTranslation.objects.filter(confirmed=False).exclude(text="").count()
+        from apps.accounts.models import VerificationRequest
+        applications = VerificationRequest.objects.filter(status=VerificationRequest.Status.PENDING).count()
         todo = {"queue": queue, "flags": flags, "reports": reports, "to_rate": to_rate, "rounds": drafts, "translations": drafts_tr,
-                "total": queue + flags + reports + to_rate + drafts}
+                "verifications": applications, "total": queue + flags + reports + to_rate + drafts + applications}
         cache.set("nav-staff-todo", todo, 30)
     return todo
 

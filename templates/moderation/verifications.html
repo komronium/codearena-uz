@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{% trans "Arizalar — boshqaruv" %}{% endblock %}
+{% block band %}{% include "moderation/_band.html" with title=_("Arizalar") subtitle=_("Sayt yopiq: foydalanuvchi tasdiqlanmaguncha masala yubora olmaydi va musobaqada qatnasha olmaydi. Ismi va guruhidan taniysizmi? Tasdiqlang.") %}{% endblock %}
+{% block content %}
+
+{% if waiting %}
+<div class="ca-panel !p-0 overflow-x-auto">
+<table class="ca-table">
+  <thead>
+    <tr>
+      <th scope="col">{% trans "Foydalanuvchi" %}</th>
+      <th scope="col">{% trans "Ism-familiya" %}</th>
+      <th scope="col">{% trans "Guruh" %}</th>
+      <th scope="col">{% trans "Izoh" %}</th>
+      <th scope="col">{% trans "Yuborilgan" %}</th>
+      <th scope="col" class="text-right">{% trans "Amal" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for r in waiting %}
+  <tr>
+    <td>{% include "accounts/_user.html" with u=r.user %}</td>
+    <td class="font-medium">{{ r.first_name }} {{ r.last_name }}</td>
+    <td>{{ r.group }}</td>
+    <td class="max-w-[16rem] text-[0.8125rem] text-mute">{{ r.note|default:"—" }}</td>
+    <td class="tabular whitespace-nowrap text-mute">{{ r.created_at|date:"d.m.Y H:i" }}</td>
+    <td class="text-right">
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <form method="post" action="{% url 'moderation:verification_approve' r.pk %}">{% csrf_token %}
+          <button type="submit" class="ca-btn ca-btn-success !py-1.5"><i data-lucide="check" class="lu" aria-hidden="true"></i>{% trans "Tasdiqlash" %}</button>
+        </form>
+        <form method="post" action="{% url 'moderation:verification_reject' r.pk %}" class="flex items-center gap-2">{% csrf_token %}
+          <input class="ca-input !py-1.5" type="text" name="reason" maxlength="200" placeholder="{% trans 'Sabab (ixtiyoriy)' %}" aria-label="{% trans 'Rad etish sababi' %}">
+          <button type="submit" class="ca-btn ca-btn-ghost !py-1.5"><i data-lucide="x" class="lu" aria-hidden="true"></i>{% trans "Rad etish" %}</button>
+        </form>
+      </div>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="ca7-quiet flex items-center gap-2"><i data-lucide="circle-check-big" class="lu text-ok" aria-hidden="true"></i>{% trans "Tasdiq kutayotgan ariza yo‘q." %}</p>
+{% endif %}
+
+{% if decided %}
+<h2 class="mt-8 mb-3 text-lg font-bold">{% trans "So‘nggi qarorlar" %}</h2>
+<div class="ca-panel !p-0 overflow-x-auto">
+<table class="ca-table">
+  <thead>
+    <tr>
+      <th scope="col">{% trans "Foydalanuvchi" %}</th>
+      <th scope="col">{% trans "Ism-familiya" %}</th>
+      <th scope="col">{% trans "Guruh" %}</th>
+      <th scope="col">{% trans "Qaror" %}</th>
+      <th scope="col">{% trans "Kim va qachon" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for r in decided %}
+  <tr>
+    <td>{% include "accounts/_user.html" with u=r.user %}</td>
+    <td>{{ r.first_name }} {{ r.last_name }}</td>
+    <td>{{ r.group }}</td>
+    <td>{{ r.get_status_display }}{% if r.reject_reason %}<span class="block text-[0.8125rem] text-mute">{{ r.reject_reason }}</span>{% endif %}</td>
+    <td class="whitespace-nowrap text-mute">{{ r.decided_by.username|default:"—" }} · <span class="tabular">{{ r.decided_at|date:"d.m.Y H:i" }}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

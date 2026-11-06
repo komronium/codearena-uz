@@ -22,8 +22,9 @@ from django.utils.text import slugify
 from django.utils.translation import gettext as _t, gettext_lazy as _tl
 from django.views.decorators.http import require_POST
 
+from apps.accounts import verification
 from apps.accounts.decorators import setter_required, staff_required
-from apps.accounts.models import User
+from apps.accounts.models import User, VerificationRequest
 from apps.contests.models import Contest, DivisionRange, Participation
 from apps.contests import rating
 from apps.contests.services import blind_problem_ids, reuse_reason
@@ -692,6 +693,42 @@ def reject(request, pk):
     problem.save(update_fields=["status"])
     _tell_author(problem, _tl("«{problem_title}» masalangiz rad etildi: tahrirlab qayta yuborishingiz mumkin"), reverse("moderation:mine"))
     return redirect("moderation:queue")
+
+
+# ---- applications to be let in (apps.accounts.verification) ------------------------------------------------
+
+@staff_required
+def verifications(request):
+    """Who asked to be let in (waiting first, oldest first) and the latest decisions."""
+    waiting = (VerificationRequest.objects.filter(status=VerificationRequest.Status.PENDING)
+               .select_related("user").order_by("created_at"))
+    decided = (VerificationRequest.objects.exclude(status=VerificationRequest.Status.PENDING)
+               .select_related("user", "decided_by").order_by("-decided_at")[:30])
+    return render(request, "moderation/verifications.html", {"waiting": waiting, "decided": decided})
+
+
+def _decided(request, changed: bool):
+    from django.core.cache import cache
+    cache.delete("nav-staff-todo")  # the menu's counter, now
+    if changed:
+        messages.success(request, _t("Ariza hal qilindi: foydalanuvchiga xabar yuborildi."))
+    else:
+        messages.info(request, _t("Bu ariza allaqachon hal qilingan."))
+    return redirect("moderation:verifications")
+
+
+@staff_required
+@require_POST
+def verification_approve(request, pk):
+    req = get_object_or_404(VerificationRequest, pk=pk)
+    return _decided(request, verification.approve(req, request.user))
+
+
+@staff_required
+@require_POST
+def verification_reject(request, pk):
+    req = get_object_or_404(VerificationRequest, pk=pk)
+    return _decided(request, verification.reject(req, request.user, request.POST.get("reason", "")))
 
 
 # ---- tags --------------------------------------------------------------------
