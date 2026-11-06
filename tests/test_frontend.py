@@ -13,6 +13,17 @@ FRONTEND = ROOT / "frontend"
 TEMPLATES = sorted((ROOT / "templates").rglob("*.html"))
 
 
+def test_collectstatic_succeeds_with_the_production_storage(settings, tmp_path):
+    """Production runs `collectstatic` on every start with the hashed manifest storage, and it stops at the first stylesheet that
+    names a file that is not there (a stale critical-landing.css named a removed font); the site then never starts."""
+    from django.core.management import call_command
+
+    settings.STATIC_ROOT = tmp_path
+    settings.STORAGES = {**settings.STORAGES, "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"}}
+    call_command("collectstatic", interactive=False, verbosity=0)
+    assert (tmp_path / "staticfiles.json").exists()
+
+
 def test_templates_load_no_third_party_scripts_or_styles():
     """A CDN that is slow or blocked for a student must not leave the page unstyled."""
     offenders = [f"{t.relative_to(ROOT)}: {m.group(0)}" for t in TEMPLATES
