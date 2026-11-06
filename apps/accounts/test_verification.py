@@ -392,3 +392,31 @@ def test_an_unverified_signed_in_user_is_not_walled(client, student):
 def test_the_wall_is_off_with_the_flag(client, settings):
     settings.VERIFICATION_REQUIRED = False
     assert client.get("/").status_code == 200
+
+
+# --- the whole story --------------------------------------------------------------------------------------------------
+
+@pytest.mark.django_db
+@patch("apps.submissions.views.django_rq.enqueue")
+def test_full_flow(enqueue, client, student, staff, problem, python, django_capture_on_commit_callbacks):
+    submit = reverse("submissions:submit", args=[problem.slug])
+    code = {"language": "python", "source": "print(1)"}
+
+    assert _to_login(client.get("/problems/"))  # a visitor sees the login page
+
+    client.force_login(student)
+    assert _sent_to_apply(client.post(submit, code))  # signed in, but not let in yet
+    client.post(reverse("verify_apply"), GOOD)
+    waiting = verification.pending_request(student)
+    assert waiting is not None and Submission.objects.count() == 0
+
+    client.force_login(staff)
+    with django_capture_on_commit_callbacks(execute=True):
+        client.post(reverse("moderation:verification_approve", args=[waiting.pk]))
+
+    client.force_login(student)
+    r = client.post(submit, code)  # now let in
+    assert r.status_code == 302 and not _sent_to_apply(r)
+    assert Submission.objects.filter(user=student).count() == 1
+    assert Notification.objects.filter(user=student, kind="verify").count() == 1
+    assert verification.APPLY_URL.encode() not in client.get(reverse("home")).content  # and the banner is gone

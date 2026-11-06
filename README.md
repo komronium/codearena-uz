@@ -282,6 +282,29 @@ once staff answers it, it's visible to every participant — standard CP
 clarification-board behavior, so answers get shared but questions in flight
 don't leak a hint to everyone.
 
+## Closed site: applications (VERIFICATION_REQUIRED)
+
+The site is for people the owner knows. A visitor who is not signed in sees only
+the login page (sign-in, Telegram bot, `/healthz`, `/robots.txt` and the
+read-only `/api/v1/` stay open). A signed-in account must apply at
+`/accounts/verify/` (first name, last name, group, optional note) and be
+approved by staff before it can submit solutions, join contests, duel or join
+clubs. Until then it can read problems, run "Sinab ko'rish" on the samples and
+see ratings and contests read-only.
+
+Staff review applications at `/moderation/verifications/` (a menu entry with the
+waiting count). Every staff user with a linked Telegram chat gets a message per
+new application; the applicant gets a bell notification and a Telegram message
+when it is decided. Approving copies the application's name onto the account.
+A rejected person sees the reason and may apply again.
+
+Staff accounts never need approval. **Turning it on locks out every existing
+non-staff account until it is approved** (there is no automatic approval);
+`VERIFICATION_REQUIRED=0` in `.env` turns the whole thing off again. The test
+settings turn it off, so other apps' tests need no approval; the tests for this
+feature are `apps/accounts/test_verification.py` and
+`apps/moderation/test_verifications.py`.
+
 ## Tests
 
     pytest                                             # unit
