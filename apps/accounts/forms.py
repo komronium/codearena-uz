@@ -4,7 +4,6 @@ from django.contrib.auth.forms import BaseUserCreationForm, UserCreationForm
 from django.core.exceptions import ValidationError
 
 from .avatars import shrink
-from .countries import COUNTRY_CHOICES
 from .models import TelegramLink, User
 from .usernames import USERNAME_RULE, valid_username
 from .places import OTHER, canon_city, canon_school
@@ -81,7 +80,6 @@ def _unique_email(email: str, user) -> str:
 
 class _ProfileFields(forms.ModelForm):
     """The fields the account gate asks for (apps.accounts.onboarding.REQUIRED), all required here."""
-    country = forms.ChoiceField(label=_tl("Davlat"), choices=[("", _tl("Davlatni tanlang"))] + COUNTRY_CHOICES)
     email = forms.EmailField(label="Email")
     # the city picker's "Boshqa…" (places.OTHER) sends the typed city here
     location_other = forms.CharField(required=False, max_length=100)
@@ -94,9 +92,6 @@ class _ProfileFields(forms.ModelForm):
         self.fields["location"].label = "Shahar"
         self.fields["location"].error_messages["required"] = _t("Shaharni tanlang.")
         self.fields["first_name"].error_messages["required"] = _t("Ismingizni yozing.")
-        self.fields["country"].error_messages["required"] = _t("Davlatni tanlang.")
-        if not self.initial.get("country"):
-            self.initial["country"] = "UZ"  # most users are from here
 
     def clean_email(self):
         return _unique_email(self.cleaned_data["email"], self.instance)
@@ -107,7 +102,7 @@ class _ProfileFields(forms.ModelForm):
             city = data["location"]
             if city == OTHER:
                 city = data.get("location_other", "")
-            city = canon_city(data.get("country", ""), city)
+            city = canon_city("UZ", city)
             if not city:
                 self.add_error("location", _t("Shaharni yozing."))
             data["location"] = city
@@ -120,7 +115,7 @@ class WelcomeForm(_ProfileFields):
 
     class Meta:
         model = User
-        fields = ("username", "first_name", "last_name", "country", "location", "email")
+        fields = ("username", "first_name", "last_name", "location", "email")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -154,7 +149,7 @@ class ProfileEditForm(_ProfileFields):
 
     class Meta:
         model = User
-        fields = ("avatar", "username", "first_name", "last_name", "country", "location", "school", "email")
+        fields = ("avatar", "username", "first_name", "last_name", "location", "school", "email")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -170,7 +165,7 @@ class ProfileEditForm(_ProfileFields):
             school = data["school"]
             if school == OTHER:
                 school = data.get("school_other", "")
-            data["school"] = canon_school(data.get("country", ""), school)
+            data["school"] = canon_school("UZ", school)
         return data
 
     def clean_avatar(self):

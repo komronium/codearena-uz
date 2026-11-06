@@ -505,17 +505,17 @@ def _gated(**kw):
 @pytest.mark.django_db
 def test_gate_sends_an_unconfirmed_user_to_the_welcome_page(client, settings):
     settings.ACCOUNT_GATE = True
-    client.force_login(_gated(country=""))
+    client.force_login(_gated(location=""))
     r = client.get(reverse("classroom:duels"))  # duels are behind the gate; practice and ratings are not
     assert r.status_code == 302 and r.url == reverse("welcome")
     page = client.get(reverse("welcome")).content.decode()
-    assert "Hisobingizni yakunlang" in page and "davlat" in page
+    assert "Hisobingizni yakunlang" in page and "shahar" in page
 
 
 @pytest.mark.django_db
 def test_gate_leaves_practice_open_with_a_reminder_and_walls_contest_writes(client, settings):
     settings.ACCOUNT_GATE = True
-    client.force_login(_gated(country=""))
+    client.force_login(_gated(location=""))
     r = client.get(reverse("problems:list"))
     assert r.status_code == 200 and "ca-nudge" in r.content.decode()
     assert client.post(reverse("contests:register", args=[1])).status_code == 302  # joining a round asks first
@@ -540,11 +540,11 @@ def test_welcome_form_saves_fields_and_mails_the_link_that_confirms(client, sett
     settings.ACCOUNT_GATE = True
     u = User.objects.create_user("ali", password="x", email="")
     client.force_login(u)
-    r = client.post(reverse("welcome"), {"first_name": "Ali", "last_name": "Valiyev", "country": "UZ",
+    r = client.post(reverse("welcome"), {"first_name": "Ali", "last_name": "Valiyev",
                                          "location": "Samarqand", "email": "ali@example.com"})
     assert r.status_code == 302
     u.refresh_from_db()
-    assert (u.country, u.location, u.email) == ("UZ", "Samarqand", "ali@example.com") and u.email_verified_at is None
+    assert (u.location, u.email) == ("Samarqand", "ali@example.com") and u.email_verified_at is None
     assert len(mailoutbox) == 1 and mailoutbox[0].to == ["ali@example.com"]
     assert "Emailingizni tasdiqlang" in client.get(reverse("welcome")).content.decode()
     link = next(w for w in mailoutbox[0].body.split() if "/verify-email/" in w)

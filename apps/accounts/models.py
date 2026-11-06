@@ -16,7 +16,7 @@ class User(AbstractUser):
     duel_season = models.CharField(max_length=7, blank=True, default="")  # the month (YYYY-MM) its rating was last softened for
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.STUDENT)
     avatar = models.ImageField(upload_to="avatars/", blank=True, null=True)
-    country = models.CharField(max_length=2, blank=True)  # ISO 3166-1 alpha-2, see apps.accounts.countries
+    country = models.CharField(max_length=2, blank=True)  # ISO 3166-1 alpha-2; no longer asked, shown or filtered by: kept as stored
     location = models.CharField(max_length=100, blank=True)  # the city
     school = models.CharField(max_length=150, blank=True)
     # may write problems (moderation.submit): they land in the staff queue as pending and carry the author's name once

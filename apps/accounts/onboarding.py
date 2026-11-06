@@ -1,4 +1,4 @@
-"""The account gate: a signed-in user fills in their name, country and city and confirms their email by the link
+"""The account gate: a signed-in user fills in their name and city and confirms their email by the link
 we send before they join a contest or a duel. Practice, courses, ratings and profiles stay open meanwhile (a
 slim banner asks for the rest, see `nudge`), so nobody meets a form before their first problem. Staff are never
 held. Turned off with ACCOUNT_GATE=0 (the test settings do, so other apps' tests need no profile).
@@ -23,7 +23,7 @@ MAX_AGE = 3 * 24 * 3600  # a link works for three days
 RESEND_EVERY = 60  # seconds between two mails to one user
 
 # what the gate asks for, in the welcome form's order: (field, label)
-REQUIRED = [("first_name", "Ism"), ("country", "Davlat"), ("location", "Shahar"), ("email", "Email")]
+REQUIRED = [("first_name", "Ism"), ("location", "Shahar"), ("email", "Email")]
 
 # where the gate holds: duels, and anything that changes a contest (joining, starting a clock, a virtual run)
 _WALLED_PREFIXES = ("/classroom/",)
@@ -49,7 +49,7 @@ def needs_gate(user) -> bool:
 
 
 def needs_profile(user) -> bool:
-    """Only the profile fields (name, country, city, email address) are missing, whatever the email's state: what a
+    """Only the profile fields (name, city, email address) are missing, whatever the email's state: what a
     contest asks for. The mail link can wait; until it is clicked a round is joined but not rated, and duels wait."""
     if not getattr(settings, "ACCOUNT_GATE", True) or not user.is_authenticated or user.is_staff:
         return False

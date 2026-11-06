@@ -8,7 +8,7 @@
       <p class="ca-hud-sub">{% trans "Rol, huquq va profil ma’lumotlari" %}</p>
     </div>
     <form method="get" class="relative ml-auto w-full max-w-xs" role="search">
-      {% if role %}<input type="hidden" name="role" value="{{ role }}">{% endif %}{% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}{% if country %}<input type="hidden" name="country" value="{{ country }}">{% endif %}
+      {% if role %}<input type="hidden" name="role" value="{{ role }}">{% endif %}{% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
       <i data-lucide="search" class="lu pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-mute" aria-hidden="true"></i>
       <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Login, email, ism, o‘quv joyi…' %}" class="ca-input !py-1.5 pl-8 text-sm" aria-label="{% trans 'Foydalanuvchi qidirish' %}">
     </form>
@@ -25,11 +25,6 @@
     <a href="{% querystring role='unverified' page=None %}"{% if role == 'unverified' %} aria-current="true"{% endif %}>{% trans "Email tasdiqlanmagan" %} <b class="mt-n">{{ counts.unverified }}</b></a>
     <a href="{% querystring role='idle' page=None %}"{% if role == 'idle' %} aria-current="true"{% endif %}>{% trans "Hech narsa yubormagan" %} <b class="mt-n">{{ counts.idle }}</b></a>
   </nav>
-  <form method="get" class="flex items-center gap-2">
-    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}{% if role %}<input type="hidden" name="role" value="{{ role }}">{% endif %}{% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
-    <label class="sr-only" for="country-filter">{% trans "Mamlakat" %}</label>
-    <select id="country-filter" name="country" class="ca-select max-w-[11rem] !py-1.5 text-sm" onchange="this.form.submit()"><option value="">{% trans "Barcha mamlakatlar" %}</option>{% for code, name in countries %}<option value="{{ code }}"{% if country == code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
-  </form>
   <nav class="ca7-seg ml-auto" aria-label="{% trans 'Saralash' %}">
     <a href="{% querystring sort=None page=None %}"{% if not sort %} aria-current="true"{% endif %}>{% trans "Yangi" %}</a>
     <a href="{% querystring sort='login' page=None %}"{% if sort == 'login' %} aria-current="true"{% endif %}>{% trans "Oxirgi kirish" %}</a>

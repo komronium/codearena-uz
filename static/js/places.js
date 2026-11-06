@@ -11,7 +11,6 @@
   const labels = data.labels || {};  // an English page shows the English spelling; the value stays the stored one
   const label = (name) => labels[name] || name;
   const $ = (id) => document.getElementById(id);
-  const country = $("id_country");
   const city = { select: $("id_location"), other: $("id_location_other") };
   const school = { select: $("id_school"), other: $("id_school_other") };
 
@@ -55,14 +54,14 @@
     box.other.value = typed;
   }
 
-  const cityGroups = () => data.cities[country.value] || [];
+  const cityGroups = () => data.cities.UZ || [];
   function fillCity(value, text) {
     fill(city, cityGroups(), value, text, caT("Shaharni tanlang"), caT("Boshqa shahar…"));
   }
 
   function fillSchool(value, text) {
     if (!school.select) return;
-    const groups = data.schools[country.value] || [];
+    const groups = data.schools.UZ || [];
     fill(school, groups, value, text, caT("O‘quv joyini tanlang"), caT("Boshqa…"));
   }
 
@@ -70,10 +69,6 @@
   fillCity(...initial(city));
   if (school.select) fillSchool(...initial(school));
 
-  country.addEventListener("change", () => {
-    fillCity("", "");
-    fillSchool("", "");
-  });
   city.select.addEventListener("change", () => {
     city.other.hidden = city.select.value !== OTHER;
     if (!city.other.hidden) city.other.focus();

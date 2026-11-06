@@ -53,7 +53,7 @@
         </div>
       </div>
       <p class="mt-1.5 text-[0.8125rem] text-mute">{% trans "Ism va familiya faqat profilingizda ko‘rinadi; reyting jadvalida foydalanuvchi nomingiz chiqadi." %}</p>
-      {% include "accounts/_place_fields.html" with side=True with_school=True %}
+      {% include "accounts/_place_fields.html" with with_school=True %}
       <div>
         <label class="ca-label" for="id_email">{% trans "Email" %} {% if user.email_verified_at %}<span class="ml-1 font-normal text-ok"><i data-lucide="circle-check" class="lu" aria-hidden="true"></i> {% trans "tasdiqlangan" %}</span>{% endif %}</label>
         <input class="ca-input" type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" autocomplete="email" spellcheck="false" autocapitalize="none" required>

@@ -1242,9 +1242,6 @@ def users(request):
         qs = qs.filter(is_staff=False)
     else:
         role = ""
-    country = request.GET.get("country", "").strip().upper()
-    if country:
-        qs = qs.filter(country=country)
     if q:
         qs = qs.filter(Q(username__icontains=q) | Q(email__icontains=q) | Q(first_name__icontains=q)
                        | Q(last_name__icontains=q) | Q(school__icontains=q))
@@ -1255,9 +1252,8 @@ def users(request):
     else:
         sort = ""
     page = Paginator(qs, 30).get_page(request.GET.get("page"))
-    from apps.accounts.countries import COUNTRY_CHOICES
     return render(request, "moderation/users.html", {
-        "page": page, "q": q, "role": role, "sort": sort, "country": country, "countries": COUNTRY_CHOICES,
+        "page": page, "q": q, "role": role, "sort": sort,
         "counts": {"unverified": User.objects.filter(email_verified_at__isnull=True, is_staff=False).count(),
                    "idle": User.objects.annotate(n=Count("submissions")).filter(n=0, is_staff=False).count()},
     })

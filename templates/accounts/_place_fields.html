@@ -1,16 +1,9 @@
 {% load static places %}
-{% comment %}Country, city and (profile only) school pickers, filled by static/js/places.js.
-  ctx: form, side (country and city side by side), with_school.{% endcomment %}
+{% comment %}City and (profile only) school pickers, filled by static/js/places.js (Uzbekistan's lists).
+  ctx: form, with_school.{% endcomment %}
 {% places_data %}
 <div data-places class="space-y-4">
-  <div{% if side %} class="grid grid-cols-2 gap-3"{% else %} class="space-y-4"{% endif %}>
-    <div>
-      <label class="ca-label" for="id_country">{% trans "Davlat" %}</label>
-      <select class="ca-input" name="country" id="id_country" autocomplete="country" required{% if form.country.errors %} aria-invalid="true"{% endif %}>
-        {% for code, name in form.fields.country.choices %}<option value="{{ code }}"{% if code == form.country.value %} selected{% endif %}>{{ name }}</option>{% endfor %}
-      </select>
-      {% if form.country.errors %}<p class="mt-1.5 text-sm text-bad">{{ form.country.errors.0 }}</p>{% endif %}
-    </div>
+  <div class="space-y-4">
     <div>
       <label class="ca-label" for="id_location">{% trans "Shahar" %}</label>
       <select class="ca-input" name="location" id="id_location" autocomplete="address-level2" required data-value="{{ form.location.value|default:'' }}"{% if form.location.errors %} aria-invalid="true"{% endif %}></select>

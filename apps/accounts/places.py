@@ -1,5 +1,7 @@
-"""Cities and schools the profile offers as choices, by country. A country without a list falls back to a text
-box (the form accepts any text, these lists only drive the pickers and tidy up spellings).
+"""Cities and schools the profile offers as choices, for Uzbekistan ("UZ", the only country the site has). The form accepts
+any text, these lists only drive the pickers and tidy up spellings; a city or school that is not on them is written in the
+picker's "Boshqa…" box. The code key stays so that canon_city(country, text) and canon_school(country, text), which the
+migrations 0024 and 0026 call, keep their signatures.
 
 CITIES[code] is a list of (group, [city, ...]); the group is a region shown as the picker's heading.
 SCHOOLS[code][city] is the institutions located in that city; the pickers offer a country's institutions
@@ -39,23 +41,6 @@ CITIES = {
         ("Surxondaryo viloyati", ["Termiz", "Denov", "Sherobod", "Boysun", "Sho‘rchi", "Qumqo‘rg‘on", "Angor",
                                   "Jarqo‘rg‘on", "Uzun", "Oltinsoy"]),
     ],
-    "KZ": [(None, ["Ostona", "Almati", "Shimkent", "Qorag‘anda", "Aqtobe", "Toraz", "Pavlodar", "Ust-Kamenogorsk",
-                   "Semey", "Atyrau", "Qostanay", "Qizilo‘rda", "Oral", "Petropavl", "Aqtau", "Turkiston"])],
-    "KG": [(None, ["Bishkek", "Osh", "Jalolobod", "Tokmok", "Qorako‘l", "Norin", "Talas", "Batken"])],
-    "TJ": [(None, ["Dushanbe", "Xo‘jand", "Kulob", "Bokhtar", "Istaravshan", "Panjakent", "Xorog‘"])],
-    "TM": [(None, ["Ashxobod", "Turkmenobod", "Dashog‘uz", "Mari", "Balkanobod", "Turkmanboshi"])],
-    "AF": [(None, ["Kobul", "Qandahor", "Hirot", "Mozori Sharif"])],
-    "RU": [(None, ["Moskva", "Sankt-Peterburg", "Novosibirsk", "Yekaterinburg", "Qozon", "Nijniy Novgorod",
-                   "Chelyabinsk", "Samara", "Omsk", "Rostov-na-Donu", "Ufa", "Krasnoyarsk", "Voronej", "Perm",
-                   "Volgograd", "Krasnodar"])],
-    "TR": [(None, ["Istanbul", "Ankara", "Izmir", "Bursa", "Antalya", "Konya", "Adana", "Gaziantep", "Kayseri"])],
-    "AZ": [(None, ["Boku", "Gyanja", "Sumqayit", "Mingachevir", "Shaki", "Lankaran"])],
-    "KR": [(None, ["Seul", "Busan", "Incheon", "Daegu", "Daejeon", "Gwangju", "Suwon"])],
-    "DE": [(None, ["Berlin", "Gamburg", "Myunxen", "Kyoln", "Frankfurt", "Shtutgart", "Dyusseldorf", "Drezden"])],
-    "GB": [(None, ["London", "Birmingem", "Manchester", "Liverpul", "Edinburg", "Glazgo", "Bristol", "Lids"])],
-    "US": [(None, ["Nyu-York", "Los-Anjeles", "Chikago", "Xyuston", "San-Fransisko", "Boston", "Vashington",
-                   "Sietl", "Mayami"])],
-    "AE": [(None, ["Dubay", "Abu-Dabi", "Sharja", "Ajman"])],
 }
 
 # English and Russian-style spellings people typed, to the list's spelling
