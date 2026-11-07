@@ -2,6 +2,7 @@
 the tests (a runner script loops over them inside), since `docker run` costs
 ~0.5-1s and a problem has dozens of tests. Interface stable so it can be
 swapped for `isolate` later."""
+import math
 import os
 import shlex
 import subprocess
@@ -10,7 +11,7 @@ import time
 import uuid
 
 SOURCE_FILENAME = {"python": "main.py", "pypy": "main.py", "cpp": "main.cpp", "c": "main.c", "java": "Main.java", "node": "main.js",
-                   "rust": "main.rs"}
+                   "rust": "main.rs", "go": "main.go"}
 
 # Bytes of stdout one run may write over all of its tests together; judge.runner
 # raises it for problems whose own answers are large.
@@ -96,9 +97,12 @@ def run_tests(lang, src_dir: str, inputs: list[str], tl_ms: int, ml_mb: int,
             f.write(inp)
         os.chmod(path, 0o600)
     tl_s = tl_ms * lang.tl_multiplier / 1000
+    # busybox `timeout` takes whole seconds and cuts a fraction off (1.80 killed at 1 s: a run still inside its limit died and was
+    # called MLE), so the kill is at the limit rounded up; the exact limit is checked below from the measured time.
+    kill_s = max(1, math.ceil(round(tl_s, 6)))
     runner = os.path.join(src_dir, "run.sh")
     with open(runner, "w") as f:
-        f.write(_RUNNER.format(cmd=shlex.quote(f"exec timeout -s KILL {tl_s + 0.3:.2f} {lang.run_cmd}"),
+        f.write(_RUNNER.format(cmd=shlex.quote(f"exec timeout -s KILL {kill_s} {lang.run_cmd}"),
                                limit=output_limit))
     # Only the root runner reads these; a test gets nothing but its own stdin.
     os.chmod(tests_dir, 0o700)
@@ -129,7 +133,7 @@ def run_tests(lang, src_dir: str, inputs: list[str], tl_ms: int, ml_mb: int,
         watcher.start()
     # Outer guard only: per-test TL is enforced by `timeout` inside the container.
     try:
-        _, _, timed_out = _run(cmd, "", len(inputs) * (tl_s + 0.5) + 10, name)
+        _, _, timed_out = _run(cmd, "", len(inputs) * (kill_s + 0.5) + 10, name)
     finally:
         stop.set()
         if watcher is not None:
@@ -152,6 +156,8 @@ def run_tests(lang, src_dir: str, inputs: list[str], tl_ms: int, ml_mb: int,
             results.append(("", "TLE", ms, kb))
         elif rc == 137:
             results.append(("", "MLE", ms, kb))
+        elif rc == 0 and ms > tl_ms * lang.tl_multiplier:  # finished after the limit but before the whole-second kill
+            results.append(("", "TLE", ms, kb))
         else:
             try:
                 with open(os.path.join(out_dir, f"{n}.out"), errors="replace") as f:

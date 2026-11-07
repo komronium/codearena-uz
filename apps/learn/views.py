@@ -170,7 +170,7 @@ def course_detail(request, slug):
     })
 
 
-CODE_LANGS = {"python", "c", "c++", "cpp", "java", "javascript", "js", "sql", "c#", "rust"}
+CODE_LANGS = {"python", "c", "c++", "cpp", "java", "javascript", "js", "sql", "c#", "rust", "go"}
 
 
 def _with_toc(html: str) -> tuple[str, list[dict]]:

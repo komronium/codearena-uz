@@ -21,6 +21,9 @@ class Command(BaseCommand):
         Language.objects.update_or_create(code="rust", defaults=dict(
             name="Rust", docker_image="codearena-judge-rust",
             compile_cmd="rustc -O --edition 2021 -o main main.rs", run_cmd="./main", tl_multiplier=1.0))
+        Language.objects.update_or_create(code="go", defaults=dict(
+            name="Go", docker_image="codearena-judge-go",
+            compile_cmd="cp -r /opt/gocache /tmp/gocache && go build -o main main.go", run_cmd="./main", tl_multiplier=1.5))
         Language.objects.update_or_create(code="java", defaults=dict(
             name="Java", docker_image="codearena-judge-java",
             compile_cmd="javac Main.java", run_cmd="java Main", tl_multiplier=3.0))

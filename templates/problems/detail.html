@@ -458,6 +458,7 @@ resolves their bare imports so @codemirror/state loads once — two copies break
     cpp: () => import("@codemirror/lang-cpp").then((m) => m.cpp()),
     c: () => import("@codemirror/lang-cpp").then((m) => m.cpp()),  // the C++ grammar reads C too
     rust: () => import("@codemirror/lang-rust").then((m) => m.rust()),
+    go: () => import("@codemirror/lang-go").then((m) => m.go()),
     java: () => import("@codemirror/lang-java").then((m) => m.java()),
     node: () => import("@codemirror/lang-javascript").then((m) => m.javascript()),
   };
@@ -517,6 +518,7 @@ resolves their bare imports so @codemirror/state loads once — two copies break
     java: "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        \n    }\n}\n",
     node: "const lines = require(\"fs\").readFileSync(0, \"utf8\").split(\"\\n\");\n\n",
     c: "#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n",
+    go: "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc main() {\n\tin := bufio.NewReader(os.Stdin)\n\tout := bufio.NewWriter(os.Stdout)\n\tdefer out.Flush()\n\n\tvar n int\n\tfmt.Fscan(in, &n)\n\t\n}\n",
     rust: "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut it = input.split_ascii_whitespace();\n    \n}\n",
   };
   // Tab-completed snippets (type the label, e.g. "fori", then Tab; Tab again jumps between fields).
@@ -575,6 +577,14 @@ resolves their bare imports so @codemirror/state loads once — two copies break
       S("out", "{% jt "tez chiqarish" %}", "use std::io::Write;\nlet mut out = io::BufWriter::new(io::stdout().lock());\nwriteln!(out, \"{}\", ${x}).unwrap();"),
       S("gcd", "{% jt "EKUB" %}", "fn gcd(a: u64, b: u64) -> u64 { if b == 0 { a } else { gcd(b, a % b) } }"),
     ],
+    go: [
+      S("scan", "{% jt "son o‘qish" %}", "var ${x} ${int}\nfmt.Fscan(in, &${x})"),
+      S("arr", "{% jt "n ta son" %}", "${a} := make([]${int}, ${n})\nfor ${i} := range ${a} {\n\tfmt.Fscan(in, &${a}[${i}])\n}"),
+      S("fori", "{% jt "for sikli" %}", "for ${i} := 0; ${i} < ${n}; ${i}++ {\n\t${}\n}"),
+      S("forr", "{% jt "teskari for" %}", "for ${i} := ${n} - 1; ${i} >= 0; ${i}-- {\n\t${}\n}"),
+      S("out", "{% jt "tez chiqarish" %}", "fmt.Fprintln(out, ${x})"),
+      S("gcd", "{% jt "EKUB" %}", "func gcd(a, b int) int {\n\tif b == 0 {\n\t\treturn a\n\t}\n\treturn gcd(b, a%b)\n}"),
+    ],
   };
   // Names worth suggesting while typing: the language's built-in functions and types, and after "." (or "::")
   // the methods of the usual containers and strings. A function goes in with its brackets, the cursor inside.
@@ -607,6 +617,10 @@ resolves their bare imports so @codemirror/state loads once — two copies break
     rust: [F("println!", "chiqarish"), F("print!"), F("writeln!"), F("format!"), F("vec!"), F("assert!"),
       T("Vec"), T("String"), T("HashMap"), T("HashSet"), T("BTreeMap"), T("BTreeSet"), T("VecDeque"), T("BinaryHeap"),
       T("i32"), T("i64"), T("u64"), T("usize"), T("f64"), T("bool"), T("char"), T("Option"), T("Result")],
+    go: [F("fmt.Println", "chiqarish"), F("fmt.Fprintln"), F("fmt.Fscan"), F("fmt.Sprintf"), F("make"), F("len"), F("cap"),
+      F("append"), F("copy"), F("delete"), F("panic"), F("sort.Ints"), F("sort.Slice"), F("strings.Fields"), F("strconv.Itoa"),
+      F("strconv.Atoi"), F("math.Sqrt"), F("math.Abs"), F("math.MaxInt64"),
+      T("int"), T("int64"), T("uint64"), T("float64"), T("string"), T("bool"), T("rune"), T("byte"), T("map"), T("struct")],
   };
   const M = (name, detail) => snip(name + "(${})", { label: name, detail, type: "method" });
   const MEMBERS = {
@@ -633,6 +647,9 @@ resolves their bare imports so @codemirror/state loads once — two copies break
       M("trim"), M("split_whitespace"), M("chars"), M("to_string"), M("clone"), M("enumerate"), M("zip"),
       M("push_back"), M("pop_front")], "::": [T("new"), T("with_capacity"), T("from"), T("io"), T("collections"),
       T("cmp"), T("stdin"), T("stdout"), T("max"), T("min")] },
+    go: { ".": [M("Fscan"), M("Fprintln"), M("Fprintf"), M("Flush"), M("ReadString"), M("Println"), M("Printf"), M("Sprintf"),
+      M("Ints"), M("Slice"), M("Strings"), M("Fields"), M("Split"), M("Join"), M("TrimSpace"), M("Atoi"), M("Itoa"),
+      M("Sqrt"), M("Abs"), M("Max"), M("Min"), M("Sort")] },
   };
   // after "." or "::" the members; elsewhere the built-ins, plus every name already written in the code
   const apiSource = (lang) => (ctx) => {
