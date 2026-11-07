@@ -101,6 +101,32 @@ def reject(req: VerificationRequest, by, reason: str = "") -> bool:
     return _decide(req, by, VerificationRequest.Status.REJECTED, reason)
 
 
+def approve_user(user, by, keep_profile: bool = False) -> bool:
+    """Let somebody in who never applied (the owner knows them). A waiting application is closed as approved, so the
+    history stays whole: its name, study place and group go onto the profile, unless `keep_profile` (the staff just edited
+    the profile themselves: what is on it now stands). False, and nothing changed, if they are in already."""
+    if _approved(user):
+        return False
+    waiting = pending_request(user)
+    if waiting is not None:
+        corrections = {name: getattr(user, name) for name in CORRECTABLE} if keep_profile else None
+        return approve(waiting, by, corrections)
+    now = timezone.now()
+    if not User.objects.filter(pk=user.pk, verified_at__isnull=True).update(verified_at=now):
+        return False
+    user.verified_at = now
+    transaction.on_commit(lambda: notify_approved(user, f"verify-direct-{user.pk}-{int(now.timestamp())}"))
+    return True
+
+
+def revoke_user(user) -> bool:
+    """Take an approval back (a mistake, or somebody who should not be in). The person can apply again."""
+    if not User.objects.filter(pk=user.pk, verified_at__isnull=False).update(verified_at=None):
+        return False
+    user.verified_at = None
+    return True
+
+
 def notify_staff(req: VerificationRequest) -> None:
     """Tell every active staff member on Telegram that someone applied (text only: the page decides)."""
     text = html.escape("{}: {} {} ({}, {}) — @{}\n".format(
@@ -120,6 +146,14 @@ def notify_decision(req: VerificationRequest) -> None:
         if req.reject_reason:
             text += f" {req.reject_reason}."
         text += " " + _t("Ma’lumotlarni to‘g‘rilab qayta yuborishingiz mumkin.")
-    key = f"verify-{req.status}-{req.pk}"
-    notify(req.user_id, Notification.Kind.VERIFY, key, text, "/" if approved else APPLY_URL)
-    queue_notification(req.user_id, "notify_applications", key, html.escape(text), quiet=False)
+    _tell(req.user_id, f"verify-{req.status}-{req.pk}", text, "/" if approved else APPLY_URL)
+
+
+def notify_approved(user, key: str) -> None:
+    """Tell somebody staff approved without an application."""
+    _tell(user.pk, key, _t("Hisobingiz tasdiqlandi. Endi masala yuborishingiz va musobaqalarda qatnashishingiz mumkin."), "/")
+
+
+def _tell(user_id: int, key: str, text: str, url: str) -> None:
+    notify(user_id, Notification.Kind.VERIFY, key, text, url)
+    queue_notification(user_id, "notify_applications", key, html.escape(text), quiet=False)

@@ -563,6 +563,13 @@ msgstr ""
 msgid "Arizangiz rad etildi."
 msgstr "Arizangiz rad etildi."
 
+msgid ""
+"Hisobingiz tasdiqlandi. Endi masala yuborishingiz va musobaqalarda "
+"qatnashishingiz mumkin."
+msgstr ""
+"Hisobingiz tasdiqlandi. Endi masala yuborişingiz va musobaqalarda "
+"qatnaşişingiz mumkin."
+
 msgid "Ma’lumotlarni to‘g‘rilab qayta yuborishingiz mumkin."
 msgstr "Ma’lumotlarni töğrilab qayta yuborişingiz mumkin."
 
@@ -2360,6 +2367,9 @@ msgstr "Divizion"
 msgid "Mualliflar"
 msgstr "Mualliflar"
 
+msgid "Tasdiqlangan"
+msgstr "Tasdiqlangan"
+
 msgid "Rasm hajmi 10 MB dan oshmasligi kerak."
 msgstr "Rasm hajmi 10 MB dan oşmasligi kerak."
 
@@ -2589,6 +2599,9 @@ msgstr "Reyting hisoblanmadi: musobaqa reytingli emas."
 msgid "Faqat tugagan duelni bekor qilish mumkin."
 msgstr "Faqat tugagan duelni bekor qiliş mumkin."
 
+msgid "Bu foydalanuvchi allaqachon tasdiqlangan."
+msgstr "Bu foydalanuvçi allaqaçon tasdiqlangan."
+
 msgid "admin hisobini o‘chirib bo‘lmaydi — avval admin huquqini oling"
 msgstr "admin hisobini öçirib bölmaydi — avval admin huquqini oling"
 
@@ -2750,6 +2763,9 @@ msgstr ""
 
 msgid "Bu musobaqaning reytingi allaqachon hisoblangan."
 msgstr "Bu musobaqaning reytingi allaqaçon hisoblangan."
+
+msgid "{username} tasdiqlandi."
+msgstr "{username} tasdiqlandi."
 
 msgid ""
 "Qo‘lda yozilgan reyting keyingi to‘liq qayta hisobda (replay) o‘chib ketadi."
@@ -9596,6 +9612,13 @@ msgid "%(form_is_active)s Faol (o‘chirilsa — kira olmaydi)"
 msgstr "%(form_is_active)s Faol (öçirilsa — kira olmaydi)"
 
 msgid ""
+"%(form_verified)s Tasdiqlangan (masala yubora oladi, musobaqada qatnashadi; "
+"ariza shart emas)"
+msgstr ""
+"%(form_verified)s Tasdiqlangan (masala yubora oladi, musobaqada qatnaşadi; "
+"ariza şart emas)"
+
+msgid ""
 "«%(obj_username)s» va uning barcha urinishlari, natijalari butunlay "
 "o‘chiriladi. Qaytarib bo‘lmaydi. Davom etasizmi?"
 msgstr ""
@@ -9623,6 +9646,12 @@ msgstr "Masala yozuvçilar"
 msgid "Email tasdiqlanmagan"
 msgstr "Email tasdiqlanmagan"
 
+msgid "Tasdiqlanmagan"
+msgstr "Tasdiqlanmagan"
+
+msgid "Ariza kutmoqda"
+msgstr "Ariza kutmoqda"
+
 msgid "Hech narsa yubormagan"
 msgstr "Heç narsa yubormagan"
 
@@ -9647,11 +9676,17 @@ msgstr "Bloklangan"
 msgid "Yozuvchi"
 msgstr "Yozuvçi"
 
+msgid "Tasdiqlangan: masala yubora oladi, musobaqada qatnashadi"
+msgstr "Tasdiqlangan: masala yubora oladi, musobaqada qatnaşadi"
+
 msgid "Emaili tasdiqlanmagan: yangi raundlarda reytingga kirmaydi"
 msgstr "Emaili tasdiqlanmagan: yangi raundlarda reytingga kirmaydi"
 
 msgid "email ✗"
 msgstr "email ✗"
+
+msgid "Ariza yubormagan bo‘lsa ham tasdiqlash"
+msgstr "Ariza yubormagan bölsa ham tasdiqlaş"
 
 msgid "Foydalanuvchi topilmadi."
 msgstr "Foydalanuvçi topilmadi."
