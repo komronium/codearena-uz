@@ -1,15 +1,20 @@
-"""CodeArena Marathon #4: Marathon #2's format (rated, 120-minute personal clock, Codeforces scoring) with a theme: all ten hidden
-problems are about numbers and arrays, from the number of boxes for a pile of gifts to the deciding J (the best consecutive
-stretch of profits). Easy throughout: every problem is a few lines, one small trap each (n = 1, equal values, negative numbers,
-sums past 32 bits, a pair counted twice). None repeats a problem already on the portal.
+"""CodeArena Marathon #4: Marathon #2's format (rated, 120-minute personal clock, Codeforces scoring) with a mixed set: the ten hidden
+problems are about numbers, text and a few arrays: from the number of boxes for a pile of gifts to the deciding J (the best
+consecutive stretch of profits). No hash tables and no two pointers anywhere; only three problems are about arrays, four are about
+strings (counting capitals and words, a Caesar cipher, the longest palindrome) and three about numbers (boxes, perfect squares in a
+range, the digital root of a number too long for any integer type). Easy throughout: every problem is a few lines, one small trap
+each (an empty text, a shift past the alphabet, a float square root losing a digit, a sum past 32 bits). None repeats a problem
+already on the portal.
 
 Every expected output comes from a reference solution here, never typed by hand. Safe to re-run: problems that
-already exist (by slug) are reused, not duplicated.
+already exist (by slug) are reused, not duplicated; an earlier version of this set (all arrays) is swapped out while nobody has
+submitted to it.
 
     python manage.py add_codearena_marathon_4 --start "2026-11-07 08:00" --end "2026-11-09 08:00" [--minutes 120]
-        [--author admin] [--dry-run]
+        [--author admin] [--dry-run] [--force]
 """
-from collections import Counter
+import math
+import string
 
 from apps.contests.management.commands.add_codearena_marathon_1 import _arr, _size, _uniq
 from apps.contests.management.commands.add_codearena_marathon_2 import Command as MarathonCommand
@@ -17,7 +22,7 @@ from apps.contests.management.commands.add_weekend_contest_1 import _lines
 
 TITLE = "CodeArena Marathon #4"
 BADGE = "Marathon #4"
-DESCRIPTION = """**Marafon #4: 10 ta masala, sizga 120 daqiqa.** Bu safar masalalarning hammasi **sonlar va massivlar** ustida. Musobaqa bir necha kun ochiq, lekin vaqtingiz — **«Boshlash» tugmasini bosgan paytdan 120 daqiqa**. Qulay paytda boshlang, soat to‘xtamaydi va qayta boshlanmaydi.
+DESCRIPTION = """**Marafon #4: 10 ta masala, sizga 120 daqiqa.** Bu safar masalalar **aralash**: sonlar, satrlar (matn bilan ishlash, shifrlash, palindrom) va bir nechta jadval masalasi. Musobaqa bir necha kun ochiq, lekin vaqtingiz — **«Boshlash» tugmasini bosgan paytdan 120 daqiqa**. Qulay paytda boshlang, soat to‘xtamaydi va qayta boshlanmaydi.
 
 - **Reytingli**: natija reytingingizga ta’sir qiladi. Reyting musobaqa tugagach hisoblanadi.
 - Masalalar «Boshlash»dan keyin ochiladi. Natijalar jadvali musobaqa tugagach ochiladi: hamma o‘z vaqtida boshlaydi, shuning uchun boshqalarning natijasi oldindan ko‘rinmaydi.
@@ -25,9 +30,16 @@ DESCRIPTION = """**Marafon #4: 10 ta masala, sizga 120 daqiqa.** Bu safar masala
 - **Nishon**: kamida bitta masala yechgan har bir ishtirokchi profiliga «Marathon #4» nishoni qo‘shiladi, birinchi uchtalikka — medal.
 - Halollik qoidalari amal qiladi: kod o‘zingizniki bo‘lsin; masalalarni va yechimlarni boshqalarga yubormang, AI yoki boshqa birovning yechimi taqiqlanadi. Shubhali yechimlar diskvalifikatsiyaga olinadi."""
 
+LOWER = string.ascii_lowercase
+PRINTABLE = "".join(chr(c) for c in range(32, 127))
+
 
 def _ints(inp):
     return list(map(int, inp.split()))
+
+
+def _first_line(inp):
+    return inp.split("\n")[0]
 
 
 def _array_case(a) -> str:
@@ -36,6 +48,15 @@ def _array_case(a) -> str:
 
 def _random_array(rng, n, lo, hi):
     return [rng.randint(lo, hi) for _ in range(n)]
+
+
+def _random_text(rng, limit=100, longest_word=8, max_gap=3):
+    """Words of lowercase letters with one to max_gap spaces between them (no space at either end), at most `limit` long."""
+    parts = []
+    for _ in range(rng.randint(1, 20)):
+        parts.append("".join(rng.choice(LOWER) for _ in range(rng.randint(1, longest_word))))
+        parts.append(" " * rng.randint(1, max_gap))
+    return ("".join(parts)[:limit]).strip() or "a"
 
 
 # ---- A. Juda oson: sovg‘a qutilari -------------------------------------------------------
@@ -52,18 +73,19 @@ def gift_tests(rng):
     return _uniq(tests)
 
 
-# ---- B. Juda oson: eng katta farq --------------------------------------------------------
-def spread_solve(inp):
-    _, *a = _ints(inp)
-    return _lines(max(a) - min(a))
+# ---- B. Juda oson: katta harflar ---------------------------------------------------------
+def capitals_solve(inp):
+    return _lines(sum(1 for c in _first_line(inp) if "A" <= c <= "Z"))
 
 
-def spread_tests(rng):
-    tests = [_array_case(a) for a in ([3, 9, 1, 7, 4], [5], [7, 7, 7], [0, 1000], [1000, 0], [0] * 5, [1000] * 100,
-                                      list(range(100)), [5, 4, 3, 2, 1], [10, 500, 10])]
+def capitals_tests(rng):
+    tests = ["Hello World", "O'zbekiston 2026 YIL", "abc", "ABC", "a", "Z", "     ", "salom dunyo", "12345 !@#", "aBcDeFgHiJ",
+             "X" * 100, "x" * 100, " A ", "Ab Cd Ef Gh", "CodeArena.uz 2026", "@AZ[", "`az{", "@[`{", "Python, C++ va Go"]
+    alphabets = [string.ascii_letters, LOWER, string.ascii_uppercase, PRINTABLE, string.ascii_letters + "   ", "@[`{" + "AZaz"]
     for _ in range(14):
-        tests.append(_array_case(_random_array(rng, rng.choice([2, 3, 5, 10, 30, 100]), 0, rng.choice([5, 1000]))))
-    tests.append(_array_case(_random_array(rng, 100, 0, 1000)))
+        n = rng.choice([1, 2, 5, 20, 60, 100])
+        tests.append("".join(rng.choice(rng.choice(alphabets)) for _ in range(n)))
+    tests.append("".join(rng.choice(PRINTABLE) for _ in range(100)))
     return _uniq(tests)
 
 
@@ -81,91 +103,85 @@ def even_seats_tests(rng):
     return _uniq(tests)
 
 
-# ---- D. Oson: noyob sonlar ----------------------------------------------------------------
-def distinct_solve(inp):
-    _, *a = _ints(inp)
-    return _lines(len(set(a)))
+# ---- D. Oson: so‘zlar soni ----------------------------------------------------------------
+def words_solve(inp):
+    return _lines(len(_first_line(inp).split()))
 
 
-def distinct_tests(rng):
-    tests = [_array_case(a) for a in ([1, 2, 2, 3, 3, 3], [4], [5, 5, 5, 5], [1, 2, 3, 4, 5], [10**9, 10**9, 1],
-                                      [1, 1000000000], list(range(1, 101)), [7] * 100, [1, 2, 1, 2, 1, 2])]
-    for _ in range(15):
-        n = rng.choice([2, 3, 5, 10, 40, 100])
-        pool = [rng.randint(1, 10**9) for _ in range(rng.randint(1, n))]
-        tests.append(_array_case([rng.choice(pool) for _ in range(n)]))
-    tests.append(_array_case(_random_array(rng, 100, 1, 10**9)))
+def words_tests(rng):
+    tests = ["bu juda oson masala", "salom dunyo", "  salom   dunyo  ", "a", " ", "     ", " a", "a ", "a  b", " a b c ", "x" * 100,
+             "a " * 50, " " * 100, "ab" + " " * 96 + "cd", "bir ikki uch", "a b c d e f g h i j k l m n o p q r s t u v w x y z"]
+    for _ in range(14):
+        tests.append(_random_text(rng, rng.choice([5, 20, 60, 100])) if rng.random() < 0.8
+                     else " " * rng.randint(1, 3) + _random_text(rng, 90) + " " * rng.randint(1, 3))
     return _uniq(tests)
 
 
-# ---- E. Oson: juft juftliklar -------------------------------------------------------------
-def even_pairs_solve(inp):
-    _, *a = _ints(inp)
-    return _lines(sum(1 for x, y in zip(a, a[1:]) if (x + y) % 2 == 0))
+# ---- E. Oson: kvadrat sonlar --------------------------------------------------------------
+def squares_solve(inp):
+    l, r = _ints(inp)
+    return _lines(math.isqrt(r) - math.isqrt(l - 1))
 
 
-def even_pairs_tests(rng):
-    tests = [_array_case(a) for a in ([1, 3, 2, 4], [7], [-1, 1, -3], [2, 4, 6, 8], [1, 2, 3, 4, 5], [1, 1], [1, 2],
-                                      [-10**9, 10**9], [10**9, -10**9 + 1], [0, 0, 0], [-7, -8, -9])]
-    tests.append(_array_case([1] * 100000))
-    tests.append(_array_case([i % 2 for i in range(100000)]))
+def _range_case(l, r) -> str:
+    l = max(1, l)
+    return f"{l} {min(10**18, max(l, r))}"
+
+
+def squares_tests(rng):
+    k = 10**9 - 1
+    tests = ["1 10", "20 30", "1 1", "4 4", "5 8", "1 1000000000000000000", "999999999999999999 1000000000000000000",
+             "1000000000000000000 1000000000000000000", "2 3", "9 9", "10 16", "16 16", "15 17", "1 2", "3 3",
+             "999999999999999999 999999999999999999", f"{k * k} {k * k}", f"{k * k - 1} {k * k}",
+             f"{k * k + 1} {(k + 1) ** 2 - 1}", f"{k * k + 1} {(k + 1) ** 2}"]
     for _ in range(12):
-        n = _size(rng, 6, 300, 3000)
-        tests.append(_array_case(_random_array(rng, n, -rng.choice([5, 10**9]), rng.choice([5, 10**9]))))
+        if rng.random() < 0.5:  # at the edges of perfect squares, where a float square root gives a wrong digit
+            m = rng.randint(1, 10**9)
+            l = m * m + rng.choice([-1, 0, 1])
+            tests.append(_range_case(l, l + rng.randint(0, 10 ** rng.randint(0, 12))))
+        else:
+            l, r = rng.randint(1, 10 ** rng.randint(1, 18)), rng.randint(1, 10 ** rng.randint(1, 18))
+            tests.append(_range_case(min(l, r), max(l, r)))
     return _uniq(tests)
 
 
-# ---- F. Oson: ko‘tarilish -----------------------------------------------------------------
-def climb_solve(inp):
-    _, *a = _ints(inp)
-    best = run = 1
-    for x, y in zip(a, a[1:]):
-        run = run + 1 if y > x else 1
-        best = max(best, run)
-    return _lines(best)
+# ---- F. Oson: Sezar shifri ----------------------------------------------------------------
+def caesar_solve(inp):
+    lines = inp.split("\n")
+    shift, text = int(lines[0]) % 26, lines[1]
+    return _lines("".join(c if c == " " else chr((ord(c) - 97 + shift) % 26 + 97) for c in text))
 
 
-def climb_tests(rng):
-    tests = [_array_case(a) for a in ([1, 2, 2, 3, 4, 5], [5, 5, 5], [9], [1, 2, 3, 4, 5], [5, 4, 3, 2, 1], [1, 3, 2, 4, 6, 8],
-                                      [10**9 - 1, 10**9], [1, 1000000000], [2, 1, 2, 1, 2, 3], [4, 5, 5, 6, 7, 8, 1])]
-    tests.append(_array_case(list(range(1, 100001))))
-    tests.append(_array_case([10**9] * 100000))
+def _caesar_case(shift, text) -> str:
+    return f"{shift}\n{text}"
+
+
+def caesar_tests(rng):
+    tests = [_caesar_case(3, "abc xyz"), _caesar_case(13, "hello world"), _caesar_case(26, "hello"), _caesar_case(0, "abc"),
+             _caesar_case(1, "z"), _caesar_case(25, "a b"), _caesar_case(27, "abc"), _caesar_case(10**9, "a"),
+             _caesar_case(10**9, "xyz abc"), _caesar_case(52, "codearena"), _caesar_case(1, "a" * 100),
+             _caesar_case(13, LOWER), _caesar_case(2, "a  b"), _caesar_case(999999999, "zebra"), _caesar_case(5, "z" * 100),
+             _caesar_case(26 * 1000, "same"), _caesar_case(7, "a b c d e")]
     for _ in range(12):
-        n = _size(rng, 8, 300, 3000)
-        a = []
-        while len(a) < n:  # runs of rising values, broken by a fall or a tie
-            start = rng.randint(1, 10**8)
-            a += [start + 7 * i for i in range(rng.randint(1, 12))]
-            if rng.random() < 0.5 and a:
-                a.append(a[-1])
-        tests.append(_array_case(a[:n]))
+        shift = rng.choice([rng.randint(0, 30), rng.randint(0, 10**9)])
+        tests.append(_caesar_case(shift, _random_text(rng, rng.choice([5, 30, 100]))))
     return _uniq(tests)
 
 
-# ---- G. Oson-o‘rta: yetishmayotgan son ----------------------------------------------------
-def mex_solve(inp):
-    _, *a = _ints(inp)
-    seen, m = set(a), 0
-    while m in seen:
-        m += 1
-    return _lines(m)
+# ---- G. Oson-o‘rta: raqamli ildiz ---------------------------------------------------------
+def digital_root_solve(inp):
+    total = sum(map(int, _first_line(inp).strip()))
+    while total >= 10:
+        total = sum(map(int, str(total)))
+    return _lines(total)
 
 
-def mex_tests(rng):
-    tests = [_array_case(a) for a in ([0, 1, 2, 4, 5], [1, 2, 3], [0, 0, 0, 0], [0], [5], [1], [0, 1, 2, 3], [3, 2, 1, 0, 0],
-                                      [10**9, 0, 1], [10**9], [2, 0, 1, 1, 4, 3])]
-    perm = list(range(100000))
-    rng.shuffle(perm)
-    tests.append(_array_case(perm))  # answer 100000: a count past the numbers listed
-    tests.append(_array_case(list(range(1, 100001))))  # answer 0
+def digital_root_tests(rng):
+    tests = ["38", "1234567890123456789012345", "0", "9", "5", "10", "18", "19", "99999", "100", "12345678901234567890",
+             "1" + "0" * 99999, "9" * 100000, "1" * 100000, "987654321" * 11, "4" + "9" * 998]
     for _ in range(12):
-        n = _size(rng, 8, 300, 3000)
-        top = rng.choice([n, n + 3, 2 * n])
-        a = [rng.randint(0, top) for _ in range(n)]
-        if rng.random() < 0.4:
-            a = list(range(n)); rng.shuffle(a)
-            a[rng.randrange(n)] = rng.randint(n, 10**9)
-        tests.append(_array_case(a))
+        n = _size(rng, 6, 300, 100000)
+        tests.append(str(rng.randint(1, 9)) + "".join(rng.choice(string.digits) for _ in range(n - 1)))
     return _uniq(tests)
 
 
@@ -211,37 +227,39 @@ def range_sums_tests(rng):
     return _uniq(tests)
 
 
-# ---- I. O‘rta: juftliklar soni ------------------------------------------------------------
-def pairs_solve(inp):
-    first, second = inp.strip().splitlines()[:2]
-    _, k = map(int, first.split())
-    counts = Counter(map(int, second.split()))
-    total = 0
-    for v, c in counts.items():
-        w = k - v
-        if w < v:
-            continue
-        total += c * (c - 1) // 2 if w == v else c * counts.get(w, 0)
-    return _lines(total)
+# ---- I. O‘rta: eng uzun palindrom ---------------------------------------------------------
+def palindrome_solve(inp):
+    s = _first_line(inp).strip()
+    best = 0
+    for center in range(2 * len(s) - 1):
+        l = center // 2
+        r = l + center % 2
+        while l >= 0 and r < len(s) and s[l] == s[r]:
+            l -= 1
+            r += 1
+        best = max(best, r - l - 1)
+    return _lines(best)
 
 
-def _pairs_case(k, a) -> str:
-    return f"{len(a)} {k}\n{_arr(a)}"
+def _planted_palindrome(rng, alphabet, n):
+    """Random letters around a longer palindrome, so the answer is not always a pair or a triple."""
+    half = "".join(rng.choice(alphabet) for _ in range(rng.randint(1, max(1, n // 4))))
+    pal = half + rng.choice(["", rng.choice(alphabet)]) + half[::-1]
+    pad = lambda: "".join(rng.choice(alphabet) for _ in range(rng.randint(0, max(0, n // 4))))
+    return (pad() + pal + pad())[:2000]
 
 
-def pairs_tests(rng):
-    tests = [_pairs_case(6, [1, 5, 3, 3, 3]), _pairs_case(4, [2, 2, 2, 2]), _pairs_case(10, [1, 2, 3]), _pairs_case(2, [1, 1]),
-             _pairs_case(3, [1, 2]), _pairs_case(2 * 10**9, [10**9, 10**9]), _pairs_case(10**9, [10**9]),
-             _pairs_case(5, [1, 4, 2, 3, 1, 4]), _pairs_case(7, [3, 4, 3, 4, 3, 4])]
-    tests.append(_pairs_case(2, [1] * 100000))  # 4 999 950 000 pairs: past 32 bits
-    tests.append(_pairs_case(2 * 10**9, [10**9] * 100000))
-    tests.append(_pairs_case(100001, list(range(1, 100001))))
+def palindrome_tests(rng):
+    half = "".join(rng.choice(LOWER) for _ in range(1000))
+    tests = ["babad", "forgeeksskeegfor", "cbbd", "a", "abcd", "aaaa", "ab", "aa", "aba", "abba", "racecar", "abacdfgdcaba",
+             "a" * 2000, "ab" * 1000, "a" * 1000 + "b" + "a" * 999, half + half[::-1], "abcdefghijklmnopqrstuvwxyz", "z" * 7 + "y"]
     for _ in range(12):
-        n = _size(rng, 6, 300, 3000)
-        pool = [rng.randint(1, rng.choice([6, 50, 10**9])) for _ in range(rng.randint(1, 8))]
-        a = [rng.choice(pool) if rng.random() < 0.7 else rng.randint(1, 10**9) for _ in range(n)]
-        k = rng.choice([a[0] + a[-1], 2 * a[0], rng.randint(2, 2 * 10**9), a[rng.randrange(n)] + rng.choice(pool)])
-        tests.append(_pairs_case(min(max(k, 1), 2 * 10**9), a))
+        n = _size(rng, 8, 300, 2000)
+        alphabet = rng.choice(["ab", "abc", LOWER, "xy"])
+        if rng.random() < 0.5:
+            tests.append(_planted_palindrome(rng, alphabet, n))
+        else:
+            tests.append("".join(rng.choice(alphabet) for _ in range(n)))
     return _uniq(tests)
 
 
@@ -279,15 +297,15 @@ PROBLEMS = [
         "output": "Bitta butun son: kerakli qutilarning eng kam soni.",
     },
     {
-        "slug": "cam4-eng-katta-farq", "title": "Eng katta farq", "difficulty": "beginner", "points": 250,
-        "tags": ["arrays", "for-loop"], "solve": spread_solve, "tests": spread_tests, "samples": 2,
-        "statement": ("Do‘konda $n$ ta mahsulotning narxi (so‘mda) yozib olindi. Savdo bo‘limi boshlig‘i eng qimmat va eng "
-                      "arzon mahsulot narxlari **orasidagi farqni** bilmoqchi.\n\n"
-                      "Bu farqni toping. Agar mahsulot bitta bo‘lsa, farq $0$."),
-        "input": ("* Birinchi qatorda mahsulotlar soni $n$ ($1 \\le n \\le 100$) beriladi.\n"
-                  "* Ikkinchi qatorda $n$ ta butun son $p_1, \\ldots, p_n$ ($0 \\le p_i \\le 1000$) bo‘shliq bilan "
-                  "ajratilgan holda beriladi (bepul mahsulotlar ham bor)."),
-        "output": "Bitta butun son: eng katta va eng kichik narx farqi.",
+        "slug": "cam4-katta-harflar", "title": "Katta harflar", "difficulty": "beginner", "points": 250,
+        "tags": ["strings", "implementation"], "solve": capitals_solve, "tests": capitals_tests, "samples": 2,
+        "statement": ("Muharrir matndagi **katta lotin harflari** (`A` dan `Z` gacha) sonini bilmoqchi. Kichik harflar, "
+                      "raqamlar, bo‘shliqlar va tinish belgilari sanalmaydi.\n\n"
+                      "Matnda nechta katta harf bor?"),
+        "input": ("Bitta qatorda matn beriladi: uzunligi $1$ dan $100$ gacha, faqat ASCII belgilar (kodi $32$ dan $126$ gacha): "
+                  "lotin harflari, raqamlar, bo‘shliq va tinish belgilari. Matn bo‘shliq bilan boshlanishi yoki "
+                  "tugashi mumkin."),
+        "output": "Bitta butun son: katta lotin harflari soni.",
     },
     {
         "slug": "cam4-juft-orinlar", "title": "Juft o‘rinlar", "difficulty": "beginner", "points": 350,
@@ -302,50 +320,49 @@ PROBLEMS = [
         "output": "Bitta butun son: juft raqamli o‘rindiqlardan yig‘ilgan jami summa. Bitta o‘rindiq bo‘lsa, $0$.",
     },
     {
-        "slug": "cam4-noyob-sonlar", "title": "Noyob sonlar", "difficulty": "easy", "points": 400,
-        "tags": ["arrays", "sorting"], "solve": distinct_solve, "tests": distinct_tests, "samples": 2,
-        "statement": ("Kutubxonachi $n$ ta kitobning inventar raqamini yozib oldi, lekin ba’zi kitoblar ikki-uch marta "
-                      "sanalib qolgan.\n\n"
-                      "Ro‘yxatda nechta **har xil** raqam bor?"),
-        "input": ("* Birinchi qatorda yozuvlar soni $n$ ($1 \\le n \\le 100$) beriladi.\n"
-                  "* Ikkinchi qatorda $n$ ta butun son $a_1, \\ldots, a_n$ ($1 \\le a_i \\le 10^9$) bo‘shliq bilan "
-                  "ajratilgan holda beriladi."),
-        "output": "Bitta butun son: turli raqamlar soni.",
+        "slug": "cam4-sozlar-soni", "title": "So‘zlar soni", "difficulty": "easy", "points": 400,
+        "tags": ["strings", "implementation"], "solve": words_solve, "tests": words_tests, "samples": 2,
+        "statement": ("Kimdir matn terayotib so‘zlar orasiga ba’zan ikki-uch marta bo‘shliq bosib yuboribdi, matnning "
+                      "boshida va oxirida ham ortiqcha bo‘shliqlar bor.\n\n"
+                      "**So‘z** — ketma-ket kelgan harflar. Matnda nechta so‘z bor? Faqat bo‘shliqlardan iborat matnda "
+                      "so‘z yo‘q."),
+        "input": ("Bitta qatorda matn beriladi: uzunligi $1$ dan $100$ gacha, faqat kichik lotin harflari va bo‘shliqlardan "
+                  "iborat."),
+        "output": "Bitta butun son: so‘zlar soni.",
     },
     {
-        "slug": "cam4-juft-juftliklar", "title": "Juft juftliklar", "difficulty": "easy", "points": 500,
-        "tags": ["arrays", "math"], "solve": even_pairs_solve, "tests": even_pairs_tests, "samples": 2,
-        "statement": ("Qatorda $n$ ta son yozilgan. Yonma-yon turgan ikkita son (ya’ni $i$-son va $(i+1)$-son) "
-                      "**yig‘indisi juft** bo‘lsa, bunday juftlikni *chiroyli* deymiz.\n\n"
-                      "Qatorda nechta chiroyli juftlik bor? Sonlar manfiy ham bo‘lishi mumkin."),
-        "input": ("* Birinchi qatorda sonlar soni $n$ ($1 \\le n \\le 10^5$) beriladi.\n"
-                  "* Ikkinchi qatorda $n$ ta butun son $a_1, \\ldots, a_n$ ($|a_i| \\le 10^9$) bo‘shliq bilan "
-                  "ajratilgan holda beriladi."),
-        "output": "Bitta butun son: chiroyli juftliklar soni. Bitta son bo‘lsa, javob $0$.",
+        "slug": "cam4-kvadrat-sonlar", "title": "Kvadrat sonlar", "difficulty": "easy", "points": 500,
+        "tags": ["math", "number-theory"], "solve": squares_solve, "tests": squares_tests, "samples": 2,
+        "statement": ("Butun sonning kvadrati — **to‘liq kvadrat** deyiladi: $1, 4, 9, 16, 25, \\ldots$\n\n"
+                      "$L$ dan $R$ gacha (ikkala chegara ham kiradi) nechta to‘liq kvadrat son bor? "
+                      "$R$ juda katta bo‘lishi mumkin, shuning uchun hamma sonlarni birma-bir tekshirib chiqish "
+                      "vaqtga sig‘maydi."),
+        "input": "Bitta qatorda ikkita butun son: $L$ va $R$ ($1 \\le L \\le R \\le 10^{18}$).",
+        "output": "Bitta butun son: $[L, R]$ oraliqdagi to‘liq kvadratlar soni.",
     },
     {
-        "slug": "cam4-kotarilish", "title": "Ko‘tarilish", "difficulty": "easy", "points": 600,
-        "tags": ["arrays", "two-pointers"], "solve": climb_solve, "tests": climb_tests, "samples": 2,
-        "statement": ("Alpinist marshrut bo‘ylab $n$ ta nuqtaning dengiz sathidan balandligini yozib bordi.\n\n"
-                      "U **ketma-ket qat’iy ko‘tarilib** boradigan eng uzun uchastkada nechta nuqta borligini bilmoqchi. "
-                      "Uchastkada har keyingi nuqta avvalgisidan **qat’iy baland** bo‘lishi kerak: balandlik teng bo‘lsa "
-                      "ham uchastka uziladi. Bitta nuqtaning o‘zi ham uchastka hisoblanadi."),
-        "input": ("* Birinchi qatorda nuqtalar soni $n$ ($1 \\le n \\le 10^5$) beriladi.\n"
-                  "* Ikkinchi qatorda $n$ ta butun son $h_1, \\ldots, h_n$ ($1 \\le h_i \\le 10^9$) bo‘shliq bilan "
-                  "ajratilgan holda beriladi."),
-        "output": "Bitta butun son: eng uzun qat’iy ko‘tarilish uchastkasidagi nuqtalar soni.",
+        "slug": "cam4-sezar-shifri", "title": "Sezar shifri", "difficulty": "easy", "points": 600,
+        "tags": ["strings", "implementation"], "solve": caesar_solve, "tests": caesar_tests, "samples": 2,
+        "statement": ("Maxfiy xabar quyidagicha shifrlanadi: har bir kichik lotin harfi alifbo bo‘yicha **$k$ o‘rin oldinga** "
+                      "suriladi, `z` dan keyin yana `a` keladi. Bo‘shliqlar o‘zgarmaydi.\n\n"
+                      "Masalan, $k = 3$ bo‘lsa: `a` $\\to$ `d`, `x` $\\to$ `a`, shuning uchun `abc xyz` matni `def abc` "
+                      "bo‘ladi.\n\n"
+                      "Shifrlangan matnni chiqaring."),
+        "input": ("* Birinchi qatorda butun son $k$ ($0 \\le k \\le 10^9$) beriladi.\n"
+                  "* Ikkinchi qatorda matn: uzunligi $1$ dan $100$ gacha, faqat kichik lotin harflari va bo‘shliqlardan "
+                  "iborat; matn bo‘shliq bilan boshlanmaydi va tugamaydi."),
+        "output": "Bitta qator: shifrlangan matn.",
     },
     {
-        "slug": "cam4-yetishmayotgan-son", "title": "Yetishmayotgan son", "difficulty": "easy", "points": 700,
-        "tags": ["arrays", "hash-table"], "solve": mex_solve, "tests": mex_tests, "samples": 2,
-        "statement": ("Sinfdagi o‘quvchilarga $0$ dan boshlab raqam berilgan edi, lekin ro‘yxat buzilib ketdi: ba’zi "
-                      "raqamlar takrorlangan, ba’zilari yo‘qolgan, hatto juda katta raqamlar ham yozilib qolgan.\n\n"
-                      "Ro‘yxatda **uchramaydigan eng kichik manfiy bo‘lmagan butun son**ni toping. Masalan, "
-                      "$0, 1, 2, 4, 5$ ro‘yxatida u $3$, $1, 2, 3$ ro‘yxatida esa $0$."),
-        "input": ("* Birinchi qatorda ro‘yxat uzunligi $n$ ($1 \\le n \\le 10^5$) beriladi.\n"
-                  "* Ikkinchi qatorda $n$ ta butun son $a_1, \\ldots, a_n$ ($0 \\le a_i \\le 10^9$) bo‘shliq bilan "
-                  "ajratilgan holda beriladi."),
-        "output": "Bitta butun son: ro‘yxatda yo‘q eng kichik manfiy bo‘lmagan butun son.",
+        "slug": "cam4-raqamli-ildiz", "title": "Raqamli ildiz", "difficulty": "easy", "points": 700,
+        "tags": ["strings", "math"], "solve": digital_root_solve, "tests": digital_root_tests, "samples": 2,
+        "statement": ("Sonning raqamlari yig‘indisini oling. Natija bir xonali bo‘lmasa, uning raqamlari yig‘indisini oling, "
+                      "va hokazo — **bir xonali son qolguncha**. Masalan, $38 \\to 3 + 8 = 11 \\to 1 + 1 = 2$.\n\n"
+                      "Berilgan son shunchalik kattaki, uni hech bir oddiy butun son turiga sig‘dirib bo‘lmaydi: u "
+                      "matn ko‘rinishida beriladi. Qolgan bir xonali sonni toping."),
+        "input": ("Bitta qatorda son $N$ beriladi: $1$ dan $10^5$ gacha raqamdan iborat, boshida ortiqcha nol yo‘q "
+                  "($N = 0$ bo‘lsa, faqat `0` yoziladi)."),
+        "output": "Bitta butun son: oxirida qolgan bir xonali son.",
     },
     {
         "slug": "cam4-qismlar-yigindisi", "title": "Qismlar yig‘indisi", "difficulty": "medium", "points": 750,
@@ -361,17 +378,13 @@ PROBLEMS = [
         "output": "$q$ ta qator: $i$-qatorda $i$-savolning javobi.",
     },
     {
-        "slug": "cam4-juftliklar-soni", "title": "Juftliklar soni", "difficulty": "medium", "points": 850,
-        "tags": ["arrays", "hash-table"], "solve": pairs_solve, "tests": pairs_tests, "samples": 2,
-        "statement": ("Do‘konda $n$ ta mahsulot bor, $i$-mahsulotning narxi $a_i$ so‘m. Mijozda $K$ so‘m bor va u "
-                      "**ikkita turli mahsulot** sotib olib, **aynan $K$ so‘m** sarflamoqchi.\n\n"
-                      "Buni necha xil usulda qilish mumkin? Ikki usul tanlangan mahsulotlar to‘plami bo‘yicha farq "
-                      "qilsa, ular farqli hisoblanadi: $i$-va $j$-mahsulotni olish $j$-va $i$-mahsulotni olish bilan bir "
-                      "xil usul. Narxi bir xil bo‘lgan turli mahsulotlar farqli mahsulot hisoblanadi."),
-        "input": ("* Birinchi qatorda ikkita butun son: $n$ va $K$ ($1 \\le n \\le 10^5$, $1 \\le K \\le 2 \\cdot 10^9$).\n"
-                  "* Ikkinchi qatorda $n$ ta butun son $a_1, \\ldots, a_n$ ($1 \\le a_i \\le 10^9$) bo‘shliq bilan "
-                  "ajratilgan holda beriladi."),
-        "output": "Bitta butun son: usullar soni (u $32$ bitli butun songa sig‘masligi mumkin).",
+        "slug": "cam4-uzun-palindrom", "title": "Uzun palindrom", "difficulty": "medium", "points": 850, "tl_ms": 2000,
+        "tags": ["strings", "brute-force"], "solve": palindrome_solve, "tests": palindrome_tests, "samples": 2,
+        "statement": ("Satrning ketma-ket kelgan qismi **palindrom** deyiladi, agar u boshidan ham, oxiridan ham bir xil "
+                      "o‘qilsa. Masalan, `aba`, `abba`, `a` — palindromlar, `abc` esa palindrom emas.\n\n"
+                      "Berilgan satrning **eng uzun palindrom qismi** necha harfdan iborat?"),
+        "input": "Bitta qatorda satr $s$ beriladi: uzunligi $1 \\le |s| \\le 2000$, faqat kichik lotin harflaridan iborat.",
+        "output": "Bitta butun son: eng uzun palindrom qismning uzunligi.",
     },
     {
         "slug": "cam4-eng-katta-yigindi", "title": "Eng katta yig‘indi", "difficulty": "medium", "points": 1000,
@@ -390,6 +403,6 @@ PROBLEMS = [
 
 
 class Command(MarathonCommand):
-    help = ("Creates CodeArena Marathon #4 (rated, 120-minute personal clock, ten problems on numbers and arrays) "
+    help = ("Creates CodeArena Marathon #4 (rated, 120-minute personal clock, ten mixed problems: numbers, text and a few arrays) "
             "if needed and attaches its 10 problems (hidden) as A..J.")
     title, badge, description, problems, prefix = TITLE, BADGE, DESCRIPTION, PROBLEMS, "cam4-"
