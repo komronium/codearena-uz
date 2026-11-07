@@ -45,6 +45,16 @@ def is_verified(user) -> bool:
     return not required() or _approved(user)
 
 
+def rerate(user_id: int) -> None:
+    """Only the approved are rated (contests.rating), so letting somebody in or taking them out redoes the rounds they
+    played. Queued for the worker once the change is committed; nothing to do when the wall is off."""
+    if not required():
+        return
+    from apps.contests import jobs
+
+    transaction.on_commit(lambda: jobs.run(jobs.rerate_user, user_id))
+
+
 def pending_request(user) -> VerificationRequest | None:
     return user.verification_requests.filter(status=VerificationRequest.Status.PENDING).first()
 
@@ -86,6 +96,7 @@ def _decide(req: VerificationRequest, by, status: str, reason: str = "", correct
         row.save(update_fields=["status", "decided_by", "decided_at", "reject_reason", *fixed])
         if status == VerificationRequest.Status.APPROVED:
             User.objects.filter(pk=row.user_id).update(verified_at=row.decided_at, **{name: getattr(row, name) for name in CORRECTABLE})
+            rerate(row.user_id)
     req.status, req.decided_by, req.decided_at, req.reject_reason = row.status, row.decided_by, row.decided_at, row.reject_reason
     for name in fixed:
         setattr(req, name, getattr(row, name))
@@ -115,6 +126,7 @@ def approve_user(user, by, keep_profile: bool = False) -> bool:
     if not User.objects.filter(pk=user.pk, verified_at__isnull=True).update(verified_at=now):
         return False
     user.verified_at = now
+    rerate(user.pk)
     transaction.on_commit(lambda: notify_approved(user, f"verify-direct-{user.pk}-{int(now.timestamp())}"))
     return True
 
@@ -124,6 +136,7 @@ def revoke_user(user) -> bool:
     if not User.objects.filter(pk=user.pk, verified_at__isnull=False).update(verified_at=None):
         return False
     user.verified_at = None
+    rerate(user.pk)
     return True
 
 

@@ -15,6 +15,11 @@ def apply_rating(contest_id: int) -> bool:
     return applied
 
 
+def rerate_user(user_id: int) -> int:
+    """Staff approved somebody or took the approval back: redo the rated rounds they played (rating.rerate_user)."""
+    return rating.rerate_user(user_id)
+
+
 def run(func, *args):
     """Queue `func(*args)` for the worker; with RQ_ASYNC off (tests, a dev box without a worker) run it now."""
     if getattr(settings, "RQ_ASYNC", True):

@@ -1630,3 +1630,64 @@ def test_staff_edit_divisions_and_a_used_one_stays(client):
     del data["form-0-DELETE"]
     assert client.post(reverse("moderation:divisions"), data).status_code == 302
     assert DivisionRange.objects.get(number=2).ceiling == 1400
+
+
+# ---- only the approved are rated (accounts.verification) -----------------------------------------------
+
+@pytest.mark.django_db
+def test_somebody_not_approved_is_not_rated_until_staff_approve_them(settings, problem_a, python, django_capture_on_commit_callbacks):
+    from apps.accounts.verification import approve_user, revoke_user
+    from .rating import apply_rating
+    settings.VERIFICATION_REQUIRED = True
+    boss = User.objects.create_user("boss", password="x", is_staff=True)
+    inn = User.objects.create_user("inn", password="x", verified_at=timezone.now())
+    out = User.objects.create_user("out", password="x")
+    first = _rated_contest("One", 30, problem_a, python, [inn, out])
+    second = _rated_contest("Two", 20, problem_a, python, [out], [inn])
+    apply_rating(first)
+    apply_rating(second)
+    rows = {(p.contest.title, p.user.username): p for p in Participation.objects.select_related("contest", "user")}
+    assert rows["One", "inn"].rating_after is not None and rows["One", "out"].rating_after is None
+    assert rows["Two", "out"].rating_after is None
+    out.refresh_from_db()
+    assert out.rating == 0
+
+    with django_capture_on_commit_callbacks(execute=True):  # the worker job, run inline
+        assert approve_user(out, boss) is True
+    rows = {(p.contest.title, p.user.username): p for p in Participation.objects.select_related("contest", "user")}
+    assert rows["One", "out"].rating_after is not None and rows["Two", "out"].rating_after is not None
+    assert rows["Two", "out"].rating_before == rows["One", "out"].rating_after  # the chain is whole
+    out.refresh_from_db()
+    assert out.rating == rows["Two", "out"].rating_after
+
+    with django_capture_on_commit_callbacks(execute=True):
+        assert revoke_user(out) is True
+    assert Participation.objects.filter(user=out, rating_after__isnull=False).count() == 0
+    out.refresh_from_db()
+    assert out.rating == 0
+
+
+@pytest.mark.django_db
+def test_the_board_says_why_a_result_is_not_rated(settings, problem_a, python):
+    from .standings import compute_standings
+    settings.VERIFICATION_REQUIRED = True
+    inn = User.objects.create_user("inn", password="x", verified_at=timezone.now())
+    out = User.objects.create_user("out", password="x")
+    c = _rated_contest("Board", 3, problem_a, python, [inn, out])
+    flags = {r["user"].username: r["no_approval"] for r in compute_standings(c)}
+    assert flags == {"inn": False, "out": True}
+
+
+@pytest.mark.django_db
+def test_a_marathon_moves_the_rating_half_as_far_as_a_round(problem_a, python):
+    from . import rating
+    rows = [{"rank": 1, "disqualified": False}, {"rank": 2, "disqualified": False}]
+    full = rating._new_ratings(rows, [1400, 1500], [6, 6])
+    half = rating._new_ratings(rows, [1400, 1500], [6, 6], 0.5)
+    assert [h - s for h, s in zip(half, (1400, 1500))] == [int((f - s) * 0.5) for f, s in zip(full, (1400, 1500))]
+    assert full[0] > half[0] > 1400  # the winner gains, and gains less
+    marathon = _rated_contest("Marathon", 3, problem_a, python, [])
+    assert rating.weight(marathon) == 1
+    Contest.objects.filter(pk=marathon.pk).update(kind="marathon")
+    marathon.refresh_from_db()
+    assert rating.weight(marathon) == 0.5

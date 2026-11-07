@@ -1025,7 +1025,7 @@ def contest_rating_preview(request, pk):
     shown = dict(User.objects.filter(pk__in=ids).values_list("pk", "rating"))
     counts = rating._rated_counts(ids)
     before = [shown[i] for i in ids]
-    after = rating._new_ratings(rows, before, [counts.get(i, 0) for i in ids])
+    after = rating._new_ratings(rows, before, [counts.get(i, 0) for i in ids], rating.weight(contest))
     table = [{"row": r, "before": b, "after": a, "delta": a - b} for r, b, a in zip(rows, before, after)]
     flags = SimilarityFlag.objects.filter(submission_a__contest=contest, reviewed=False).count()
     return render(request, "moderation/contest_preview.html", {"contest": contest, "table": table, "flags": flags,

@@ -6,6 +6,7 @@ from django.db import transaction
 from django.db.models import Count, F
 
 from apps.accounts.models import User
+from apps.accounts.verification import is_verified
 
 from .models import Contest, Participation
 from .standings import compute_standings
@@ -88,19 +89,32 @@ def _rated_rows(contest) -> list:
     # (Codeforces/AtCoder rule). Disqualified stays in: ranking last is the penalty.
     # Out of the division: on the board, not rated.
     gated = gate_applies(contest)  # an unconfirmed email can join a round but is not rated until confirmed
+    # Nor is somebody staff have not approved (accounts.verification), whatever the round's date: approving them later
+    # redoes the rounds they played (rerate_user), so the rating always reads as if they had been in from the start.
     return [r for r in compute_standings(contest) if (r["attempted"] or r["disqualified"]) and not r["out"]
-            and (not gated or r["user"].email_verified_at is not None or r["user"].is_staff)]
+            and (not gated or r["user"].email_verified_at is not None or r["user"].is_staff)
+            and is_verified(r["user"])]
 
 
-def _new_ratings(rows, shown: list[int], rated: list[int]) -> list[int]:
+MARATHON_WEIGHT = 0.5  # a marathon moves the rating half as far as an ordinary round (the newcomer bonus stays whole)
+
+
+def weight(contest) -> float:
+    """How much of the calculated change a round applies: 1 for an ordinary round, MARATHON_WEIGHT for a marathon."""
+    return MARATHON_WEIGHT if contest.kind == Contest.Kind.MARATHON else 1
+
+
+def _new_ratings(rows, shown: list[int], rated: list[int], weight: float = 1) -> list[int]:
     """Shown ratings after the contest for `rows` (standings order), from each one's shown
-    rating before and the number of rated contests behind it."""
+    rating before and the number of rated contests behind it. `weight` scales the calculated change (not the bonus)."""
     # Places are recounted inside `rows`, which may be a subset of the standings (those who are rated);
     # a tie group all take its last place, as on Codeforces.
     last = {}
     for i, row in enumerate(rows, start=1):
         last[row["rank"]] = i
     changes = deltas([hidden(s, n) for s, n in zip(shown, rated)], [last[row["rank"]] for row in rows])
+    if weight != 1:
+        changes = [math.trunc(d * weight) for d in changes]
     # Disqualified: ranked last, and the change may only take away. No newcomer bonus either, and
     # the contest doesn't use up a ramp step (_rated_counts skips it), so the hidden rating moves
     # by exactly the loss; otherwise a newcomer's bonus would turn the last place into a gain.
@@ -143,7 +157,7 @@ def _apply_locked(contest) -> bool:
     shown = dict(User.objects.filter(pk__in=ids).values_list("pk", "rating"))  # standings may be an older read
     rated = _rated_counts(ids)
     before = [shown[pk] for pk in ids]
-    after = _new_ratings(rows, before, [rated.get(pk, 0) for pk in ids])
+    after = _new_ratings(rows, before, [rated.get(pk, 0) for pk in ids], weight(contest))
 
     with transaction.atomic():
         for row, old, new in zip(rows, before, after):
@@ -201,6 +215,13 @@ def recompute(contest) -> None:
     with transaction.atomic():
         rollback(contest)
         apply_rating(contest)
+
+
+def rerate_user(user_id: int) -> int:
+    """Staff approved somebody (or took the approval back): redo the rated rounds from the first one they played, since
+    their being in or out changes every later delta. Returns how many rounds; 0 if they never played a rated one."""
+    first = (Contest.objects.filter(rating_applied=True, participations__user_id=user_id).order_by("end", "pk").first())
+    return recompute_from(first) if first else 0
 
 
 def recompute_from(contest) -> int:
