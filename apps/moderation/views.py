@@ -1247,7 +1247,8 @@ def duels(request):
 @staff_required
 def users(request):
     q = request.GET.get("q", "").strip()
-    qs = User.objects.annotate(n_subs=Count("submissions")).order_by("-date_joined")
+    latest_request = VerificationRequest.objects.filter(user=OuterRef("pk")).order_by("-created_at").values("status")[:1]
+    qs = User.objects.annotate(n_subs=Count("submissions"), last_request=Subquery(latest_request)).order_by("-date_joined")
     role = request.GET.get("role", "")
     if role == "staff":
         qs = qs.filter(is_staff=True)
@@ -1259,6 +1260,10 @@ def users(request):
         qs = qs.filter(n_subs=0, is_staff=False)
     elif role == "student":
         qs = qs.filter(is_staff=False)
+    elif role == "notapproved":
+        qs = qs.filter(verified_at__isnull=True, is_staff=False)
+    elif role == "pending":
+        qs = qs.filter(last_request="pending", verified_at__isnull=True, is_staff=False)
     else:
         role = ""
     if q:
@@ -1274,8 +1279,30 @@ def users(request):
     return render(request, "moderation/users.html", {
         "page": page, "q": q, "role": role, "sort": sort,
         "counts": {"unverified": User.objects.filter(email_verified_at__isnull=True, is_staff=False).count(),
-                   "idle": User.objects.annotate(n=Count("submissions")).filter(n=0, is_staff=False).count()},
+                   "idle": User.objects.annotate(n=Count("submissions")).filter(n=0, is_staff=False).count(),
+                   "notapproved": User.objects.filter(verified_at__isnull=True, is_staff=False).count(),
+                   "pending": VerificationRequest.objects.filter(status=VerificationRequest.Status.PENDING, user__verified_at__isnull=True,
+                                                                  user__is_staff=False).values("user").distinct().count()},
     })
+
+
+@staff_required
+@require_POST
+def user_approve(request, pk):
+    """Let somebody in without an application (from the users list)."""
+    from django.core.cache import cache
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    user = get_object_or_404(User, pk=pk)
+    if verification.approve_user(user, request.user):
+        audit.record(request, audit.Action.USER_EDIT, subject=user, note="tasdiqlandi")
+        cache.delete("nav-staff-todo")  # a waiting application may have closed with it
+        messages.success(request, _t("{username} tasdiqlandi.").format(username=user.username))
+    else:
+        messages.info(request, _t("Bu foydalanuvchi allaqachon tasdiqlangan."))
+    nxt = request.POST.get("next", "")
+    ok = nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure())
+    return redirect(nxt if ok else "moderation:users")
 
 
 @staff_required
@@ -1288,6 +1315,10 @@ def user_edit(request, pk):
         else:
             changed = sorted(form.changed_data)
             form.save()
+            if form.cleaned_data["verified"]:
+                verification.approve_user(user, request.user, keep_profile=True)  # the profile the staff just wrote stands
+            else:
+                verification.revoke_user(user)
             audit.record(request, audit.Action.USER_EDIT, subject=user, note=", ".join(changed)[:250])
             messages.success(request, _t("Foydalanuvchi saqlandi."))
             if "rating" in changed:

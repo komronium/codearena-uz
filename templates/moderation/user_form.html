@@ -43,6 +43,7 @@
       <label class="flex items-center gap-2 text-sm">{% blocktrans with form_is_staff=form.is_staff %}{{ form_is_staff }} Admin (boshqaruvga kirish){% endblocktrans %}</label>
       <label class="flex items-center gap-2 text-sm">{% blocktrans with form_is_setter=form.is_setter %}{{ form_is_setter }} Muallif (masala yozadi; admin tasdiqlaydi){% endblocktrans %}</label>
       <label class="flex items-center gap-2 text-sm">{% blocktrans with form_is_active=form.is_active %}{{ form_is_active }} Faol (o‘chirilsa — kira olmaydi){% endblocktrans %}</label>
+      {% if not obj.is_staff %}<label class="flex items-center gap-2 text-sm">{% blocktrans with form_verified=form.verified %}{{ form_verified }} Tasdiqlangan (masala yubora oladi, musobaqada qatnashadi; ariza shart emas){% endblocktrans %}</label>{% endif %}
     </section>
     <button type="submit" class="ca-btn ca-btn-primary w-full"><i data-lucide="check" class="lu" aria-hidden="true"></i>{% trans "Saqlash" %}</button>
     {% if obj != request.user and not obj.is_staff %}

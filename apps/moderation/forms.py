@@ -350,6 +350,13 @@ ContestProblemFormSet = inlineformset_factory(
 
 
 class UserForm(ModelForm):
+    # not a column: staff approving or taking back an approval (accounts.verification); initial = whether they are approved now
+    verified = forms.BooleanField(required=False, label=_tl("Tasdiqlangan"))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["verified"].initial = bool(self.instance.verified_at)
+
     class Meta:
         model = User
         fields = ["username", "email", "first_name", "last_name", "role", "is_staff", "is_setter", "is_active",
