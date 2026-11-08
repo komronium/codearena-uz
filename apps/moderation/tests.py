@@ -188,6 +188,17 @@ def test_staff_pages_send_guests_to_login_and_refuse_signed_in_students(client):
     r = client.get(reverse("moderation:dashboard"))
     assert r.status_code == 403 and "Ruxsat yo‘q" in r.content.decode()
 
+
+@pytest.mark.django_db
+def test_no_judge_worker_is_shown_as_a_fault_not_with_a_tick(client):
+    """Seen in Chrome: "the worker is not running!" came with the grey all-is-well tick; it is red with a warning now."""
+    client.force_login(User.objects.create_user("boss", password="x", is_staff=True))
+    health = {"stuck": 0, "last": None, "workers": 0, "queued": 0, "rejudge": 0}
+    with patch("apps.moderation.views._judge_health", return_value=health):
+        page = client.get(reverse("moderation:dashboard")).content.decode()
+    line = page.split("Tekshiruvchi ishchisi ishlamayapti!", 1)[0].rsplit("<p ", 1)[1]
+    assert "text-bad" in line and 'data-lucide="triangle-alert"' in line and "circle-check-big" not in line
+
 @pytest.mark.django_db
 def test_staff_can_edit_problem_and_toggle_visibility(client):
     staff = User.objects.create_user("teacher", password="x", is_staff=True)

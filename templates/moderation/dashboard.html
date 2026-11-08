@@ -73,8 +73,9 @@ site's figures; the side column has every staff section.{% endcomment %}
     <div class="ca-actbars" role="img" aria-label="{% trans 'Kunlik urinishlar soni' %}">
       {% for r in activity.rows %}<span title="{% blocktrans with r_day=r.day|date:'d.m' r_subs=r.subs r_users=r.users %}{{ r_day }}: {{ r_subs }} urinish, {{ r_users }} yangi foydalanuvchi{% endblocktrans %}"><i style="height: {{ r.pct }}%"></i><small>{{ r.day|date:"d" }}</small><small class="ca-actn tabular">{% if r.subs %}{{ r.subs }}{% else %}·{% endif %}</small></span>{% endfor %}
     </div>
-    <p class="mt-3 text-sm {% if judge.stuck %}text-bad{% else %}text-mute{% endif %}">
-      <i data-lucide="{% if judge.stuck %}triangle-alert{% else %}circle-check-big{% endif %}" class="lu mr-1" aria-hidden="true"></i>
+    {% comment %}No worker is as bad as a stuck queue: both are red with the warning icon, never the green tick.{% endcomment %}
+    <p class="mt-3 text-sm {% if judge.stuck or judge.workers == 0 %}text-bad{% else %}text-mute{% endif %}">
+      <i data-lucide="{% if judge.stuck or judge.workers == 0 %}triangle-alert{% else %}circle-check-big{% endif %}" class="lu mr-1" aria-hidden="true"></i>
       {% if judge.workers == 0 %}{% trans "Tekshiruvchi ishchisi ishlamayapti!" %} {% elif judge.stuck %}{% blocktrans with judge_stuck=judge.stuck %}Tekshiruvchi: {{ judge_stuck }} ta urinish 2 daqiqadan beri kutmoqda.{% endblocktrans %}{% else %}{% trans "Tekshiruvchi sog‘lom: kutayotgan urinish yo‘q." %}{% endif %}
       {% if judge.last %} {% blocktrans with judge_last=judge.last|date:"d.m H:i" %}So‘nggi natija: {{ judge_last }}.{% endblocktrans %}{% endif %}
       {% if judge.workers is not None %} {% blocktrans with w=judge.workers q=judge.rejudge %}Ishchilar: {{ w }} · qayta tekshiruv navbati: {{ q }}.{% endblocktrans %}{% endif %}
