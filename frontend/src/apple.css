@@ -336,3 +336,10 @@ h2 { letter-spacing: -.025em; }
 .mt-courses li > a { color: inherit; font-weight: 500; }
 .mt-courses li > a:hover { color: rgb(var(--ca-accent-rgb)); }
 .mt-courses li:not(.is-done):not(.is-started) > a { color: rgb(var(--ca-mute-rgb)); font-weight: 400; }
+
+/* ── icons in lists people move through (side nav, menus, the palette) take the colour of their label, not the muted
+ * grey: grey on top of the 1.5 stroke made them read faint (owner, 2026-11-08: "nega buncha och"); hover and the
+ * current page still turn them blue. Explanatory icons (in fields, in notes) stay quiet. ────────────────────────── */
+.ca-sidebar-link svg.lucide, .ca-dropdown-item svg.lucide, .ca-dropdown-row > span svg.lucide, .ca-pal-item svg.lucide,
+.ca-palette-head svg.lucide { color: currentColor; }
+.ca-sidebar-link:hover svg.lucide, .ca-sidebar-link.is-active svg.lucide { color: rgb(var(--ca-accent-rgb)); }

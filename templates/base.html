@@ -95,7 +95,7 @@
   <script>
     // <i data-lucide="name"> -> inline SVG, 1.5px stroke. Re-run after htmx swaps and any JS that
     // inserts icons; before the (deferred) icon script has loaded, DOMContentLoaded catches up.
-    window.caIcons = () => window.lucide && lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+    window.caIcons = () => window.lucide && lucide.createIcons({ attrs: { "stroke-width": 1.75 } });  // 1.5 read too faint at 1rem (owner, 2026-11-08)
     document.addEventListener("DOMContentLoaded", () => {
       caIcons();
       document.body.addEventListener("htmx:afterSettle", caIcons);
