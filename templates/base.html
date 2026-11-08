@@ -170,7 +170,7 @@ A native dialog gives focus trapping and Esc for free.{% endcomment %}
     {% if user.is_authenticated %}
     <a href="{% url 'profile' user.username %}" class="mb-2 flex items-center gap-3 rounded-[var(--ca-radius-sm)] bg-sunk px-3 py-3" style="--tier: {{ user.rating|tier_color }}" translate="no">
       <span class="ca-avatar ca-user-avatar h-10 w-10 text-base{% if not user.avatar %} ca-av-tier{% endif %}">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="" width="40" height="40">{% else %}{{ user.username|first }}{% endif %}</span>
-      <span class="min-w-0"><span class="ca-tier-ink block truncate font-semibold">{% blocktrans with user_get_full_name=user.get_full_name|default:user.username user_rating=user.rating|pogona_label user_rating2=user.rating user_practice_points=user.practice_points %}{{ user_get_full_name }}</span><span class="block text-xs text-mute tabular">{{ user_rating }} · {{ user_rating2 }} · {{ user_practice_points }} ball</span>{% endblocktrans %}</span>
+      <span class="min-w-0"><span class="ca-tier-ink block truncate font-semibold">{% blocktrans with user_get_full_name=user.get_full_name|default:user.username user_rating=user.rating|level_label user_rating2=user.rating user_practice_points=user.practice_points %}{{ user_get_full_name }}</span><span class="block text-xs text-mute tabular">{{ user_rating }} · {{ user_rating2 }} · {{ user_practice_points }} ball</span>{% endblocktrans %}</span>
       <i data-lucide="chevron-right" class="lu ml-auto text-mute" aria-hidden="true"></i>
     </a>
     {% endif %}
@@ -392,7 +392,7 @@ from /problems/suggest/. "go" is the second key of a "g <key>" shortcut.{% endco
   <div class="ca-pg-hero">{% pogona_badge user.rating size="5.5rem" glow=True label=False %}</div>
   <div class="px-6 pb-6 pt-5 text-center">
     <p class="text-sm text-mute">{{ tier_up.was_label }} → {{ tier_up.label }}</p>
-    <h2 id="ca-tier-up-title" class="mt-1 text-xl font-bold">{% blocktrans with tier_up_label=tier_up.label %}Tabriklaymiz! Endi siz {{ tier_up_label }}dasiz{% endblocktrans %}</h2>
+    <h2 id="ca-tier-up-title" class="mt-1 text-xl font-bold">{% blocktrans with tier_up_label=tier_up.label %}Tabriklaymiz! Endi siz — {{ tier_up_label }}{% endblocktrans %}</h2>
     <p class="mt-2 text-sm text-mute">{% trans "Yangi belgingiz profilingizda va ismingiz yonida ko‘rinadi." %}</p>
     <div class="mt-5 flex justify-center gap-2">
       <form method="dialog"><button class="ca-btn ca-btn-ghost">{% trans "Yopish" %}</button></form>

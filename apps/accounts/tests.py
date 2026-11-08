@@ -158,14 +158,14 @@ def test_rating_shows_your_place_the_next_tier_and_everyones_last_change(client)
     client.force_login(low)
     r = client.get(reverse("rating"))
     assert r.context["me"] == {"rank": 2, "delta": -200, "page": 1, "contests": 1,
-                               "next": {"name": "Candidate Master", "label": "4-pog‘ona", "pogona": 4, "color": "#007AFF",
+                               "next": {"name": "Candidate Master", "label": "Level 5", "level": 5, "color": "#007AFF",
                                         "need": 25, "pct": 80}}
     found = client.get(reverse("rating"), {"q": "hig"}).context["users"]
     assert [(u.username, u.rank) for u in found] == [("high", 1)]  # a search keeps the board place
     assert {t["name"]: t["count"] for t in r.context["tiers"] if t["count"]} == {"Expert": 1, "Legendary Grandmaster": 1}
     assert [u.last_delta for u in r.context["users"]] == [450, -200]
     assert _next_tier(1150)["name"] == "Grandmaster" and _next_tier(1150)["pct"] == 0
-    assert _next_tier(0) == {"name": "Pupil", "label": "7-pog‘ona", "pogona": 7, "color": "#7C7C80", "need": 600, "pct": 0}
+    assert _next_tier(0) == {"name": "Pupil", "label": "Level 2", "level": 2, "color": "#7C7C80", "need": 600, "pct": 0}
     assert _next_tier(2400) is None  # Legendary Grandmaster has nothing above it
 
     client.force_login(User.objects.create_user("fresh", password="x"))
@@ -361,7 +361,7 @@ def test_tier_up_congratulates_once_and_first_visit_only_records(client):
     assert U.objects.get(pk=u.pk).seen_tier == "Newbie"
     U.objects.filter(pk=u.pk).update(rating=650)
     page = client.get("/").content.decode()
-    assert "Tabriklaymiz! Endi siz 7-pog‘onadasiz" in page and "8-pog‘ona → 7-pog‘ona" in page
+    assert "Tabriklaymiz! Endi siz — Level 2" in page and "Level 1 → Level 2" in page
     assert "Pupil" not in page and "Bir chevron" not in page  # the old names and the old pictures are gone
     assert "ca-tier-up" not in client.get("/").content.decode()  # only once
     U.objects.filter(pk=u.pk).update(rating=550)
@@ -1177,12 +1177,12 @@ CF_NAMES = ("Newbie", "Pupil", "Specialist", "Expert", "Candidate Master", "Gran
 
 # The scale fits the real pool (2026-11-08 analysis: the maths centres the rating on 1000 with a spread near 200, and a
 # rated result moves a settled player about ±50): 1-pog'ona is the best handful (~5%), the middle steps are 125 wide.
-@pytest.mark.parametrize("rating, step", [(0, 8), (599, 8), (600, 7), (749, 7), (750, 6), (899, 6), (900, 5), (1024, 5),
-                                          (1025, 4), (1149, 4), (1150, 3), (1249, 3), (1250, 2), (1349, 2), (1350, 1),
-                                          (3000, 1)])
-def test_a_rating_has_its_step_counted_down_to_the_top(rating, step):
-    from .tiers import pogona, pogona_label
-    assert pogona(rating) == step and pogona_label(rating) == f"{step}-pog‘ona"
+@pytest.mark.parametrize("rating, step", [(0, 1), (599, 1), (600, 2), (749, 2), (750, 3), (899, 3), (900, 4), (1024, 4),
+                                          (1025, 5), (1149, 5), (1150, 6), (1249, 6), (1250, 7), (1349, 7), (1350, 8),
+                                          (3000, 8)])
+def test_a_rating_has_its_level_counted_up_to_the_top(rating, step):
+    from .tiers import level, level_label
+    assert level(rating) == step and level_label(rating) == f"Level {step}"
 
 
 def test_the_steps_go_in_colour_pairs():
@@ -1217,7 +1217,7 @@ def test_the_upper_step_of_a_pair_has_the_filled_badge():
 def test_the_top_step_has_nothing_above_it_and_says_so():
     from .tiers import next_tier
     assert next_tier(1350) is None
-    assert next_tier(1349)["label"] == "1-pog‘ona" and next_tier(1349)["need"] == 1
+    assert next_tier(1349)["label"] == "Level 8" and next_tier(1349)["need"] == 1
 
 
 def test_the_rescale_records_everyones_new_step_quietly():
@@ -1245,14 +1245,14 @@ def test_every_name_on_the_board_carries_its_step_badge_and_no_codeforces_name_i
     _rated_in("topone", 1950)
     _rated_in("middle", 1100)
     page = client.get(reverse("rating")).content.decode()
-    assert 'aria-label="1-pog‘ona"' in page and 'aria-label="4-pog‘ona"' in page  # the badge next to each name
-    assert "8-pog‘ona" in page and "1-pog‘ona" in page  # the distribution card
+    assert 'aria-label="Level 8"' in page and 'aria-label="Level 5"' in page  # the badge next to each name
+    assert "Level 1" in page and "Level 8" in page  # the distribution card
     card = page.split('class="ca7-tiers"', 1)[1].split("</ol>", 1)[0]
     assert card.count('<svg class="ca-pg') == 8 and "ca7-ladder-dot" not in card  # each step shows its badge, not a dot
     assert not [n for n in CF_NAMES if n in page]
-    one = client.get(reverse("rating"), {"tier": 4})  # the step filter, by its number
-    assert [u.username for u in one.context["users"]] == ["middle"] and one.context["tier_sel"] == 4
-    assert client.get(reverse("rating"), {"tier": "Candidate Master"}).context["tier_sel"] == 4  # an old link still works
+    one = client.get(reverse("rating"), {"tier": 5})  # the step filter, by its number
+    assert [u.username for u in one.context["users"]] == ["middle"] and one.context["tier_sel"] == 5
+    assert client.get(reverse("rating"), {"tier": "Candidate Master"}).context["tier_sel"] == 5  # an old link still works
 
 
 @pytest.mark.django_db
@@ -1261,10 +1261,10 @@ def test_the_profile_band_is_the_badge_with_the_way_to_the_next_step(client):
     page = client.get(reverse("profile", args=[u.username])).content.decode()
     assert "ca7-pband" in page and "ca7-ptier-band" not in page  # graphite band, not painted in the tier colour
     assert "ca7-pemb" in page and "ca-pg is-glow" in page  # the big lit badge
-    assert "1-pog‘onagacha 55" in page and 'aria-valuenow="45"' in page  # how far the next step is
+    assert "Level 8 gacha 55" in page and 'aria-valuenow="45"' in page  # how far the next step is
     assert not [n for n in CF_NAMES if n in page] and "ca-banner" not in page and "ca-art-" not in page
     top = _rated_in("summit", 1990)
-    assert "Eng yuqori pog‘ona" in client.get(reverse("profile", args=[top.username])).content.decode()
+    assert "Eng yuqori daraja" in client.get(reverse("profile", args=[top.username])).content.decode()
 
 
 @pytest.mark.django_db
@@ -1273,4 +1273,4 @@ def test_the_api_keeps_the_old_key_and_adds_the_step(client):
     from django.test import RequestFactory
     u = User.objects.create_user("api_u", password="x", rating=1200)
     item = user_item(RequestFactory().get("/"), u)
-    assert item["tier"] == "Master" and item["tier_label"] == "3-pog‘ona" and item["pogona"] == 3
+    assert item["tier"] == "Master" and item["tier_label"] == "Level 6" and item["level"] == 6 and item["pogona"] == 3  # pogona: the old countdown

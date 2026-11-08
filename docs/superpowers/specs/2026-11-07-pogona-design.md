@@ -161,3 +161,16 @@ i (oldin 40%), Public Sans 800 glif o‘lchovlari bo‘yicha markazda; `tabular-
 **20 raunddan keyin (sayt formulasi bilan 200 marta modellashtirildi):** ~58 kishi, median ~915, eng yuqori ~1750;
 ulushlar 8→1: 12, 16, 20, 18, 14, 7, 5, 9%. 1-pog‘ona 5% dan 9% ga kengayadi — ~60–100 kishida 1-pog‘ona chizig‘ini
 ~1450 ga ko‘tarish kerak bo‘ladi.
+
+## Nom: "pog‘ona" → "Level" (2026-11-08)
+
+Egasi: Codewars "kyu" deydi, bizda ham o‘ziga xos nom bo‘lsin. Ko‘rilganlar: toifa, kamar, dovon, bekat, chaqirim,
+shogird → xalfa → usta, Ring 7 → 0, Seed, Tier. Egasi **Level** ni tanladi. Hamma joyda "Level 1" eng past bo‘lgani
+uchun raqam ham aylandi: **Level 1 (boshlovchi) → Level 8 (eng kuchli)**; chegaralar va ranglar o‘zgarmadi.
+
+- To‘la belgi endi juftning yuqorisi — juft raqamlar (2, 4, 6, 8).
+- Matn: "Level 8 gacha 55", "Tabriklaymiz! Endi siz — Level 6", "Eng yuqori daraja".
+- Filtr `?tier=N` endi Level raqami; eski `?tier=Master` havolalari ishlayveradi. Bugungi `?tier=3` (pog‘ona) havolalari
+  endi Level 3 ni ochadi (pog‘ona raqamlari bir kungina yashadi).
+- API: `tier_label` = "Level N", yangi `level`; eski `pogona` (8 → 1) mijozlar uchun qoldi, eskirgan deb belgilandi.
+- Kodda `pogona_of / pogona / pogona_label` → `level_of / level / level_label` (shablon tegi `pogona_badge` nomi qoldi).

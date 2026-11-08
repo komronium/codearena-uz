@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import get_language
 
-from apps.accounts.tiers import pogona, pogona_label, rating_tier, tier_color
+from apps.accounts.tiers import STEPS, level, level_label, rating_tier, tier_color
 from apps.translations.mixin import confirmed_text
 
 
@@ -151,8 +151,9 @@ def user_item(request, user, rank=None) -> dict:
         "url": absolute(request, "profile", user.username),
         "rating": user.rating,
         "tier": rating_tier(user.rating),  # the step's key (the old Codeforces name), kept for existing clients
-        "tier_label": pogona_label(user.rating),  # "3-pog‘ona": what the site shows
-        "pogona": pogona(user.rating),  # the step: 8 at the bottom … 1 at the top
+        "tier_label": level_label(user.rating),  # "Level 3": what the site shows
+        "level": level(user.rating),  # the step the site shows: Level 1 at the bottom … Level 8 at the top
+        "pogona": STEPS + 1 - level(user.rating),  # deprecated: the old countdown (8 bottom … 1 top), kept for clients
         "tier_color": tier_color(user.rating),
         "rank": rank,
         "city": _place(user.location, needs_letter=True),

@@ -11,7 +11,7 @@ closes it on outside click and Esc).{% endcomment %}
     <div class="flex items-center gap-3 border-b border-line px-3 pb-3 pt-2">
       <span class="ca-avatar ca-user-avatar h-10 w-10 text-base{% if not user.avatar %} ca-av-tier{% endif %}">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="" width="40" height="40">{% else %}{{ user.username|first }}{% endif %}</span>
       <span class="min-w-0">
-        <span class="ca-tier-ink block truncate font-semibold" translate="no">{% blocktrans with user_get_full_name=user.get_full_name|default:user.username user_rating=user.rating|pogona_label user_rating2=user.rating user_practice_points=user.practice_points %}{{ user_get_full_name }}</span> <span class="mt-1 flex items-center gap-2"><span class="ca-tier">{{ user_rating }}</span><span class="text-xs text-mute tabular">{{ user_rating2 }} · {{ user_practice_points }} ball</span></span>{% endblocktrans %}
+        <span class="ca-tier-ink block truncate font-semibold" translate="no">{% blocktrans with user_get_full_name=user.get_full_name|default:user.username user_rating=user.rating|level_label user_rating2=user.rating user_practice_points=user.practice_points %}{{ user_get_full_name }}</span> <span class="mt-1 flex items-center gap-2"><span class="ca-tier">{{ user_rating }}</span><span class="text-xs text-mute tabular">{{ user_rating2 }} · {{ user_practice_points }} ball</span></span>{% endblocktrans %}
       </span>
     </div>
     <a class="ca-dropdown-item" href="{% url 'profile' user.username %}"><i data-lucide="user" class="lu" aria-hidden="true"></i>{% trans "Profilim" %}</a>

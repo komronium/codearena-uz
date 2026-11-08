@@ -38,9 +38,9 @@ Colour carries meaning only: the tier colour is the person, green/red the result
       <div class="ca7-pemb">
         {% pogona_badge profile_user.rating size="6.5rem" glow=True %}
         <b>{{ tier|tier_uz }}</b>
-        {% if next_tier %}<span class="ca7-pemb-pg" role="progressbar" aria-valuenow="{{ next_tier.pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% blocktrans with next_label=next_tier.label %}{{ next_label }}gacha yo‘l{% endblocktrans %}"><i style="width: {{ next_tier.pct }}%"></i></span>
-        <small>{% blocktrans with next_label=next_tier.label need=next_tier.need %}{{ next_label }}gacha {{ need }}{% endblocktrans %}</small>
-        {% else %}<small>{% trans "Eng yuqori pog‘ona" %}</small>{% endif %}
+        {% if next_tier %}<span class="ca7-pemb-pg" role="progressbar" aria-valuenow="{{ next_tier.pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% blocktrans with next_label=next_tier.label %}{{ next_label }} gacha yo‘l{% endblocktrans %}"><i style="width: {{ next_tier.pct }}%"></i></span>
+        <small>{% blocktrans with next_label=next_tier.label need=next_tier.need %}{{ next_label }} gacha {{ need }}{% endblocktrans %}</small>
+        {% else %}<small>{% trans "Eng yuqori daraja" %}</small>{% endif %}
       </div>
       {% endif %}
     </div>
@@ -131,7 +131,7 @@ Colour carries meaning only: the tier colour is the person, green/red the result
   <section aria-labelledby="solved-title">
     <div class="ca7-sec-h"><h2 id="solved-title">{% trans "Masalalar" %}</h2><a class="ca-link" href="{% url 'problems:list' %}">{% trans "Barchasi" %}</a></div>
     <div class="ca7-psolved mb-4">
-      {% if next_tier and rating_history %}<p class="text-sm text-mute"><span class="ca-tier-ink font-semibold" style="--tier: {{ next_tier.color }}">{% blocktrans with next_tier_name=next_tier.label next_tier_need=next_tier.need %}{{ next_tier_name }}</span>gacha <b class="text-ink tabular">{{ next_tier_need }}</b> reyting{% endblocktrans %}</p>{% endif %}
+      {% if next_tier and rating_history %}<p class="text-sm text-mute"><span class="ca-tier-ink font-semibold" style="--tier: {{ next_tier.color }}">{% blocktrans with next_tier_name=next_tier.label next_tier_need=next_tier.need %}{{ next_tier_name }}</span> gacha <b class="text-ink tabular">{{ next_tier_need }}</b> reyting{% endblocktrans %}</p>{% endif %}
     </div>
     {% if ring %}{% include "problems/_solved_ring.html" with attempting=attempting %}{% endif %}
     {% if solved_hidden > 0 %}<p class="ca7-foot-note">

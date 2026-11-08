@@ -37,7 +37,7 @@ from .tiers import rating_tier
 from . import badges as badge_system
 from .tiers import tier_color as _tier_color
 from .tiers import TIER_ORDER as _TIER_ORDER
-from .tiers import pogona_of as _pogona_of
+from .tiers import level_of as _level_of
 from .tiers import tier_label as _tier_label
 from .telegram import bot_configured
 from django.utils.translation import gettext as _t
@@ -487,8 +487,8 @@ def rating(request):
     # ?tier=3: one step's players (the step number; the old ?tier=Master links still work); the places stay the
     # places on the whole board
     raw = request.GET.get("tier", "")
-    tier_sel = int(raw) if raw.isdigit() else (_pogona_of(raw) if raw in _TIER_ORDER else None)
-    band = next(((f, ce) for f, ce, n, _c in _RATING_TIERS if _pogona_of(n) == tier_sel), None)
+    tier_sel = int(raw) if raw.isdigit() else (_level_of(raw) if raw in _TIER_ORDER else None)
+    band = next(((f, ce) for f, ce, n, _c in _RATING_TIERS if _level_of(n) == tier_sel), None)
     if band:
         lo, hi = band
         shown = shown.filter(rating__gte=lo if lo is not None else -10**9, rating__lt=hi if hi is not None else 10**9)
@@ -499,7 +499,7 @@ def rating(request):
     for u in page:  # the place on the whole board, equal ratings sharing it, a search included
         u.rank = sum(1 for r in ratings if r > u.rating) + 1
         u.badge_sum = sums.get(u.pk)
-    tiers = [{"name": n, "pogona": _pogona_of(n), "color": c, "floor": f, "ceiling": ce,
+    tiers = [{"name": n, "level": _level_of(n), "color": c, "floor": f, "ceiling": ce,
               "count": sum(1 for r in ratings if (f is None or r >= f) and (ce is None or r < ce))}
              for f, ce, n, c in _RATING_TIERS]
     biggest = max((t["count"] for t in tiers), default=0) or 1

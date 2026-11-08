@@ -1,7 +1,7 @@
 from django.utils.functional import SimpleLazyObject
 
 from .models import User
-from .tiers import TIER_ORDER, pogona_of, rating_tier, tier_label
+from .tiers import TIER_ORDER, level_of, rating_tier, tier_label
 
 
 def _claim_tier_up(user) -> dict | None:
@@ -14,7 +14,7 @@ def _claim_tier_up(user) -> dict | None:
     claimed = User.objects.filter(pk=user.pk, seen_tier=seen).update(seen_tier=now)
     user.seen_tier = now
     if claimed and seen and TIER_ORDER.get(now, 0) > TIER_ORDER.get(seen, 0):
-        return {"name": now, "label": tier_label(now), "pogona": pogona_of(now), "was": seen, "was_label": tier_label(seen)}
+        return {"name": now, "label": tier_label(now), "level": level_of(now), "was": seen, "was_label": tier_label(seen)}
     return None
 
 
