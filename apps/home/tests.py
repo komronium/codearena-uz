@@ -131,6 +131,19 @@ def test_top_bar_offers_admin_to_staff_only(client, world):
 
 
 @pytest.mark.django_db
+def test_a_big_staff_count_shows_as_99_plus(client, world):
+    """A four-digit count widened the Admin link over the live countdown (seen on codearena.uz); the title keeps it."""
+    from django.core.cache import cache
+    cache.set("nav-staff-todo", {"queue": 0, "flags": 3082, "reports": 0, "to_rate": 0, "rounds": 0,
+                                 "verifications": 0, "total": 3082}, 30)
+    client.force_login(User.objects.create_user("boss2", password="x", is_staff=True))
+    page = client.get("/").content.decode()
+    links = page.split('class="ca-nav-links"', 1)[1].split("</nav>", 1)[0]
+    assert '<b class="ca-badge-n is-warn">99+' in links and "3082" in links  # the badge, and the exact count in the title
+    cache.delete("nav-staff-todo")
+
+
+@pytest.mark.django_db
 def test_nav_shows_a_running_contest_and_waiting_duel_calls(client):
     from datetime import timedelta
 

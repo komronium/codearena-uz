@@ -75,6 +75,12 @@ def _duel_calls(user) -> int:
     return Duel.objects.filter(opponent=user, status=Duel.Status.PENDING).count()
 
 
+def _badge(todo: dict) -> dict:
+    """The nav badge shows at most "99+": a four-digit count widened the Admin link until it ran over the live
+    contest's countdown (seen on codearena.uz, 3082 similarity flags). The link's title keeps the exact numbers."""
+    return {**todo, "shown": "99+" if todo["total"] > 99 else todo["total"]}
+
+
 def nav(request):
     if request.headers.get("HX-Request"):
         return {}
@@ -85,7 +91,7 @@ def nav(request):
         return {
             "live": live_contest_for(user),
             "duels": _duel_calls(user) if signed_in else 0,
-            "staff": _staff_todo() if signed_in and user.is_staff else {"queue": 0, "total": 0},
+            "staff": _badge(_staff_todo() if signed_in and user.is_staff else {"queue": 0, "total": 0}),
         }
 
     return {"nav": SimpleLazyObject(build)}
