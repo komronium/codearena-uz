@@ -168,9 +168,9 @@ A native dialog gives focus trapping and Esc for free.{% endcomment %}
   </div>
   <div class="overflow-y-auto p-3">
     {% if user.is_authenticated %}
-    <a href="{% url 'profile' user.username %}" class="mb-2 flex items-center gap-3 rounded-[var(--ca-radius-sm)] bg-sunk px-3 py-3" style="--tier: {{ user.rating|tier_color }}" translate="no">
+    <a href="{% url 'profile' user.username %}" class="mb-2 flex items-center gap-3 rounded-[var(--ca-radius-sm)] bg-sunk px-3 py-3" style="--tier: {{ user|tier_color }}" translate="no">
       <span class="ca-avatar ca-user-avatar h-10 w-10 text-base{% if not user.avatar %} ca-av-tier{% endif %}">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="" width="40" height="40">{% else %}{{ user.username|first }}{% endif %}</span>
-      <span class="min-w-0"><span class="ca-tier-ink block truncate font-semibold">{{ user.get_full_name|default:user.username }}</span><span class="ca-user-tier text-xs text-mute tabular">{% pogona_badge user.rating label=False %}{% blocktrans with user_rating=user.rating|level_label user_rating2=user.rating user_practice_points=user.practice_points %}{{ user_rating }} · {{ user_rating2 }} · {{ user_practice_points }} ball{% endblocktrans %}</span></span>
+      <span class="min-w-0"><span class="ca-tier-ink block truncate font-semibold">{{ user.get_full_name|default:user.username }}</span><span class="ca-user-tier text-xs text-mute tabular">{% pogona_badge user label=False %}{% blocktrans with user_rating=user|user_label user_rating2=user.rating user_practice_points=user.practice_points %}{{ user_rating }} · {{ user_rating2 }} · {{ user_practice_points }} ball{% endblocktrans %}</span></span>
       <i data-lucide="chevron-right" class="lu ml-auto text-mute" aria-hidden="true"></i>
     </a>
     {% endif %}

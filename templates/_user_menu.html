@@ -1,7 +1,7 @@
 {% load tiers %}{% comment %}Account menu at the right of the top bar: profile, settings and sign-out in one place,
 and below xl the places the top bar has no room for (a <details> needs no script to open; base.html
 closes it on outside click and Esc).{% endcomment %}
-<details class="ca-dropdown" data-dropdown style="--tier: {{ user.rating|tier_color }}">
+<details class="ca-dropdown" data-dropdown style="--tier: {{ user|tier_color }}">
   <summary class="ca-dropdown-trigger" aria-label="{% blocktrans with user_username=user.username %}Hisob: {{ user_username }}{% endblocktrans %}" title="{{ user.username }}" translate="no">
     <span class="ca-avatar ca-user-avatar h-9 w-9 text-sm{% if not user.avatar %} ca-av-tier{% endif %}">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="" width="36" height="36">{% else %}{{ user.username|first }}{% endif %}</span>
     <i data-lucide="chevron-down" class="lu ca-chev" aria-hidden="true"></i>
@@ -11,7 +11,7 @@ closes it on outside click and Esc).{% endcomment %}
     <div class="flex items-center gap-3 border-b border-line px-3 pb-3 pt-2">
       <span class="ca-avatar ca-user-avatar h-10 w-10 text-base{% if not user.avatar %} ca-av-tier{% endif %}">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="" width="40" height="40">{% else %}{{ user.username|first }}{% endif %}</span>
       <span class="min-w-0">
-        <span class="ca-tier-ink block truncate font-semibold" translate="no">{{ user.get_full_name|default:user.username }}</span> <span class="mt-1 flex items-center gap-2"><span class="ca-user-tier text-xs font-semibold">{% pogona_badge user.rating label=False %}{{ user.rating|level_label }}</span><span class="text-xs text-mute tabular">{% blocktrans with user_rating2=user.rating user_practice_points=user.practice_points %}{{ user_rating2 }} · {{ user_practice_points }} ball{% endblocktrans %}</span></span>
+        <span class="ca-tier-ink block truncate font-semibold" translate="no">{{ user.get_full_name|default:user.username }}</span> <span class="mt-1 flex items-center gap-2"><span class="ca-user-tier text-xs font-semibold">{% pogona_badge user label=False %}{{ user|user_label }}</span><span class="text-xs text-mute tabular">{% blocktrans with user_rating2=user.rating user_practice_points=user.practice_points %}{{ user_rating2 }} · {{ user_practice_points }} ball{% endblocktrans %}</span></span>
       </span>
     </div>
     <a class="ca-dropdown-item" href="{% url 'profile' user.username %}"><i data-lucide="user" class="lu" aria-hidden="true"></i>{% trans "Profilim" %}</a>

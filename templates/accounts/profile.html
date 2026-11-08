@@ -11,12 +11,12 @@ figures; then the rating history beside the problems per level, the year of acti
 each problem as a mark (green solved, amber tried, grey new) and the next to solve, and the badges as discs.
 Colour carries meaning only: the tier colour is the person, green/red the results, lapis the way forward.{% endcomment %}
 {# the band is graphite with a faint hexagon lattice; the step's colour lives only in its badge (the big one on the right) #}
-<section class="ca-hud ca7-pband" aria-labelledby="hero-name" style="--tier: {{ tier_color }}">
+<section class="ca-hud ca7-pband" aria-labelledby="hero-name" style="--tier: {{ profile_user|tier_color }}">
   <div class="ca-hud-in ca7-phud">
     <div class="ca7-pwho">
       <span class="ca7-pav{% if not profile_user.avatar %} ca-av-tier{% endif %}">{% if profile_user.avatar %}<img src="{{ profile_user.avatar.url }}" alt="" width="96" height="96" decoding="async">{% else %}<span aria-hidden="true">{{ profile_user.username|slice:":1"|upper }}</span>{% endif %}</span>
       <div class="min-w-0">
-        <h1 id="hero-name"><span translate="no">{{ profile_user.username }}</span><span class="ca7-ptier">{% if rating_history %}{% pogona_badge profile_user.rating label=False %}{{ tier|tier_uz }}{% else %}{% trans "Reytingsiz" %}{% endif %}</span></h1>
+        <h1 id="hero-name"><span translate="no">{{ profile_user.username }}</span><span class="ca7-ptier">{% if profile_user.is_staff %}{% pogona_badge profile_user label=False %}{{ profile_user|user_label }}{% elif rating_history %}{% pogona_badge profile_user.rating label=False %}{{ tier|tier_uz }}{% else %}{% trans "Reytingsiz" %}{% endif %}</span></h1>
         {% if profile_user.get_full_name %}<p class="ca-hud-sub">{{ profile_user.get_full_name }}</p>{% endif %}
         <p class="ca7-pmeta">
           {% if profile_user.location %}<span><i data-lucide="map-pin" class="lu" aria-hidden="true"></i> {{ profile_user.location }}</span>{% endif %}
@@ -33,7 +33,14 @@ Colour carries meaning only: the tier colour is the person, green/red the result
         <form method="post" action="{% url 'follow' profile_user.username %}">{% csrf_token %}<button class="ca-btn {% if is_following %}ca-btn-soft{% else %}ca-btn-ghost{% endif %}"><i data-lucide="{% if is_following %}user-check{% else %}user-plus{% endif %}" class="lu" aria-hidden="true"></i>{% if is_following %}{% trans "Kuzatilmoqda" %}{% else %}{% trans "Kuzatish" %}{% endif %}</button></form>
         <a class="ca-btn ca-btn-gold" href="{% url 'classroom:duels' %}?opponent={{ profile_user.username|urlencode }}"><i data-lucide="swords" class="lu" aria-hidden="true"></i>{% trans "Duelga chaqirish" %}</a>
       </div>{% endif %}
-      {% if rating_history %}
+      {% if profile_user.is_staff %}
+      {# staff are not rated: the band shows the admin badge instead of a level #}
+      <div class="ca7-pemb">
+        {% pogona_badge profile_user size="6.5rem" glow=True %}
+        <b>{{ profile_user|user_label }}</b>
+        <small>{% trans "Sayt jamoasi" %}</small>
+      </div>
+      {% elif rating_history %}
       {# the step is the heart of the band: the badge, its name, and how far the next one is #}
       <div class="ca7-pemb">
         {% pogona_badge profile_user.rating size="6.5rem" glow=True %}

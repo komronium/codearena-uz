@@ -1324,7 +1324,8 @@ def user_edit(request, pk):
             if "rating" in changed:
                 messages.warning(request, _t("Qo‘lda yozilgan reyting keyingi to‘liq qayta hisobda (replay) o‘chib ketadi."))
             return redirect("moderation:users")
-    return render(request, "moderation/user_form.html", {"form": form, "obj": user})
+    from apps.learn.progress import course_summary
+    return render(request, "moderation/user_form.html", {"form": form, "obj": user, "courses": course_summary(user)})
 
 
 @staff_required

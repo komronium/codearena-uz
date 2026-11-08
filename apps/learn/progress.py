@@ -162,3 +162,29 @@ def record_done(user, plan_ids) -> None:
 def touches_a_course(problem) -> bool:
     """Whether solving this problem can move a course: it carries a tag some course follows."""
     return StudyPlan.tags.through.objects.filter(tag__in=problem.tags.all()).exists()
+
+
+def course_summary(user) -> dict:
+    """The O‘rganish path as `user` sees it, for the staff's user page: every public course on the path (in path
+    order) with its progress and when it was finished, and the hub's own "N / M tugatildi" count — the same rule as
+    learn.views.hub: a course still being prepared with no open problem yet ("Tez orada") is not on the path."""
+    from django.db.models import Count
+
+    stage_rank = {v: i for i, v in enumerate(StudyPlan.Stage.values)}
+    plans = sorted(StudyPlan.objects.filter(is_public=True).annotate(n_tags=Count("tags")),
+                   key=lambda p: (stage_rank.get(p.stage, len(stage_rank)), p.order, p.pk))
+    progress = plan_progress(user, plans)
+    raw = course_rows(plans, raw=True)
+    done_at = dict(PlanDone.objects.filter(user=user).values_list("plan_id", "done_at"))
+    read_at = dict(PlanRead.objects.filter(user=user).values_list("plan_id", "read_at"))
+    labels = dict(StudyPlan.Stage.choices)
+    courses = []
+    for p in plans:
+        pr = progress[p.pk]
+        if p.n_tags and not pr["total"] and not pr["completed"] and not raw[p.pk]:
+            continue  # "Tez orada": not on the path yet
+        when = done_at.get(p.pk) or (read_at.get(p.pk) if pr["theory_only"] else None)
+        courses.append({"plan": p, "stage": labels.get(p.stage, p.stage), "when": when if pr["completed"] else None,
+                        **pr})
+    return {"courses": courses, "done": sum(1 for c in courses if c["completed"]), "total": len(courses),
+            "started": sum(1 for c in courses if not c["completed"] and (c["done"] or c["read"]))}

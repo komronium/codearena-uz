@@ -190,6 +190,27 @@ def test_staff_pages_send_guests_to_login_and_refuse_signed_in_students(client):
 
 
 @pytest.mark.django_db
+def test_the_user_page_shows_the_courses_with_the_hubs_own_count(client):
+    """Staff see on a user's page how many courses they finished (owner: "admin qayerda ko‘radi?"): the O‘rganish
+    hub's own "N / M tugatildi", so the two never disagree; a course still waiting for problems is not counted."""
+    from apps.learn.models import PlanRead, StudyPlan
+    from apps.problems.models import Tag
+    student = User.objects.create_user("learner", password="x")
+    read = StudyPlan.objects.create(slug="nazariya", title="Faqat nazariya", is_public=True)
+    StudyPlan.objects.create(slug="keyingi", title="Keyingi nazariya", is_public=True)
+    soon = StudyPlan.objects.create(slug="tez-orada", title="Hali masalasi yo‘q", is_public=True)
+    soon.tags.add(Tag.objects.create(name="no-problems-yet"))
+    PlanRead.objects.create(user=student, plan=read)
+    client.force_login(student)
+    hub = client.get(reverse("learn:hub")).context["path"]
+    client.force_login(User.objects.create_user("boss", password="x", is_staff=True))
+    r = client.get(reverse("moderation:user_edit", args=[student.pk]))
+    assert (r.context["courses"]["done"], r.context["courses"]["total"]) == (hub["done"], hub["total"]) == (1, 2)
+    page = r.content.decode()
+    assert "Faqat nazariya" in page and "Keyingi nazariya" in page and "Hali masalasi yo‘q" not in page
+
+
+@pytest.mark.django_db
 def test_no_judge_worker_is_shown_as_a_fault_not_with_a_tick(client):
     """Seen in Chrome: "the worker is not running!" came with the grey all-is-well tick; it is red with a warning now."""
     client.force_login(User.objects.create_user("boss", password="x", is_staff=True))

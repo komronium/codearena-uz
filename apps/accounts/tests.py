@@ -1213,6 +1213,26 @@ def test_the_colours_are_the_ones_the_study_chose():
     assert [tier_color(r) for r in (0, 750, 1025, 1250)] == ["#7C7C80", "#00C2A8", "#007AFF", "#E69F00"]
 
 
+@pytest.mark.django_db
+def test_staff_carry_the_admin_badge_instead_of_a_level(client):
+    """Staff are not rated (0 would read "Level 1"): next to their name, in the menu and on their profile they carry
+    the admin badge — the hexagon with a shield, in purple, labelled "Admin"."""
+    from django.template import Context, Template
+    from .tiers import ADMIN_COLOR
+    boss = User.objects.create_user("bossman", password="x", is_staff=True)
+    pupil = User.objects.create_user("pupil1", password="x", rating=640)
+    who = Template("{% include 'accounts/_user.html' %}")
+    staff_html = who.render(Context({"u": boss}))
+    assert "is-admin" in staff_html and f"--tier: {ADMIN_COLOR}" in staff_html and "Admin</span>" in staff_html
+    assert "Level" not in staff_html and "<path" in staff_html  # the shield, not a number
+    pupil_html = who.render(Context({"u": pupil}))
+    assert "is-admin" not in pupil_html and "Level 2" in pupil_html
+    client.force_login(boss)
+    page = client.get(reverse("profile", args=[boss.username])).content.decode()
+    assert "Sayt jamoasi" in page and page.count("is-admin") >= 2  # the name's badge and the band's big one
+    assert "Level 1" not in page.split('class="ca-hud ca7-pband"', 1)[1].split("</section>", 1)[0]
+
+
 def test_a_light_filled_badge_has_a_dark_number():
     """A white number on filled mint or orange is only 3.2:1 (it is text: 4.5:1); grey and blue keep the cut-out one."""
     from django.template import Context, Template

@@ -52,6 +52,26 @@
     {% endif %}
   </aside>
 </form>
+
+{% comment %}The O‘rganish path as this person sees it (apps.learn.progress.course_summary: the hub's own count).{% endcomment %}
+<section class="ca-panel mt-6" aria-labelledby="courses-title">
+  <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+    <h2 id="courses-title" class="ca-section-title !mb-0">{% trans "Kurslar" %}</h2>
+    <p class="text-sm text-mute tabular"><b class="text-ink">{{ courses.done }}</b> / {{ courses.total }} {% trans "tugatildi" %}{% if courses.started %} · {% blocktrans with n=courses.started %}{{ n }} ta boshlangan{% endblocktrans %}{% endif %}</p>
+  </div>
+  {% if courses.courses %}
+  <ul class="mt-courses">
+    {% for c in courses.courses %}
+    <li class="{% if c.completed %}is-done{% elif c.done or c.read %}is-started{% endif %}">
+      <i data-lucide="{% if c.completed %}circle-check-big{% elif c.done or c.read %}circle-dot{% else %}circle{% endif %}" class="lu" aria-hidden="true"></i>
+      <a class="truncate" href="{% url 'learn:course' c.plan.slug %}">{{ c.plan.title }}</a>
+      <small class="text-mute">{{ c.stage }}</small>
+      <span class="ml-auto text-xs tabular text-mute">{% if c.completed %}<span class="text-ok">{% trans "tugatildi" %}</span>{% if c.when %} · {{ c.when|date:"d.m.Y" }}{% endif %}{% elif c.theory_only %}{% trans "nazariya" %}{% else %}{{ c.done }} / {{ c.total }}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="text-sm text-mute">{% trans "Hali ochiq kurs yo‘q." %}</p>{% endif %}
+</section>
 {% if obj != request.user and not obj.is_staff %}
 <form id="user-delete" method="post" action="{% url 'moderation:user_delete' obj.pk %}" data-confirm="{% blocktrans with obj_username=obj.username %}«{{ obj_username }}» va uning barcha urinishlari, natijalari butunlay o‘chiriladi. Qaytarib bo‘lmaydi. Davom etasizmi?{% endblocktrans %}">{% csrf_token %}</form>
 {% endif %}

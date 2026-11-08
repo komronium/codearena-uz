@@ -36,6 +36,11 @@ RATING_TIERS = [
 ]
 # Light enough that a filled badge's number is dark on them (light theme): a white one would be only 3.2:1.
 LIGHT_FILLS = {"#00C2A8", "#E69F00"}
+# Staff are not rated (a 0 would read "Level 1"), so next to their name they carry their own badge instead: the same
+# hexagon with a shield in it, in the purple the levels no longer use. The shield, not the colour, tells it apart (the
+# purple is close to the blue for red-green colour-blind eyes), and the label says "Admin".
+ADMIN_COLOR = "#AF52DE"
+ADMIN_LABEL = "Admin"
 TIER_ORDER = {name: i for i, (_floor, _ceiling, name, _color) in enumerate(RATING_TIERS)}
 STEPS = len(RATING_TIERS)
 

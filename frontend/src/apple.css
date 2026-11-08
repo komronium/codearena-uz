@@ -325,3 +325,14 @@ h2 { letter-spacing: -.025em; }
 /* moderation users: a long email is cut with an ellipsis (full in the title; the copy button copies it all), so the
  * table fits its column and the actions stay on screen (codearena.uz: a 44-character email made the column 350 px) */
 .mt-email { display: inline-block; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+
+/* moderation user page: the courses this person finished, started and has ahead (apps.learn.progress.course_summary) */
+.mt-courses { display: grid; gap: .1rem 1.5rem; }
+@media (min-width: 1024px) { .mt-courses { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mt-courses li { display: flex; align-items: center; gap: .5rem; min-width: 0; padding: .45rem 0; border-bottom: 1px solid rgb(var(--ca-line-rgb)); font-size: .875rem; }
+.mt-courses li svg.lucide { flex: none; width: 1rem; height: 1rem; color: rgb(var(--ca-mute-rgb) / .6); }
+.mt-courses li.is-done svg.lucide { color: rgb(var(--ca-ok-rgb)); }
+.mt-courses li.is-started svg.lucide { color: rgb(var(--ca-accent-rgb)); }
+.mt-courses li > a { color: inherit; font-weight: 500; }
+.mt-courses li > a:hover { color: rgb(var(--ca-accent-rgb)); }
+.mt-courses li:not(.is-done):not(.is-started) > a { color: rgb(var(--ca-mute-rgb)); font-weight: 400; }

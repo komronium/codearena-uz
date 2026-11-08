@@ -1,6 +1,6 @@
 {% load tiers %}
-<a class="ca-user" href="{% url 'profile' u.username %}" translate="no" style="--tier: {{ u.rating|tier_color }}">
+<a class="ca-user" href="{% url 'profile' u.username %}" translate="no" style="--tier: {{ u|tier_color }}">
   <span class="ca-avatar h-7 w-7 text-xs{% if not u.avatar %} ca-av-tier{% endif %}">{% if u.avatar %}<img src="{{ u.avatar.url }}" alt="" width="28" height="28" loading="lazy" decoding="async">{% else %}{{ u.username|first }}{% endif %}</span>
   <span class="ca-user-name">{{ u.username }}</span>
-  {% if tier != False %}<span class="ca-user-tier">{% pogona_badge u.rating label=False %}{{ u.rating|level_label }}</span>{% else %}{% pogona_badge u.rating %}{% endif %}
+  {% if tier != False %}<span class="ca-user-tier">{% pogona_badge u label=False %}{{ u|user_label }}</span>{% else %}{% pogona_badge u %}{% endif %}
 </a>
