@@ -129,3 +129,19 @@ yozadi — qayta o‘lchash uchun "Tabriklaymiz" oynasi ochilmaydi.
 
 **Keyin:** ~100 reytingli bo‘lganda qayta tekshirish: guruh o‘sgan sari yoyilish kengayadi, chiziqlar yuqoriga
 ko‘chishi mumkin (pog‘ona nomlari o‘zgarmaydi).
+
+## Ranglar tadqiqoti (2026-11-08)
+
+O‘lchov sahifadagi haqiqiy ranglarda (82% pog‘ona rangi + 18% siyoh), barcha juftlar, ikkala mavzu, dataviz
+validatori (Machado 2009 rang ko‘rlik modeli) va WCAG bo‘yicha.
+
+| Variant | Rang ko‘r (≥8) | Oddiy ko‘z (≥15) | "Yomon" qizildan |
+|---|---|---|---|
+| binafsha (avvalgi) | 5,1 ❌ ko‘k bilan qo‘shiladi | 15,3 | 21,7 |
+| qizil | 10,3 | 17,2 | **4,5 ❌ xato/pasayish rangi bilan bir xil** |
+| **siyoh (qora kamar)** | **9,4 (uchala tur)** | **17,2** | **32+** |
+
+Tanlandi: kulrang #86868B → sariq #E0A800 → ko‘k #007AFF → siyoh (yorug‘da qora, qorong‘ida va qorong‘i
+lentalarda oq) — karate kamarlari tartibi. Raqam matn hisoblanadi (WCAG 1.4.3, 4,5:1): konturli belgida raqam
+konturdan ko‘ra siyohga ko‘proq tortiladi (sariq 2,66:1 edi), to‘la sariq belgida raqam qora. Harfli avatarlar
+`--tier-av` oladi (yuqori juftda grafit, oq harf qorong‘ida ham o‘qiladi). API haqiqiy hex beradi (#1D1D1F).
