@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import User
-from apps.accounts.tiers import RATING_TIERS, TOP, TOP_HEX, pogona_of, tier_label
+from apps.accounts.tiers import RATING_TIERS, pogona_of, tier_label
 from apps.contests.models import Contest, DivisionRange, Participation, division_ranges
 from apps.contests.rating import INACTIVE_DAYS
 from apps.contests.views import _standings
@@ -50,7 +50,7 @@ def meta(request):
     ranges = division_ranges()
     return respond({
         "status": "ok",
-        "tiers": [{"name": name, "label": tier_label(name), "pogona": pogona_of(name), "color": TOP_HEX if color == TOP else color, "floor": floor, "ceiling": ceiling}
+        "tiers": [{"name": name, "label": tier_label(name), "pogona": pogona_of(name), "color": color, "floor": floor, "ceiling": ceiling}
                   for floor, ceiling, name, color in RATING_TIERS],
         "divisions": [{"number": n, "label": f"Div. {n}", "floor": floor, "ceiling": ceiling,
                        "span": DivisionRange(number=n, floor=floor, ceiling=ceiling).span}

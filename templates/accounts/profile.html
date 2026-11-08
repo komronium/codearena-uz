@@ -14,7 +14,7 @@ Colour carries meaning only: the tier colour is the person, green/red the result
 <section class="ca-hud ca7-pband" aria-labelledby="hero-name" style="--tier: {{ tier_color }}">
   <div class="ca-hud-in ca7-phud">
     <div class="ca7-pwho">
-      <span class="ca7-pav{% if not profile_user.avatar %} ca-av-tier{% endif %}" style="--tier-av: {{ profile_user.rating|tier_avatar }}">{% if profile_user.avatar %}<img src="{{ profile_user.avatar.url }}" alt="" width="96" height="96" decoding="async">{% else %}<span aria-hidden="true">{{ profile_user.username|slice:":1"|upper }}</span>{% endif %}</span>
+      <span class="ca7-pav{% if not profile_user.avatar %} ca-av-tier{% endif %}">{% if profile_user.avatar %}<img src="{{ profile_user.avatar.url }}" alt="" width="96" height="96" decoding="async">{% else %}<span aria-hidden="true">{{ profile_user.username|slice:":1"|upper }}</span>{% endif %}</span>
       <div class="min-w-0">
         <h1 id="hero-name"><span translate="no">{{ profile_user.username }}</span><span class="ca7-ptier">{% if rating_history %}{% pogona_badge profile_user.rating label=False %}{{ tier|tier_uz }}{% else %}{% trans "Reytingsiz" %}{% endif %}</span></h1>
         {% if profile_user.get_full_name %}<p class="ca-hud-sub">{{ profile_user.get_full_name }}</p>{% endif %}
@@ -64,7 +64,7 @@ Colour carries meaning only: the tier colour is the person, green/red the result
     <div class="ca7-chart" id="rchart">
       <svg viewBox="0 0 {{ rating_chart.w }} {{ rating_chart.h }}" class="w-full" role="img" aria-label="{% blocktrans with rating_history=rating_history|length %}Reyting tarixi grafigi, {{ rating_history }} ta musobaqa{% endblocktrans %}">
         {% for b in rating_chart.bands %}
-        <rect x="{{ rating_chart.left }}" y="{{ b.y }}" width="{{ rating_chart.width }}" height="{{ b.h }}" style="fill: {{ b.color }}" fill-opacity=".1" />
+        <rect x="{{ rating_chart.left }}" y="{{ b.y }}" width="{{ rating_chart.width }}" height="{{ b.h }}" fill="{{ b.color }}" fill-opacity=".1" />
         {% if b.label %}<text x="{{ rating_chart.left|add:8 }}" y="{{ b.y|add:15 }}" fill="currentColor" class="fill-mute" font-size="12.5" font-weight="600">{{ b.label }}</text>{% endif %}
         {% endfor %}
         {% for g in rating_chart.gridlines %}
@@ -77,7 +77,7 @@ Colour carries meaning only: the tier colour is the person, green/red the result
         <g class="ca7-pt" tabindex="0" role="button" aria-label="{{ pt.title }}: {{ pt.rank }}{% trans '-o‘rin' %}{% if pt.of %} {{ pt.of }} {% trans 'tadan' %}{% endif %}, {{ pt.delta|signed }}{% trans ', reyting' %} {{ pt.rating }}"
            data-title="{{ pt.title }}" data-date="{{ pt.date }}" data-rank="{{ pt.rank }}" data-of="{{ pt.of|default:'' }}" data-delta="{{ pt.delta|signed }}" data-rating="{{ pt.rating }}" data-x="{{ pt.x }}" data-y="{{ pt.y }}">
           <circle cx="{{ pt.x }}" cy="{{ pt.y }}" r="14" fill="transparent" />
-          <circle class="dot" cx="{{ pt.x }}" cy="{{ pt.y }}" r="5.5" fill="rgb(var(--ca-paper-rgb))" style="stroke: {{ pt.color }}" stroke-width="2.5" />
+          <circle class="dot" cx="{{ pt.x }}" cy="{{ pt.y }}" r="5.5" fill="rgb(var(--ca-paper-rgb))" stroke="{{ pt.color }}" stroke-width="2.5" />
         </g>
         {% endfor %}
       </svg>

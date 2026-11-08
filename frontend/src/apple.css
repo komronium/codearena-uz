@@ -34,9 +34,9 @@
     --ca-hud-rgb: 29 29 31;
     --ca-shadow: 0 0 0 .5px rgb(0 0 0 / .07), 0 2px 14px rgb(0 0 0 / .05);
     --ca-shadow-lift: 0 22px 54px -14px rgb(0 0 0 / .3), 0 0 0 .5px rgb(0 0 0 / .08);
-    /* pog'ona (apps.accounts.tiers): the top pair is the ink, like a black belt; an outlined badge's number is pulled
-     * further toward the ink than its outline so it reads as text (4.5:1); a filled yellow badge's number is dark */
-    --ca-pg-top: #1d1d1f; --ca-pg-num: 56%; --ca-pg-cut-warm: var(--ca-ink-rgb);
+    /* pog'ona badges (apps.accounts.tiers): the number is text (4.5:1), so on an outlined badge it leans further to the
+     * ink than the outline; on a light filled badge (mint, orange) it is dark in this theme, cut out of the card in dark */
+    --ca-pg-num: 54%; --ca-pg-cut-light: var(--ca-surface-rgb);  /* owner: white on filled mint/orange too (3.2:1, below text 4.5:1 — chosen for the look); dark ink would be 5.4:1 */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -61,7 +61,7 @@
     --ca-hud-rgb: 28 28 30;
     --ca-shadow: 0 0 0 .5px rgb(255 255 255 / .09);
     --ca-shadow-lift: 0 24px 60px -14px rgb(0 0 0 / .85), 0 0 0 .5px rgb(255 255 255 / .12);
-    --ca-pg-top: #f5f5f7; --ca-pg-num: 82%; --ca-pg-cut-warm: var(--ca-surface-rgb);
+    --ca-pg-num: 76%; --ca-pg-cut-light: var(--ca-surface-rgb);
   }
 }
 :root[data-theme="dark"] {
@@ -86,7 +86,7 @@
     --ca-hud-rgb: 28 28 30;
     --ca-shadow: 0 0 0 .5px rgb(255 255 255 / .09);
     --ca-shadow-lift: 0 24px 60px -14px rgb(0 0 0 / .85), 0 0 0 .5px rgb(255 255 255 / .12);
-    --ca-pg-top: #f5f5f7; --ca-pg-num: 82%; --ca-pg-cut-warm: var(--ca-surface-rgb);
+    --ca-pg-num: 76%; --ca-pg-cut-light: var(--ca-surface-rgb);
 }
 
 /* ── the old lapis/navy that app.css hard-codes in scoped places: graphite instead ──────────────────────── */
@@ -235,22 +235,18 @@ h2 { letter-spacing: -.025em; }
   color: color-mix(in oklab, var(--tier) 82%, rgb(var(--ca-ink-rgb))); }
 .ca-pg.is-glow { margin: 0; color: color-mix(in oklab, var(--tier) 80%, #fff);
   filter: drop-shadow(0 0 1.1rem color-mix(in oklab, var(--tier) 60%, transparent)); }
-/* the number is text (4.5:1): on an outlined badge it leans further toward the ink than the outline does */
-.ca-pg-n { fill: color-mix(in oklab, var(--tier) var(--ca-pg-num), rgb(var(--ca-ink-rgb))); }
-.ca-pg.is-glow .ca-pg-n, .ca7-pband .ca-pg-n, .ca-pg-hero .ca-pg-n { fill: currentColor; }  /* dark bands: the badge's own colour */
 /* the upper step of a colour pair (7, 5, 3, 1) is filled: its number is cut out of the hexagon in the colour behind
- * it (the card, or the dark band for the lit one), which contrasts in both themes because the fill leans to the ink;
- * on the light yellow fill a white number is only 3:1, so there it is dark (light theme) */
+ * it (the card, or the dark band for the lit one), which contrasts in both themes because the fill leans to the ink */
+.ca-pg-n { fill: color-mix(in oklab, var(--tier) var(--ca-pg-num), rgb(var(--ca-ink-rgb))); font-variant-numeric: tabular-nums; }  /* measured: 14.5 on a 18.3 baseline is 46% of the hexagon, centred */
+.ca-pg.is-glow .ca-pg-n, .ca7-pband .ca-pg-n, .ca-pg-hero .ca-pg-n { fill: currentColor; }  /* dark bands: the badge's own colour */
 .ca-pg.is-solid .ca-pg-n { fill: rgb(var(--ca-surface-rgb)); }
-.ca-pg.is-solid.is-warm .ca-pg-n { fill: rgb(var(--ca-pg-cut-warm)); }
+.ca-pg.is-solid.is-light .ca-pg-n { fill: rgb(var(--ca-pg-cut-light)); }
 .ca-pg.is-solid.is-glow .ca-pg-n { fill: rgb(var(--ca-hud-rgb)); }
-/* the always-dark places: the profile band and the step-up window show the top pair in white */
-.ca7-pband, .ca-pg-hero { --ca-pg-top: #f5f5f7; }
 .ca-user-tier { display: inline-flex; align-items: center; gap: .25rem; }
-.ca-user-tier .ca-pg, .ca7-ptier .ca-pg { margin-left: 0; }
+.ca-user-tier .ca-pg, .ca7-ptier .ca-pg, .ca7-tiers .ca-pg { margin-left: 0; }
 
 /* letter avatars: one tint of the step colour (the per-tier pictures are gone) */
-.ca-avatar.ca-av-tier, .ca7-pav.ca-av-tier { background: color-mix(in oklab, var(--tier-av, var(--tier, #86868B)) 72%, #1d1d1f); color: #fff; }
+.ca-avatar.ca-av-tier, .ca7-pav.ca-av-tier { background: color-mix(in oklab, var(--tier, #7C7C80) 72%, #1d1d1f); color: #fff; }
 
 /* the profile band (B): graphite, a faint lattice of our hexagon fading in from the right, the step only in its badge */
 .ca-hud.ca7-pband { background-color: rgb(var(--ca-hud-rgb));

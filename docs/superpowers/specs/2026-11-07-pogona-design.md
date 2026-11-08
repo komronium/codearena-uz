@@ -141,7 +141,23 @@ validatori (Machado 2009 rang ko‘rlik modeli) va WCAG bo‘yicha.
 | qizil | 10,3 | 17,2 | **4,5 ❌ xato/pasayish rangi bilan bir xil** |
 | **siyoh (qora kamar)** | **9,4 (uchala tur)** | **17,2** | **32+** |
 
-Tanlandi: kulrang #86868B → sariq #E0A800 → ko‘k #007AFF → siyoh (yorug‘da qora, qorong‘ida va qorong‘i
-lentalarda oq) — karate kamarlari tartibi. Raqam matn hisoblanadi (WCAG 1.4.3, 4,5:1): konturli belgida raqam
-konturdan ko‘ra siyohga ko‘proq tortiladi (sariq 2,66:1 edi), to‘la sariq belgida raqam qora. Harfli avatarlar
-`--tier-av` oladi (yuqori juftda grafit, oq harf qorong‘ida ham o‘qiladi). API haqiqiy hex beradi (#1D1D1F).
+Avval siyoh (qora kamar) tanlangan edi, lekin egasi: "kulrang bilan qoraning farqi yo‘q" — ikkalasi ham rangsiz,
+faqat yorug‘lik bilan farqlanadi. Keyin Okabe-Ito, Paul Tol va Apple tizim ranglaridan kompyuterda qidirildi.
+
+**Yakuniy tanlov (egasi tasdiqladi):** kulrang #7C7C80 → yalpiz #00C2A8 → ko‘k #007AFF → to‘q sariq #E69F00 —
+AtCoder tartibi (yashil < ko‘k < to‘q sariq). Barcha juftlar, ikkala mavzu: oddiy ko‘z 16,0, qizil-yashil rang ko‘r
+11,4, ko‘k-sariq 9,8, kontrast 3,17:1, "yomon" qizildan 16,6.
+
+Rad etilganlar: Tailwind och tuslari (#D1D5DB…) — oq fonda 2,2:1; kumush #A1A1AA — rang ko‘rlarga yalpiz bilan bir xil
+(1,3); ko‘k #3995FF — ko‘k-sariq ko‘rlikda 5,6. Qorong‘ida ranglar baribir 18% oqqa aralashadi (yorqinroq).
+
+**Raqam:** matn (WCAG 1.4.3). Konturli belgida raqam konturdan ko‘ra siyohga ko‘proq tortiladi (yorug‘da 54%,
+qorong‘ida 76% rang). To‘la belgida raqam karta rangida kesib olingan — to‘la yalpiz va to‘q sariqda ham oq (egasi
+tanlovi: 3,2:1, qora bo‘lsa 5,4:1 bo‘lardi). Hajm: 14,5 birlik, tayanch chizig‘i 18,3 — raqam hexagon balandligining 46%
+i (oldin 40%), Public Sans 800 glif o‘lchovlari bo‘yicha markazda; `tabular-nums` "1" ni ham markazlaydi.
+
+**Reyting taqsimoti kartasi:** rangli nuqta o‘rniga har pog‘onaning o‘z belgisi.
+
+**20 raunddan keyin (sayt formulasi bilan 200 marta modellashtirildi):** ~58 kishi, median ~915, eng yuqori ~1750;
+ulushlar 8→1: 12, 16, 20, 18, 14, 7, 5, 9%. 1-pog‘ona 5% dan 9% ga kengayadi — ~60–100 kishida 1-pog‘ona chizig‘ini
+~1450 ga ko‘tarish kerak bo‘ladi.

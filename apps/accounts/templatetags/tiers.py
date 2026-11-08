@@ -3,8 +3,7 @@ from django import template
 from apps.accounts.tiers import pogona as _pogona
 from apps.accounts.tiers import pogona_label as _pogona_label
 from apps.accounts.tiers import rating_tier, tier_label
-from apps.accounts.tiers import WARM as _WARM
-from apps.accounts.tiers import tier_avatar as _tier_avatar
+from apps.accounts.tiers import LIGHT_FILLS as _LIGHT_FILLS
 from apps.accounts.tiers import tier_color as _tier_color
 
 register = template.Library()
@@ -19,12 +18,6 @@ def tier_name(rating: int) -> str:
 @register.filter
 def tier_color(rating: int) -> str:
     return _tier_color(rating)
-
-
-@register.filter
-def tier_avatar(rating: int) -> str:
-    """A letter avatar's tint (`--tier-av`): graphite for the top pair, whose step colour flips with the theme."""
-    return _tier_avatar(rating)
 
 
 @register.filter
@@ -51,4 +44,4 @@ def pogona_badge(rating: int, size: str = "", glow: bool = False, label: bool = 
     step of each colour pair (7, 5, 3, 1) is filled, the lower one outlined."""
     n, color = _pogona(rating), _tier_color(rating)
     return {"n": n, "label": _pogona_label(rating), "color": color, "size": size,
-            "glow": glow, "aria": label, "solid": n % 2 == 1, "warm": color == _WARM}
+            "glow": glow, "aria": label, "solid": n % 2 == 1, "light_fill": n % 2 == 1 and color in _LIGHT_FILLS}

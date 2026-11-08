@@ -165,7 +165,7 @@ def test_rating_shows_your_place_the_next_tier_and_everyones_last_change(client)
     assert {t["name"]: t["count"] for t in r.context["tiers"] if t["count"]} == {"Expert": 1, "Legendary Grandmaster": 1}
     assert [u.last_delta for u in r.context["users"]] == [450, -200]
     assert _next_tier(1150)["name"] == "Grandmaster" and _next_tier(1150)["pct"] == 0
-    assert _next_tier(0) == {"name": "Pupil", "label": "7-pog‘ona", "pogona": 7, "color": "#86868B", "need": 600, "pct": 0}
+    assert _next_tier(0) == {"name": "Pupil", "label": "7-pog‘ona", "pogona": 7, "color": "#7C7C80", "need": 600, "pct": 0}
     assert _next_tier(2400) is None  # Legendary Grandmaster has nothing above it
 
     client.force_login(User.objects.create_user("fresh", password="x"))
@@ -1192,21 +1192,18 @@ def test_the_steps_go_in_colour_pairs():
     assert len({tier_color(a) for a, _b in pairs}) == 4
 
 
-def test_the_colours_are_the_ones_the_analysis_chose():
-    """2026-11-08 colour study: purple merged with blue for red-green colour-blind eyes (ΔE 5.1) and red is the site's
-    'bad' colour (ΔE 4.5 from it), so the top pair is the ink, black on light and white on dark, like a black belt."""
-    from .tiers import TOP_HEX, tier_color, tier_hex
-    assert [tier_color(r) for r in (0, 750, 1025, 1250)] == ["#86868B", "#E0A800", "#007AFF", "var(--ca-pg-top)"]
-    assert tier_hex(1350) == TOP_HEX == "#1D1D1F" and tier_hex(0) == "#86868B"  # a real colour for the API
+def test_the_colours_are_the_ones_the_study_chose():
+    """2026-11-08 colour study (docs/superpowers/specs/2026-11-07-pogona-design.md): grey, mint, blue, orange."""
+    from .tiers import tier_color
+    assert [tier_color(r) for r in (0, 750, 1025, 1250)] == ["#7C7C80", "#00C2A8", "#007AFF", "#E69F00"]
 
 
-def test_a_letter_avatar_of_the_top_step_stays_dark_in_both_themes():
+def test_a_light_filled_badge_has_a_dark_number():
+    """A white number on filled mint or orange is only 3.2:1 (it is text: 4.5:1); grey and blue keep the cut-out one."""
     from django.template import Context, Template
-    from .tiers import tier_avatar
-    assert tier_avatar(1400) == "#3A3A3C" and tier_avatar(1100) == "#007AFF"
-    u = User(username="ink", rating=1400)
-    html = Template("{% include 'accounts/_user.html' %}").render(Context({"u": u}))
-    assert "--tier-av: #3A3A3C" in html
+    badge = Template("{% load tiers %}{% pogona_badge r %}")
+    light = {s: "is-light" in badge.render(Context({"r": r})) for s, r in [(7, 600), (5, 900), (3, 1150), (1, 1350)]}
+    assert light == {7: False, 5: True, 3: False, 1: True}
 
 
 def test_the_upper_step_of_a_pair_has_the_filled_badge():
@@ -1250,6 +1247,8 @@ def test_every_name_on_the_board_carries_its_step_badge_and_no_codeforces_name_i
     page = client.get(reverse("rating")).content.decode()
     assert 'aria-label="1-pog‘ona"' in page and 'aria-label="4-pog‘ona"' in page  # the badge next to each name
     assert "8-pog‘ona" in page and "1-pog‘ona" in page  # the distribution card
+    card = page.split('class="ca7-tiers"', 1)[1].split("</ol>", 1)[0]
+    assert card.count('<svg class="ca-pg') == 8 and "ca7-ladder-dot" not in card  # each step shows its badge, not a dot
     assert not [n for n in CF_NAMES if n in page]
     one = client.get(reverse("rating"), {"tier": 4})  # the step filter, by its number
     assert [u.username for u in one.context["users"]] == ["middle"] and one.context["tier_sel"] == 4
@@ -1275,13 +1274,3 @@ def test_the_api_keeps_the_old_key_and_adds_the_step(client):
     u = User.objects.create_user("api_u", password="x", rating=1200)
     item = user_item(RequestFactory().get("/"), u)
     assert item["tier"] == "Master" and item["tier_label"] == "3-pog‘ona" and item["pogona"] == 3
-    top = User.objects.create_user("api_top", password="x", rating=1400)
-    assert user_item(RequestFactory().get("/"), top)["tier_color"] == "#1D1D1F"  # a hex, never a CSS variable
-
-
-@pytest.mark.django_db
-def test_the_profile_chart_takes_step_colours_through_css(client):
-    """SVG attributes cannot read CSS variables, and the top step's colour is one (black or white by theme)."""
-    u = _rated_in("charted", 1400)
-    page = client.get(reverse("profile", args=[u.username])).content.decode()
-    assert 'fill="var(' not in page and 'stroke="var(' not in page

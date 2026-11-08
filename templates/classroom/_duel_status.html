@@ -29,7 +29,7 @@ per_question, n_questions, expires, user. A coding duel from before the quiz sho
   {% for p in players %}
   {% if p.user %}
   <div class="ca-duelist{% if p.winner %} is-winner{% endif %}{% if not forloop.first %} sm:order-3{% endif %}">
-    <span class="ca-avatar h-11 w-11 shrink-0 text-lg ca-av-tier" style="--tier: {{ p.user.rating|tier_color }}; --tier-av: {{ p.user.rating|tier_avatar }}" aria-hidden="true">{{ p.user.username|first }}</span>
+    <span class="ca-avatar h-11 w-11 shrink-0 text-lg ca-av-tier" style="--tier: {{ p.user.rating|tier_color }}" aria-hidden="true">{{ p.user.username|first }}</span>
     <div class="min-w-0 flex-1">
       <p class="truncate font-semibold">{{ p.user.username }}{% if p.user == user %} <span class="text-xs font-normal text-mute">{% trans "(siz)" %}</span>{% endif %}</p>
       <p class="text-xs text-mute">{% blocktrans with p_user_duel_rating=p.user.duel_rating %}Duel reytingi <b class="text-ink">{{ p_user_duel_rating }}</b>{% endblocktrans %}{% if p.delta is not None %} <span class="font-semibold {% if p.delta > 0 %}text-ok{% elif p.delta < 0 %}text-bad{% endif %}">{{ p.delta|signed }}</span>{% endif %}</p>
