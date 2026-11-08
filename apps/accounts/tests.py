@@ -393,6 +393,9 @@ def test_the_board_shows_up_and_down_with_arrows_and_icons_its_filters_and_note(
     _rated(up, down)  # both from 1200: +50 and -50
     page = client.get(reverse("rating")).content.decode()
     assert 'data-lucide="arrow-up"' in page and 'data-lucide="arrow-down"' in page
+    # the arrow and the bare number ("↓ 50"); the sign is there for screen readers only (owner: not both)
+    assert 'aria-hidden="true"></i><span class="sr-only">−</span>50</td>' in page
+    assert 'aria-hidden="true"></i><span class="sr-only">+</span>50</td>' in page
     assert 'data-lucide="graduation-cap" class="lu ca7-ddi"' in page and 'data-lucide="users" class="lu ca7-ddi"' in page
     note = page.split('class="ca7-tier-note"', 1)[1].split("</p>", 1)[0]
     assert 'data-lucide="info"' in note and "Reyting Elo usulida qayta hisoblanadi." in note
