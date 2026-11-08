@@ -19,16 +19,26 @@ from django.utils.translation import gettext_lazy as _tl
 # Codeforces names: users.seen_tier stores them and the API returns them, so they stay as keys; what a page shows is
 # pogona_label() / tier_label(). Moving a line? Copy the table into a migration that re-records seen_tier
 # (accounts.0038_pogona_rescale), or everybody the line passes gets a step-up popup.
+#
+# Colours (study of 2026-11-08, measured as the page renders them, all pairs, both themes): grey, yellow, blue, then the
+# ink, like belts (white, yellow, blue, black). Purple merged with blue for red-green colour-blind eyes (ΔE 5.1, the
+# floor is 8) and red was the site's "bad" colour (ΔE 4.5 from --ca-bad); the ink differs from every hue by lightness
+# (colour-blind ΔE 9.4 for all three kinds, normal 17.2). The top colour is a CSS variable, black on light and white on
+# dark and on the always-dark bands (apple.css); TOP_HEX is the real colour where a page is not in play (the API).
+TOP = "var(--ca-pg-top)"
+TOP_HEX = "#1D1D1F"
 RATING_TIERS = [
-    (None, 600, "Newbie", "#8E8E93"),
-    (600, 750, "Pupil", "#8E8E93"),
-    (750, 900, "Specialist", "#D9A400"),
-    (900, 1025, "Expert", "#D9A400"),
-    (1025, 1150, "Candidate Master", "#0A84FF"),
-    (1150, 1250, "Master", "#0A84FF"),
-    (1250, 1350, "Grandmaster", "#AF52DE"),
-    (1350, None, "Legendary Grandmaster", "#AF52DE"),
+    (None, 600, "Newbie", "#86868B"),
+    (600, 750, "Pupil", "#86868B"),
+    (750, 900, "Specialist", "#E0A800"),
+    (900, 1025, "Expert", "#E0A800"),
+    (1025, 1150, "Candidate Master", "#007AFF"),
+    (1150, 1250, "Master", "#007AFF"),
+    (1250, 1350, "Grandmaster", TOP),
+    (1350, None, "Legendary Grandmaster", TOP),
 ]
+WARM = "#E0A800"  # light enough that a filled badge's number is dark on it (light theme), not cut out in white
+AVATAR_TOP = "#3A3A3C"  # a letter avatar keeps a white letter: graphite for the top step in both themes
 TIER_ORDER = {name: i for i, (_floor, _ceiling, name, _color) in enumerate(RATING_TIERS)}
 STEPS = len(RATING_TIERS)
 
@@ -58,7 +68,20 @@ def rating_tier(rating: int) -> str:
 
 
 def tier_color(rating: int) -> str:
+    """The step colour for a page (`--tier`): a hex, or for the top pair the theme's ink variable."""
     return _band(rating)[3]
+
+
+def tier_hex(rating: int) -> str:
+    """The step colour as a real hex, for places without the page's CSS (the API)."""
+    color = tier_color(rating)
+    return TOP_HEX if color == TOP else color
+
+
+def tier_avatar(rating: int) -> str:
+    """The background tint of a letter avatar (`--tier-av`): the step colour, graphite for the top pair."""
+    color = tier_color(rating)
+    return AVATAR_TOP if color == TOP else color
 
 
 def pogona(rating: int) -> int:

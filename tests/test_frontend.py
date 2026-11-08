@@ -128,3 +128,12 @@ def test_tier_colours_are_not_used_raw_as_text():
     sources = [*TEMPLATES, FRONTEND / "src" / "app.css"]
     offenders = [f"{p.relative_to(ROOT)}: {m.group(0)}" for p in sources for m in raw.finditer(p.read_text())]
     assert not offenders, "\n".join(offenders)
+
+
+def test_the_top_step_colour_is_the_ink_in_each_theme():
+    """The top pog'ona pair is black on light and white on dark (apps.accounts.tiers.TOP): its variable is set for the
+    light theme, both dark selectors and the always-dark profile band; the step number keeps 4.5:1 (it is text)."""
+    css = (FRONTEND / "src" / "apple.css").read_text()
+    assert css.count("--ca-pg-top:") >= 4, "light, dark (media), dark (data-theme), the dark band"
+    assert "--tier-av" in css  # letter avatars take their own colour (graphite for the top step)
+    assert "--ca-pg-num:" in css  # the outlined badge's number is pulled further toward the ink than its outline

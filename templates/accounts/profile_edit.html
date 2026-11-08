@@ -21,7 +21,7 @@
         {% if user.avatar %}
         <img id="avatar-preview" src="{{ user.avatar.url }}" alt="" class="h-20 w-20 rounded-[var(--ca-radius)] object-cover">
         {% else %}
-        <div class="ca-avatar ca-av-tier h-20 w-20 !rounded-[var(--ca-radius)] text-3xl" style="--tier: {{ user.rating|tier_color }}"><span id="avatar-letter">{{ user.username|first }}</span><img id="avatar-preview" alt="" class="hidden h-20 w-20 rounded-[var(--ca-radius)] object-cover"></div>
+        <div class="ca-avatar ca-av-tier h-20 w-20 !rounded-[var(--ca-radius)] text-3xl" style="--tier: {{ user.rating|tier_color }}; --tier-av: {{ user.rating|tier_avatar }}"><span id="avatar-letter">{{ user.username|first }}</span><img id="avatar-preview" alt="" class="hidden h-20 w-20 rounded-[var(--ca-radius)] object-cover"></div>
         {% endif %}
       </div>
       <div class="min-w-0">

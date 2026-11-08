@@ -158,14 +158,14 @@ def test_rating_shows_your_place_the_next_tier_and_everyones_last_change(client)
     client.force_login(low)
     r = client.get(reverse("rating"))
     assert r.context["me"] == {"rank": 2, "delta": -200, "page": 1, "contests": 1,
-                               "next": {"name": "Candidate Master", "label": "4-pog‘ona", "pogona": 4, "color": "#0A84FF",
+                               "next": {"name": "Candidate Master", "label": "4-pog‘ona", "pogona": 4, "color": "#007AFF",
                                         "need": 25, "pct": 80}}
     found = client.get(reverse("rating"), {"q": "hig"}).context["users"]
     assert [(u.username, u.rank) for u in found] == [("high", 1)]  # a search keeps the board place
     assert {t["name"]: t["count"] for t in r.context["tiers"] if t["count"]} == {"Expert": 1, "Legendary Grandmaster": 1}
     assert [u.last_delta for u in r.context["users"]] == [450, -200]
     assert _next_tier(1150)["name"] == "Grandmaster" and _next_tier(1150)["pct"] == 0
-    assert _next_tier(0) == {"name": "Pupil", "label": "7-pog‘ona", "pogona": 7, "color": "#8E8E93", "need": 600, "pct": 0}
+    assert _next_tier(0) == {"name": "Pupil", "label": "7-pog‘ona", "pogona": 7, "color": "#86868B", "need": 600, "pct": 0}
     assert _next_tier(2400) is None  # Legendary Grandmaster has nothing above it
 
     client.force_login(User.objects.create_user("fresh", password="x"))
@@ -1192,6 +1192,23 @@ def test_the_steps_go_in_colour_pairs():
     assert len({tier_color(a) for a, _b in pairs}) == 4
 
 
+def test_the_colours_are_the_ones_the_analysis_chose():
+    """2026-11-08 colour study: purple merged with blue for red-green colour-blind eyes (ΔE 5.1) and red is the site's
+    'bad' colour (ΔE 4.5 from it), so the top pair is the ink, black on light and white on dark, like a black belt."""
+    from .tiers import TOP_HEX, tier_color, tier_hex
+    assert [tier_color(r) for r in (0, 750, 1025, 1250)] == ["#86868B", "#E0A800", "#007AFF", "var(--ca-pg-top)"]
+    assert tier_hex(1350) == TOP_HEX == "#1D1D1F" and tier_hex(0) == "#86868B"  # a real colour for the API
+
+
+def test_a_letter_avatar_of_the_top_step_stays_dark_in_both_themes():
+    from django.template import Context, Template
+    from .tiers import tier_avatar
+    assert tier_avatar(1400) == "#3A3A3C" and tier_avatar(1100) == "#007AFF"
+    u = User(username="ink", rating=1400)
+    html = Template("{% include 'accounts/_user.html' %}").render(Context({"u": u}))
+    assert "--tier-av: #3A3A3C" in html
+
+
 def test_the_upper_step_of_a_pair_has_the_filled_badge():
     from django.template import Context, Template
     badge = Template("{% load tiers %}{% pogona_badge r %}")
@@ -1258,3 +1275,13 @@ def test_the_api_keeps_the_old_key_and_adds_the_step(client):
     u = User.objects.create_user("api_u", password="x", rating=1200)
     item = user_item(RequestFactory().get("/"), u)
     assert item["tier"] == "Master" and item["tier_label"] == "3-pog‘ona" and item["pogona"] == 3
+    top = User.objects.create_user("api_top", password="x", rating=1400)
+    assert user_item(RequestFactory().get("/"), top)["tier_color"] == "#1D1D1F"  # a hex, never a CSS variable
+
+
+@pytest.mark.django_db
+def test_the_profile_chart_takes_step_colours_through_css(client):
+    """SVG attributes cannot read CSS variables, and the top step's colour is one (black or white by theme)."""
+    u = _rated_in("charted", 1400)
+    page = client.get(reverse("profile", args=[u.username])).content.decode()
+    assert 'fill="var(' not in page and 'stroke="var(' not in page
