@@ -253,7 +253,14 @@ h2 { letter-spacing: -.025em; }
 .ca7-dd[open] > .ca7-ddb svg.lucide.ca7-ddi { transform: none; }
 /* every step keeps its bar track, so the card reads as one even ladder; the bar starts under the step's name */
 .ca7-tiers li.is-empty:not(.is-me):not(.is-sel) .ca7-tier-bar { display: block; }
-.ca7-tiers .ca7-tier-bar { flex-basis: calc(100% - 2.05rem); margin-left: 2.05rem; }
+.ca7-tiers .ca7-tier-bar { flex-basis: calc(100% - 2.45rem); margin-left: 2.45rem; }  /* badge 1.75rem + gap .7rem */
+/* the count: "4 · 67%"; an empty step is a quiet 0 */
+.ca7-tier-c i { font-style: normal; color: rgb(var(--ca-mute-rgb)); }
+.ca7-tiers li.is-empty .ca7-tier-c b { font-weight: 500; color: rgb(var(--ca-mute-rgb)); }
+/* the participants chip in the card's header */
+.ca7-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .6rem; border-radius: 9999px;
+  background: rgb(var(--ca-ink-rgb) / .05); color: rgb(var(--ca-mute-rgb)); font-size: 0.8125rem; font-weight: 500; }
+.ca7-chip svg.lucide { width: .9rem; height: .9rem; }
 /* the note under the card: a soft box with an info icon */
 .ca7-tier-note { display: flex; gap: .55rem; align-items: flex-start; margin: .35rem .9rem 1rem; padding: .7rem .85rem;
   border-radius: 12px; background: rgb(var(--ca-ink-rgb) / .04); line-height: 1.45; }

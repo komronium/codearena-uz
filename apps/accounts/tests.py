@@ -395,7 +395,9 @@ def test_the_board_shows_up_and_down_with_arrows_and_icons_its_filters_and_note(
     assert 'data-lucide="arrow-up"' in page and 'data-lucide="arrow-down"' in page
     assert 'data-lucide="graduation-cap" class="lu ca7-ddi"' in page and 'data-lucide="users" class="lu ca7-ddi"' in page
     note = page.split('class="ca7-tier-note"', 1)[1].split("</p>", 1)[0]
-    assert 'data-lucide="info"' in note
+    assert 'data-lucide="info"' in note and "Reyting Elo usulida qayta hisoblanadi." in note
+    assert 'class="ca-box-tools ca7-chip' in page and "2 ishtirokchi · median" in page  # the participants chip
+    assert '<b>1</b><span class="sr-only"> kishi</span><i aria-hidden="true"> · </i><small>50%</small>' in page  # "1 · 50%"
 
 
 @pytest.mark.django_db
