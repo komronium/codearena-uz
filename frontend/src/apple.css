@@ -133,6 +133,12 @@ h2 { letter-spacing: -.025em; }
 .ca-nav-link:hover, .ca-nav-link.is-active, .ca-nav .ca-icon-btn:hover { color: #fff; }
 .ca-nav-link.is-active { font-weight: 600; }   /* the pill, the weight and aria-current say where you are */
 .ca-search-btn { border-radius: 9999px; }
+/* a live round adds its countdown to the tools: the search button gives up the room (seen on codearena.uz: the menu,
+ * which may shrink but whose links may not, was drawn over the countdown by ~50 px); the shortcut hint goes too */
+@media (max-width: 1599px) {
+  .ca-nav-tools:has(> .ca-live-pill) .ca-search-btn { width: 8.5rem; }
+  .ca-nav-tools:has(> .ca-live-pill) .ca-search-btn .ca-kbd { display: none; }
+}
 .ca-bottom-nav {
   background: rgb(var(--ca-surface-rgb) / .78);
   -webkit-backdrop-filter: var(--ca-glass); backdrop-filter: var(--ca-glass);
@@ -315,3 +321,7 @@ h2 { letter-spacing: -.025em; }
   .ca-bottom-nav { border-top: 1px solid rgb(var(--ca-ink-rgb) / .6); }
   .ca-btn-ghost { border-color: rgb(var(--ca-ink-rgb) / .6); }
 }
+
+/* moderation users: a long email is cut with an ellipsis (full in the title; the copy button copies it all), so the
+ * table fits its column and the actions stay on screen (codearena.uz: a 44-character email made the column 350 px) */
+.mt-email { display: inline-block; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }

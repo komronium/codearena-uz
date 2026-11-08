@@ -51,7 +51,7 @@
   {% for u in page %}
   <tr{% if not u.is_active %} class="opacity-60"{% endif %}>
     <td>{% include "accounts/_u7.html" with u=u you=False %}{% if u.school or u.group %}<small class="block truncate text-xs text-mute">{{ u.school }}{% if u.school and u.group %} · {% endif %}{{ u.group }}</small>{% endif %}</td>
-    <td class="hidden text-sm md:table-cell"><span class="truncate" translate="no">{{ u.email|default:"—" }}</span>{% if u.email %} <button type="button" class="mt-copy" data-copy="{{ u.email }}" title="{% trans 'Emailni nusxalash' %}" aria-label="{% trans 'Emailni nusxalash' %}"><i data-lucide="copy" class="lu" aria-hidden="true"></i></button>{% endif %}</td>
+    <td class="hidden text-sm md:table-cell"><span class="mt-email" translate="no" title="{{ u.email }}">{{ u.email|default:"—" }}</span>{% if u.email %} <button type="button" class="mt-copy" data-copy="{{ u.email }}" title="{% trans 'Emailni nusxalash' %}" aria-label="{% trans 'Emailni nusxalash' %}"><i data-lucide="copy" class="lu" aria-hidden="true"></i></button>{% endif %}</td>
     <td class="hidden tabular text-sm xl:table-cell">{{ u.date_joined|date:"d.m.Y" }}<span class="block text-xs text-mute">{% if u.last_login %}{{ u.last_login|date:"d.m.Y H:i" }}{% else %}{% trans "kirmagan" %}{% endif %}</span></td>
     <td>
       {% if not u.is_active %}<span class="st st-bad">{% trans "Bloklangan" %}</span>{% endif %}
