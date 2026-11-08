@@ -10,12 +10,13 @@
 figures; then the rating history beside the problems per level, the year of activity across the page, the topics with
 each problem as a mark (green solved, amber tried, grey new) and the next to solve, and the badges as discs.
 Colour carries meaning only: the tier colour is the person, green/red the results, lapis the way forward.{% endcomment %}
-<section class="ca-hud ca7-ptier-band" aria-labelledby="hero-name" style="--tier: {{ tier_color }}">
+{# the band is graphite with a faint hexagon lattice; the step's colour lives only in its badge (the big one on the right) #}
+<section class="ca-hud ca7-pband" aria-labelledby="hero-name" style="--tier: {{ tier_color }}">
   <div class="ca-hud-in ca7-phud">
     <div class="ca7-pwho">
-      <span class="ca7-pav{% if not profile_user.avatar %} ca-art-{{ banner.0 }}{% endif %}">{% if profile_user.avatar %}<img src="{{ profile_user.avatar.url }}" alt="" width="96" height="96" decoding="async">{% else %}<span aria-hidden="true">{{ profile_user.username|slice:":1"|upper }}</span>{% endif %}</span>
+      <span class="ca7-pav{% if not profile_user.avatar %} ca-av-tier{% endif %}">{% if profile_user.avatar %}<img src="{{ profile_user.avatar.url }}" alt="" width="96" height="96" decoding="async">{% else %}<span aria-hidden="true">{{ profile_user.username|slice:":1"|upper }}</span>{% endif %}</span>
       <div class="min-w-0">
-        <h1 id="hero-name"><span translate="no">{{ profile_user.username }}</span><span class="ca7-ptier">{% if rating_history %}{{ tier }}{% else %}{% trans "Reytingsiz" %}{% endif %}</span></h1>
+        <h1 id="hero-name"><span translate="no">{{ profile_user.username }}</span><span class="ca7-ptier">{% if rating_history %}{% pogona_badge profile_user.rating label=False %}{{ tier|tier_uz }}{% else %}{% trans "Reytingsiz" %}{% endif %}</span></h1>
         {% if profile_user.get_full_name %}<p class="ca-hud-sub">{{ profile_user.get_full_name }}</p>{% endif %}
         <p class="ca7-pmeta">
           {% if profile_user.location %}<span><i data-lucide="map-pin" class="lu" aria-hidden="true"></i> {{ profile_user.location }}</span>{% endif %}
@@ -32,6 +33,16 @@ Colour carries meaning only: the tier colour is the person, green/red the result
         <form method="post" action="{% url 'follow' profile_user.username %}">{% csrf_token %}<button class="ca-btn {% if is_following %}ca-btn-soft{% else %}ca-btn-ghost{% endif %}"><i data-lucide="{% if is_following %}user-check{% else %}user-plus{% endif %}" class="lu" aria-hidden="true"></i>{% if is_following %}{% trans "Kuzatilmoqda" %}{% else %}{% trans "Kuzatish" %}{% endif %}</button></form>
         <a class="ca-btn ca-btn-gold" href="{% url 'classroom:duels' %}?opponent={{ profile_user.username|urlencode }}"><i data-lucide="swords" class="lu" aria-hidden="true"></i>{% trans "Duelga chaqirish" %}</a>
       </div>{% endif %}
+      {% if rating_history %}
+      {# the step is the heart of the band: the badge, its name, and how far the next one is #}
+      <div class="ca7-pemb">
+        {% pogona_badge profile_user.rating size="6.5rem" glow=True %}
+        <b>{{ tier|tier_uz }}</b>
+        {% if next_tier %}<span class="ca7-pemb-pg" role="progressbar" aria-valuenow="{{ next_tier.pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% blocktrans with next_label=next_tier.label %}{{ next_label }}gacha yo‘l{% endblocktrans %}"><i style="width: {{ next_tier.pct }}%"></i></span>
+        <small>{% blocktrans with next_label=next_tier.label need=next_tier.need %}{{ next_label }}gacha {{ need }}{% endblocktrans %}</small>
+        {% else %}<small>{% trans "Eng yuqori pog‘ona" %}</small>{% endif %}
+      </div>
+      {% endif %}
     </div>
     <dl class="ca7-pstats">
       <div><dt>{% trans "Musobaqa reytingi" %}</dt><dd>{% if rating_history %}<b class="ca7-prt tabular">{{ profile_user.rating }}</b>{% if last_delta %} <span class="ca7-pdelta{% if last_delta < 0 %} is-down{% endif %}">{{ last_delta|signed }}</span>{% endif %}{% else %}<b>—</b>{% endif %}</dd>
@@ -120,7 +131,7 @@ Colour carries meaning only: the tier colour is the person, green/red the result
   <section aria-labelledby="solved-title">
     <div class="ca7-sec-h"><h2 id="solved-title">{% trans "Masalalar" %}</h2><a class="ca-link" href="{% url 'problems:list' %}">{% trans "Barchasi" %}</a></div>
     <div class="ca7-psolved mb-4">
-      {% if next_tier and rating_history %}<p class="text-sm text-mute"><span class="ca-tier-ink font-semibold" style="--tier: {{ next_tier.color }}">{% blocktrans with next_tier_name=next_tier.name next_tier_need=next_tier.need %}{{ next_tier_name }}</span> darajasigacha <b class="text-ink tabular">{{ next_tier_need }}</b> reyting{% endblocktrans %}</p>{% endif %}
+      {% if next_tier and rating_history %}<p class="text-sm text-mute"><span class="ca-tier-ink font-semibold" style="--tier: {{ next_tier.color }}">{% blocktrans with next_tier_name=next_tier.label next_tier_need=next_tier.need %}{{ next_tier_name }}</span>gacha <b class="text-ink tabular">{{ next_tier_need }}</b> reyting{% endblocktrans %}</p>{% endif %}
     </div>
     {% if ring %}{% include "problems/_solved_ring.html" with attempting=attempting %}{% endif %}
     {% if solved_hidden > 0 %}<p class="ca7-foot-note">

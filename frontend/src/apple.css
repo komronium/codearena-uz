@@ -1,0 +1,281 @@
+/* The Apple pass, appended after app.css by build.mjs. Delete this file (and its line in build.mjs) to undo it.
+ * After Apple's WWDC talks (Designing Fluid Interfaces; Principles of Great Design; Details of UI Typography):
+ *  - quiet neutral surfaces with ONE blue for what you can touch (system blue, #0066CC as text, #0071E3 as a fill),
+ *  - bigger radii, hairline instead of frames, soft shadows,
+ *  - translucent chrome (top bar, bottom bar, dialogs) with the page scrolling under it,
+ *  - feedback on press-DOWN (a small scale), critically damped easing (no bounce: nothing here carries a flick),
+ *  - size-specific tracking: tight on large type, a touch open on the small,
+ *  - reduced motion / transparency / contrast answered separately.
+ * Every text pairing keeps 4.5:1 (borders of controls 3:1) in both themes. */
+
+:root {
+  --ca-radius: 18px;
+  --ca-radius-sm: 12px;
+  --ca-ease: cubic-bezier(.22, 1, .36, 1);   /* a critically damped spring's curve: fast start, soft landing, no overshoot */
+  --ca-glass: saturate(180%) blur(20px);
+    --ca-paper-rgb: 251 251 253;
+    --ca-panel-rgb: 245 245 247;
+    --ca-panel-line: #E5E5EA; --ca-soft: #EDEDF2; --ca-hover: #F7F7FA;
+    --ca-surface-rgb: 255 255 255;
+    --ca-field-rgb: 255 255 255;
+    --ca-sunk-rgb: 247 247 250;
+    --ca-ink-rgb: 29 29 31;
+    --ca-mute-rgb: 104 104 109;
+    --ca-line-rgb: 229 229 234;
+    --ca-edge-rgb: 142 142 147;
+    --ca-frame-rgb: 235 235 240;
+    --ca-accent-rgb: 0 102 204;
+    --ca-accent-hover-rgb: 0 82 163;
+    --ca-accent-fill-rgb: 0 113 227;
+    --ca-accent-fill-hover-rgb: 0 98 196;
+    --ca-on-fill-rgb: 255 255 255;
+    --ca-bad-rgb: 200 0 20;
+    --ca-navy-rgb: 29 29 31;
+    --ca-hud-rgb: 29 29 31;
+    --ca-shadow: 0 0 0 .5px rgb(0 0 0 / .07), 0 2px 14px rgb(0 0 0 / .05);
+    --ca-shadow-lift: 0 22px 54px -14px rgb(0 0 0 / .3), 0 0 0 .5px rgb(0 0 0 / .08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ca-paper-rgb: 0 0 0;
+    --ca-panel-rgb: 28 28 30;
+    --ca-panel-line: rgb(255 255 255 / .1); --ca-soft: rgb(255 255 255 / .08); --ca-hover: rgb(255 255 255 / .04);
+    --ca-surface-rgb: 28 28 30;
+    --ca-field-rgb: 44 44 46;
+    --ca-sunk-rgb: 20 20 22;
+    --ca-ink-rgb: 245 245 247;
+    --ca-mute-rgb: 174 174 178;
+    --ca-line-rgb: 56 56 58;
+    --ca-edge-rgb: 118 118 123;
+    --ca-frame-rgb: 44 44 46;
+    --ca-accent-rgb: 41 151 255;
+    --ca-accent-hover-rgb: 102 180 255;
+    --ca-accent-fill-rgb: 41 151 255;
+    --ca-accent-fill-hover-rgb: 102 180 255;
+    --ca-on-fill-rgb: 0 12 28;
+    --ca-bad-rgb: 255 105 97;
+    --ca-navy-rgb: 0 0 0;
+    --ca-hud-rgb: 28 28 30;
+    --ca-shadow: 0 0 0 .5px rgb(255 255 255 / .09);
+    --ca-shadow-lift: 0 24px 60px -14px rgb(0 0 0 / .85), 0 0 0 .5px rgb(255 255 255 / .12);
+  }
+}
+:root[data-theme="dark"] {
+    --ca-paper-rgb: 0 0 0;
+    --ca-panel-rgb: 28 28 30;
+    --ca-panel-line: rgb(255 255 255 / .1); --ca-soft: rgb(255 255 255 / .08); --ca-hover: rgb(255 255 255 / .04);
+    --ca-surface-rgb: 28 28 30;
+    --ca-field-rgb: 44 44 46;
+    --ca-sunk-rgb: 20 20 22;
+    --ca-ink-rgb: 245 245 247;
+    --ca-mute-rgb: 174 174 178;
+    --ca-line-rgb: 56 56 58;
+    --ca-edge-rgb: 118 118 123;
+    --ca-frame-rgb: 44 44 46;
+    --ca-accent-rgb: 41 151 255;
+    --ca-accent-hover-rgb: 102 180 255;
+    --ca-accent-fill-rgb: 41 151 255;
+    --ca-accent-fill-hover-rgb: 102 180 255;
+    --ca-on-fill-rgb: 0 12 28;
+    --ca-bad-rgb: 255 105 97;
+    --ca-navy-rgb: 0 0 0;
+    --ca-hud-rgb: 28 28 30;
+    --ca-shadow: 0 0 0 .5px rgb(255 255 255 / .09);
+    --ca-shadow-lift: 0 24px 60px -14px rgb(0 0 0 / .85), 0 0 0 .5px rgb(255 255 255 / .12);
+}
+
+/* ── the old lapis/navy that app.css hard-codes in scoped places: graphite instead ──────────────────────── */
+:root { --ca-code-bg: #161618; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ca-code-bg: #0A0A0B; } }
+:root[data-theme="dark"] { --ca-code-bg: #0A0A0B; }
+.ca-ws-ed .ca-ide {   /* the editor pane's own dark tokens */
+  --ca-ink-rgb: 245 245 247; --ca-mute-rgb: 174 174 178; --ca-line-rgb: 56 56 58; --ca-surface-rgb: 28 28 30; --ca-sunk-rgb: 18 18 20;
+  --ca-field-rgb: 44 44 46; --ca-frame-rgb: 44 44 46; --ca-accent-rgb: 41 151 255; --ca-accent-fill-rgb: 41 151 255; --ca-on-fill-rgb: 0 12 28;
+}
+.ca-ws-ed .ca-ide[data-ed-theme="light"] {   /* ...and its light variant */
+  --ca-ink-rgb: 29 29 31; --ca-mute-rgb: 104 104 109; --ca-line-rgb: 229 229 234; --ca-surface-rgb: 255 255 255; --ca-sunk-rgb: 247 247 250;
+  --ca-field-rgb: 255 255 255; --ca-frame-rgb: 235 235 240; --ca-accent-rgb: 0 102 204; --ca-accent-fill-rgb: 0 113 227; --ca-on-fill-rgb: 255 255 255;
+}
+.ca7-hseg a[aria-current] { color: #1D1D1F; }
+.ca-hud-sub, .ca-hud-stats small { color: rgb(245 245 247 / .74); }   /* neutral light grey, not the blue-tinted one */
+
+/* ── type: tracking follows size (tight when large, open when small), the page text is smoothed ─────── */
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+h1, .ca-page-title { letter-spacing: -.035em; line-height: 1.08; }
+h2 { letter-spacing: -.025em; }
+.ca-page-title { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); }
+.ca-hud h1 { font-size: clamp(1.75rem, 1.4rem + 1vw, 2.125rem); letter-spacing: -.035em; line-height: 1.08; }
+.ca-hub-title { letter-spacing: -.035em; }
+.text-xs, small, .ca-tag, .ca-label, .ca-table th { letter-spacing: .01em; }
+
+/* ── translucent chrome: the page scrolls under the bars ─────────────────────────────────────────── */
+/* the top bar stays graphite with white text in both themes (as on apple.com): the rules in app.css that make its
+   contents white (bell, streak, live pill...) keep working; only the bar itself turns into glass */
+.ca-nav {
+  background: rgb(var(--ca-navy-rgb) / .92);   /* glass, but dense enough that white page behind it does not turn it muddy grey */
+  -webkit-backdrop-filter: var(--ca-glass); backdrop-filter: var(--ca-glass);
+  border-bottom: .5px solid rgb(255 255 255 / .1); box-shadow: none;
+}
+/* scroll edge, not a hard divider: at the top the bar sits flush on the page band; the hairline and a soft shadow come
+   in as content starts to pass under it, tied 1:1 to the scroll (no timer, nothing to wait for) */
+@supports (animation-timeline: scroll()) {
+  .ca-nav { border-bottom-color: transparent; animation: ca-nav-edge linear both; animation-timeline: scroll(root block); animation-range: 0 80px; }
+  @keyframes ca-nav-edge { to { border-bottom-color: rgb(255 255 255 / .1); box-shadow: 0 10px 28px -14px rgb(0 0 0 / .5); } }
+}
+/* text on the glass: brighter than a flat grey would be (vibrancy), neutral rather than the old blue-tinted grey */
+.ca-nav-link, .ca-nav .ca-icon-btn, .ca-search-btn, .ca-nav .ca-kbd { color: rgb(245 245 247 / .86); }
+.ca-nav-link { transition: color .2s var(--ca-ease), background-color .2s var(--ca-ease); }
+.ca-nav-link:hover, .ca-nav-link.is-active, .ca-nav .ca-icon-btn:hover { color: #fff; }
+.ca-nav-link.is-active { font-weight: 600; }   /* the pill, the weight and aria-current say where you are */
+.ca-search-btn { border-radius: 9999px; }
+.ca-bottom-nav {
+  background: rgb(var(--ca-surface-rgb) / .78);
+  -webkit-backdrop-filter: var(--ca-glass); backdrop-filter: var(--ca-glass);
+  border-top: .5px solid rgb(var(--ca-ink-rgb) / .12);
+}
+
+/* ── buttons: pills, and they answer the press, not the release ──────────────────────────────────── */
+.ca-btn {
+  border-radius: 9999px; padding: .55rem 1.15rem; font-weight: 500; letter-spacing: -.005em;
+  transition: background-color .2s var(--ca-ease), border-color .2s var(--ca-ease), color .2s var(--ca-ease),
+              box-shadow .2s var(--ca-ease), transform .4s var(--ca-ease);
+}
+.ca-btn-xs { padding: .25rem .7rem; }
+.ca-btn:active:not(:disabled), .ca-icon-btn:active, .ca-search-btn:active, .ca-pills a:active, .ca-bottom-nav a:active {
+  transform: scale(.97); transition-duration: .08s;
+}
+.ca-btn-ghost { border-color: transparent; background: rgb(var(--ca-ink-rgb) / .07); }
+.ca-btn-ghost:hover:not(:disabled) { background: rgb(var(--ca-ink-rgb) / .12); }
+/* the one main action is blue now, not gold (gold stays for medals, the streak and "in progress": things that mean something).
+   On the page it follows the theme's blue; on the always-dark bars and cards it is the same blue in both themes, with white text (4.6:1). */
+.ca-btn-gold, .ca-auth-card .ca-btn-primary { background: rgb(var(--ca-accent-fill-rgb)); color: rgb(var(--ca-on-fill-rgb)); }
+.ca-btn-gold:hover:not(:disabled), .ca-auth-card .ca-btn-primary:hover:not(:disabled) { background: rgb(var(--ca-accent-fill-hover-rgb)); }
+.ca-nav .ca-btn-primary, .ca-band .ca-btn-primary, .ca-hud .ca-btn-primary, .ca-band .ca-btn-gold, .ca-hud .ca-btn-gold,
+.ca-dashboard-live .ca-btn-primary, .ca-dashboard-live .ca-btn-gold { background: #0071E3; color: #fff; }
+.ca-nav .ca-btn-primary:hover:not(:disabled), .ca-band .ca-btn-primary:hover:not(:disabled), .ca-hud .ca-btn-primary:hover:not(:disabled),
+.ca-band .ca-btn-gold:hover:not(:disabled), .ca-hud .ca-btn-gold:hover:not(:disabled),
+.ca-dashboard-live .ca-btn-primary:hover:not(:disabled), .ca-dashboard-live .ca-btn-gold:hover:not(:disabled) { background: #0062C4; }
+.ca-hud .ca-btn-ghost, .ca-hud .ca-btn-soft, .ca-band .ca-btn-ghost { color: #fff; background: rgb(255 255 255 / .14); border-color: transparent; }
+.ca-hud .ca-btn-ghost:hover:not(:disabled), .ca-hud .ca-btn-soft:hover:not(:disabled), .ca-band .ca-btn-ghost:hover:not(:disabled) { background: rgb(255 255 255 / .22); }
+.ca-icon-btn { transition: background-color .2s var(--ca-ease), transform .4s var(--ca-ease); }
+.ca-pills a { transition: color .2s var(--ca-ease), background-color .2s var(--ca-ease), transform .4s var(--ca-ease); }
+
+/* ── fields ──────────────────────────────────────────────────────────────────────────────────────── */
+.ca-input, .ca-select { padding: .55rem .8rem; transition: border-color .2s var(--ca-ease), box-shadow .2s var(--ca-ease); }
+.ca-input:focus, .ca-select:focus { box-shadow: 0 0 0 4px rgb(var(--ca-accent-rgb) / .22); }
+
+/* ── lists: a calm hover instead of a blue wash ──────────────────────────────────────────────────── */
+.ca-table tbody tr:hover td { background: rgb(var(--ca-ink-rgb) / .045); }
+
+/* ── floating glass: dialogs, the command palette, menus, the phone sheet ────────────────────────────────────
+ * One material, its weight by size: the bigger the surface the thicker it reads (more blur, deeper shadow).
+ * A bright hairline on the top edge is light catching the material. */
+:root { --ca-edge-light: inset 0 .5px 0 rgb(255 255 255 / .75); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ca-edge-light: inset 0 .5px 0 rgb(255 255 255 / .1); } }
+:root[data-theme="dark"] { --ca-edge-light: inset 0 .5px 0 rgb(255 255 255 / .1); }
+.ca-dialog, .ca-palette, .ca-sheet, .ca-dropdown-panel {
+  --ca-mat: saturate(180%) blur(26px);
+  border: .5px solid rgb(var(--ca-ink-rgb) / .12);
+  background: rgb(var(--ca-surface-rgb) / .86);
+  -webkit-backdrop-filter: var(--ca-mat); backdrop-filter: var(--ca-mat);
+}
+.ca-dialog, .ca-sheet { --ca-mat: saturate(180%) blur(34px); background: rgb(var(--ca-surface-rgb) / .88); box-shadow: var(--ca-edge-light), var(--ca-shadow-lift); }
+.ca-dialog { border-radius: 22px; }
+.ca-sheet { border-radius: 22px 22px 0 0; }
+.ca-palette { border-radius: 20px; transform-origin: top center; box-shadow: var(--ca-edge-light), 0 24px 60px -14px rgb(0 0 0 / .36); }
+.ca-dropdown-panel { border-radius: 16px; transform-origin: top right;   /* a menu grows out of the button it belongs to */
+  box-shadow: var(--ca-edge-light), 0 12px 32px -12px rgb(0 0 0 / .24), 0 0 0 .5px rgb(0 0 0 / .04); }
+/* inside the top bar a backdrop-filter cannot see past the bar's own (nested filters blur only their parent's content),
+   so the bar's menus are near-opaque instead of showing the page's text through */
+.ca-nav .ca-dropdown-panel, .ca-nav .ca-bell-panel { background: rgb(var(--ca-surface-rgb) / .97); }
+.ca-dropdown-item { transition: background-color .15s var(--ca-ease), transform .3s var(--ca-ease); }
+.ca-dropdown-item:active { transform: scale(.98); transition-duration: .06s; }
+/* a modal task dims and blurs what is behind it */
+.ca-dialog::backdrop, .ca-palette::backdrop, .ca-sheet::backdrop { background: rgb(0 0 0 / .34); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@keyframes ca-pop { from { opacity: 0; transform: scale(.95); } }
+
+/* Arriving and leaving on the same path. Transitions, not @keyframes: a transition retargets from wherever the surface is
+ * on screen, so closing a half-opened sheet reverses it instead of jumping. @starting-style gives the first frame,
+ * overlay/display keep a closing <dialog> on screen until it has gone. The glass materialises: its blur comes in
+ * with the scale, so it reads as a material arriving, not a picture fading. */
+@media (prefers-reduced-motion: no-preference) {
+  .ca-dialog[open], .ca-palette[open], .ca-sheet[open] { animation: none; }
+  .ca-dialog, .ca-palette {
+    opacity: 0; transform: scale(.96);
+    transition: opacity .22s var(--ca-ease), transform .34s var(--ca-ease), -webkit-backdrop-filter .34s var(--ca-ease), backdrop-filter .34s var(--ca-ease),
+                overlay .34s allow-discrete, display .34s allow-discrete;
+  }
+  .ca-dialog[open], .ca-palette[open] { opacity: 1; transform: none; }
+  .ca-sheet { transform: translateY(100%); transition: transform .42s var(--ca-ease), overlay .42s allow-discrete, display .42s allow-discrete; }
+  .ca-sheet[open] { transform: none; }   /* in from the bottom, out to the bottom */
+  .ca-dialog::backdrop, .ca-palette::backdrop, .ca-sheet::backdrop {
+    opacity: 0; transition: opacity .3s var(--ca-ease), overlay .34s allow-discrete, display .34s allow-discrete;
+  }
+  .ca-dialog[open]::backdrop, .ca-palette[open]::backdrop, .ca-sheet[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .ca-dialog[open], .ca-palette[open] { opacity: 0; transform: scale(.96); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+    .ca-sheet[open] { transform: translateY(100%); }
+    .ca-dialog[open]::backdrop, .ca-palette[open]::backdrop, .ca-sheet[open]::backdrop { opacity: 0; }
+  }
+  .ca-dropdown[open] > .ca-dropdown-panel { animation: ca-pop .28s var(--ca-ease); }
+  /* light <-> dark: an eased cross-fade of the whole page (base.html wraps the switch in a view transition) */
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; animation-timing-function: var(--ca-ease); }
+}
+
+/* ── pog'ona (apps.accounts.tiers): the step badge, a hexagon with the step number ─────────────────────────────────
+ * Next to a name it is the text's size, in the step colour pulled toward the ink (so it reads on light and dark);
+ * on the always-dark profile band and in the step-up window it is big, pulled toward white, and lit. */
+:root { --ca-lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5'%3E%3Cpath d='M14 0L28 8V24L14 32L0 24V8Z M14 32V48.5' fill='none' stroke='%23fff' stroke-opacity='.06'/%3E%3C/svg%3E"); }
+.ca-pg { display: inline-block; width: 1.05em; height: 1.14em; margin-left: .3em; vertical-align: -.16em; flex-shrink: 0;
+  color: color-mix(in oklab, var(--tier) 82%, rgb(var(--ca-ink-rgb))); }
+.ca-pg.is-glow { margin: 0; color: color-mix(in oklab, var(--tier) 80%, #fff);
+  filter: drop-shadow(0 0 1.1rem color-mix(in oklab, var(--tier) 60%, transparent)); }
+.ca-user-tier { display: inline-flex; align-items: center; gap: .25rem; }
+.ca-user-tier .ca-pg, .ca7-ptier .ca-pg { margin-left: 0; }
+
+/* letter avatars: one tint of the step colour (the per-tier pictures are gone) */
+.ca-avatar.ca-av-tier, .ca7-pav.ca-av-tier { background: color-mix(in oklab, var(--tier, #8E8E93) 72%, #1d1d1f); color: #fff; }
+
+/* the profile band (B): graphite, a faint lattice of our hexagon fading in from the right, the step only in its badge */
+.ca-hud.ca7-pband { background-color: rgb(var(--ca-hud-rgb));
+  background-image: linear-gradient(90deg, rgb(var(--ca-hud-rgb)) 30%, rgb(var(--ca-hud-rgb) / 0) 80%), var(--ca-lattice); }
+.ca7-pband .ca7-ptier { display: inline-flex; align-items: center; gap: .3rem; color: color-mix(in oklab, var(--tier) 55%, #fff); }
+.ca7-pband .ca7-pav { box-shadow: 0 0 0 3px rgb(255 255 255 / .16); }
+.ca7-pemb { display: flex; flex-direction: column; align-items: center; gap: .35rem; flex: none; margin-left: 1.5rem; text-align: center; color: #fff; }
+.ca7-pemb > b { font-size: .875rem; font-weight: 600; letter-spacing: .005em; }
+.ca7-pemb > small { font-size: .75rem; color: rgb(245 245 247 / .74); letter-spacing: .01em; }
+.ca7-pemb-pg { display: block; width: 7.5rem; height: 5px; border-radius: 9999px; overflow: hidden; background: rgb(255 255 255 / .14); }
+.ca7-pemb-pg > i { display: block; height: 100%; border-radius: inherit; background: color-mix(in oklab, var(--tier) 80%, #fff); }
+@media (max-width: 767px) {
+  .ca7-pemb { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; width: 100%; margin: .75rem 0 0; gap: .25rem .6rem; text-align: left; }
+  .ca7-pemb .ca-pg.is-glow { width: 2.75rem !important; height: 2.98rem !important; }
+}
+
+/* the step-up window opens on the same band, with the new badge in the middle */
+.ca-pg-hero { display: grid; place-items: center; height: 8.5rem; color-scheme: dark;
+  background-color: rgb(var(--ca-hud-rgb)); background-image: var(--ca-lattice); }
+
+/* ── people who asked for less ───────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ca-btn:active:not(:disabled), .ca-icon-btn:active, .ca-search-btn:active, .ca-pills a:active, .ca-bottom-nav a:active { transform: none; }
+  .ca-btn, .ca-icon-btn, .ca-pills a { transition-property: background-color, border-color, color; }
+  .ca-dropdown-item:active { transform: none; }
+  /* less motion is not no feedback: the floating surfaces cross-fade in place instead of scaling or sliding */
+  .ca-dialog[open], .ca-palette[open], .ca-sheet[open] { animation: none; }
+  .ca-dialog, .ca-palette, .ca-sheet { opacity: 0; transition: opacity .18s ease, overlay .18s allow-discrete, display .18s allow-discrete; }
+  .ca-dialog[open], .ca-palette[open], .ca-sheet[open] { opacity: 1; }
+  @starting-style { .ca-dialog[open], .ca-palette[open], .ca-sheet[open] { opacity: 0; } }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ca-nav, .ca-bottom-nav, .ca-dialog, .ca-dropdown-panel, .ca-palette, .ca-sheet { background: rgb(var(--ca-surface-rgb)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ca-nav { background: rgb(var(--ca-navy-rgb)); }   /* its text is white: a solid dark bar, never the white surface */
+  .ca-dialog::backdrop, .ca-palette::backdrop, .ca-sheet::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(0 0 0 / .5); }
+}
+@media (prefers-contrast: more) {
+  :root { --ca-line-rgb: 118 118 123; --ca-panel-line: rgb(118 118 123); }
+  .ca-nav { background: rgb(var(--ca-navy-rgb)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ca-bottom-nav { background: rgb(var(--ca-surface-rgb)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ca-nav { border-bottom: 1px solid rgb(255 255 255 / .6); }
+  .ca-bottom-nav { border-top: 1px solid rgb(var(--ca-ink-rgb) / .6); }
+  .ca-btn-ghost { border-color: rgb(var(--ca-ink-rgb) / .6); }
+}

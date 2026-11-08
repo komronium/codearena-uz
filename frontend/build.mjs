@@ -167,7 +167,9 @@ async function lucideSubset() {
 async function main() {
   // Tailwind: fonts first, then src/app.css (preflight, components, ca-* classes, utilities).
   const input = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ca-css-")), "app.css");
-  fs.writeFileSync(input, fontFaces() + fs.readFileSync(path.join(HERE, "src/app.css"), "utf8"));
+  // apple.css goes last: the Apple pass (tokens, translucent bars, pills) overrides what app.css set
+  fs.writeFileSync(input, fontFaces() + fs.readFileSync(path.join(HERE, "src/app.css"), "utf8")
+    + "\n" + fs.readFileSync(path.join(HERE, "src/apple.css"), "utf8"));
   execFileSync(process.execPath, [nm("tailwindcss/lib/cli.js"), "-c", path.join(HERE, "tailwind.config.js"),
     "-i", input, "-o", out("static/css/app.css"), "--minify"],
   // its progress chatter goes to stderr; a failure still throws with the message

@@ -115,7 +115,7 @@ the console (samples, your own input, the run's result) and the one gold "Yubori
           <span class="ca-tagrow"><span class="text-mute">{% trans "mavzu:" %}</span> {% for t in problem.tags.all|slice:":6" %}<a class="ca-facts7-tag{% if t.kind == 'sql' %} is-sql{% endif %}" href="{% url 'problems:list' %}?tag={{ t.name|urlencode }}">{{ t.name|tag_uz }}</a>{% endfor %}{% if problem.tags.all|length > 6 %}<span class="text-mute tabular" title="{% blocktrans with problem_tags_all=problem.tags.all|length|add:'-6' %}Yana {{ problem_tags_all }} ta mavzu{% endblocktrans %}">+{{ problem.tags.all|length|add:"-6" }}</span>{% endif %}</span>
           {% endif %}
           {% if not contest %}
-          <span class="text-mute">{% trans "muallif:" %} <a class="ca-tier-ink font-semibold{{ problem.author.rating|lg }}" href="{% url 'profile' problem.author.username %}" translate="no" style="--tier: {{ problem.author.rating|tier_color }}">{{ problem.author.username }}</a></span>
+          <span class="text-mute">{% trans "muallif:" %} <a class="ca-tier-ink font-semibold" href="{% url 'profile' problem.author.username %}" translate="no" style="--tier: {{ problem.author.rating|tier_color }}">{{ problem.author.username }}</a></span>
           {% endif %}
         </div>
       </div>

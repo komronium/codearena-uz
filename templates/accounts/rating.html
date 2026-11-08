@@ -35,7 +35,7 @@ own row marked.{% endcomment %}
       </nav>
     </div>
   </div>
-  {% if q or tier_sel or geo.active %}<p class="ca7-found">{% if geo.city or geo.school or geo.group %}<b>{% if geo.city %}{{ geo.city }}{% endif %}{% if geo.city and geo.school %}, {% endif %}{% if geo.school %}{{ geo.school }}{% endif %}{% if geo.group %}{% if geo.city or geo.school %}, {% endif %}{{ geo.group }}{% endif %}</b>{% endif %}{% if tier_sel %}<b class="ca-tier-ink" style="--tier: {% for t in tiers %}{% if t.name == tier_sel %}{{ t.color }}{% endif %}{% endfor %}">{{ tier_sel }}</b>{% endif %}{% if q %} «{{ q }}»{% endif %}{% blocktrans with users_paginator_count=users.paginator.count %}: {{ users_paginator_count }} ta ·{% endblocktrans %} <a class="ca-link" href="{% url 'rating' %}">{% trans "hammasi" %}</a></p>{% endif %}
+  {% if q or tier_sel or geo.active %}<p class="ca7-found">{% if geo.city or geo.school or geo.group %}<b>{% if geo.city %}{{ geo.city }}{% endif %}{% if geo.city and geo.school %}, {% endif %}{% if geo.school %}{{ geo.school }}{% endif %}{% if geo.group %}{% if geo.city or geo.school %}, {% endif %}{{ geo.group }}{% endif %}</b>{% endif %}{% if tier_sel %}<b class="ca-tier-ink" style="--tier: {% for t in tiers %}{% if t.pogona == tier_sel %}{{ t.color }}{% endif %}{% endfor %}">{{ tier_sel }}-pog‘ona</b>{% endif %}{% if q %} «{{ q }}»{% endif %}{% blocktrans with users_paginator_count=users.paginator.count %}: {{ users_paginator_count }} ta ·{% endblocktrans %} <a class="ca-link" href="{% url 'rating' %}">{% trans "hammasi" %}</a></p>{% endif %}
   {% if users %}
   <div class="overflow-x-auto ca7-board">
   <table class="ca-table ca-table-flat">
@@ -47,7 +47,7 @@ own row marked.{% endcomment %}
       <td>{% if u == user %}{% include "accounts/_u7.html" with u=u you=True %}{% else %}{% include "accounts/_u7.html" with u=u you=False %}{% endif %}</td>
       <td class="hidden text-right tabular sm:table-cell">{{ u.contest_count }}</td>
       <td class="text-right tabular font-semibold {% if u.last_delta > 0 %}text-ok{% elif u.last_delta < 0 %}text-bad{% else %}text-mute{% endif %}">{{ u.last_delta|signed }}</td>
-      <td class="text-right tabular font-bold"><span class="ca-tier-ink" style="--tier: {{ u.rating|tier_color }}" title="{{ u.rating|tier_name }}">{{ u.rating }}<span class="sr-only"> {{ u.rating|tier_name }}</span></span></td>
+      <td class="text-right tabular font-bold"><span class="ca-tier-ink" style="--tier: {{ u.rating|tier_color }}" title="{{ u.rating|pogona_label }}">{{ u.rating }}<span class="sr-only"> {{ u.rating|pogona_label }}</span></span></td>
     </tr>
     {% endfor %}
     </tbody>
@@ -65,16 +65,16 @@ own row marked.{% endcomment %}
     <div class="ca-box-cap ca-hd"><h2 id="tiers-title">{% trans "Reyting taqsimoti" %}</h2>{% if chart %}<span class="ca-box-tools tabular text-mute">{% blocktrans with n=chart.n median=chart.median %}{{ n }} kishi · median {{ median }}{% endblocktrans %}</span>{% endif %}{% if tier_sel %}<a class="ca-box-tools ca-link" href="{% querystring tier=None page=None %}">{% trans "Hammasi" %}</a>{% endif %}</div>
     {% if me %}{% for t in tiers %}{% if t.here %}
     <div class="ca7-tier-me" style="--tier: {{ t.color }}">
-      <p><b class="tabular">{{ user.rating }}</b>{% if me.next %}<span><b class="ca-tier-ink" style="--tier: {{ me.next.color }}">{% blocktrans with me_next_name=me.next.name me_next_need=me.next.need %}{{ me_next_name }}</b> gacha <b class="tabular">+{{ me_next_need }}</b>{% endblocktrans %}</span>{% else %}<span>{% trans "Eng yuqori daraja" %}</span>{% endif %}</p>
-      <span class="ca7-ladder-pg" role="progressbar" aria-valuenow="{{ t.pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% blocktrans with t_name=t.name %}{{ t_name }} darajasi ichidagi o‘rningiz{% endblocktrans %}"><i style="width: {{ t.pct }}%"></i></span>
+      <p><b class="tabular">{{ user.rating }}</b>{% if me.next %}<span><b class="ca-tier-ink" style="--tier: {{ me.next.color }}">{% blocktrans with me_next_name=me.next.label me_next_need=me.next.need %}{{ me_next_name }}</b>gacha <b class="tabular">+{{ me_next_need }}</b>{% endblocktrans %}</span>{% else %}<span>{% trans "Eng yuqori pog‘ona" %}</span>{% endif %}</p>
+      <span class="ca7-ladder-pg" role="progressbar" aria-valuenow="{{ t.pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% blocktrans with t_name=t.name|tier_uz %}{{ t_name }} ichidagi o‘rningiz{% endblocktrans %}"><i style="width: {{ t.pct }}%"></i></span>
     </div>
     {% endif %}{% endfor %}{% endif %}
     <ol class="ca7-tiers">
       {% for t in tiers reversed %}
-      <li style="--tier: {{ t.color }}" class="{% if me and t.here %}is-me{% endif %}{% if not t.count %} is-empty{% endif %}{% if tier_sel == t.name %} is-sel{% endif %}"{% if me and t.here %} aria-current="true"{% endif %}>
-        <a class="ca7-ladder-go" href="{% if tier_sel == t.name %}{% querystring tier=None page=None %}{% else %}{% querystring tier=t.name page=None %}{% endif %}" aria-label="{{ t.name }}: {% if tier_sel == t.name %}{% trans 'filtrni olib tashlash' %}{% else %}{% trans 'shu darajadagilarni ko‘rsatish' %}{% endif %}"></a>
+      <li style="--tier: {{ t.color }}" class="{% if me and t.here %}is-me{% endif %}{% if not t.count %} is-empty{% endif %}{% if tier_sel == t.pogona %} is-sel{% endif %}"{% if me and t.here %} aria-current="true"{% endif %}>
+        <a class="ca7-ladder-go" href="{% if tier_sel == t.pogona %}{% querystring tier=None page=None %}{% else %}{% querystring tier=t.pogona page=None %}{% endif %}" aria-label="{{ t.name|tier_uz }}: {% if tier_sel == t.pogona %}{% trans 'filtrni olib tashlash' %}{% else %}{% trans 'shu pog‘onadagilarni ko‘rsatish' %}{% endif %}"></a>
         <i class="ca7-ladder-dot" aria-hidden="true"></i>
-        <span class="ca7-tier-n"><span><b class="ca-tier-ink{% if not t.ceiling %} ca-lg{% endif %}">{{ t.name }}</b>{% if me and t.here %}<em>{% trans "Siz" %}</em>{% endif %}</span><small class="tabular">{% if t.floor %}{{ t.floor }}{% else %}0{% endif %}{% if t.ceiling %}–{{ t.ceiling|add:"-1" }}{% else %}+{% endif %}</small></span>
+        <span class="ca7-tier-n"><span><b class="ca-tier-ink">{{ t.name|tier_uz }}</b>{% if me and t.here %}<em>{% trans "Siz" %}</em>{% endif %}</span><small class="tabular">{% if t.floor %}{{ t.floor }}{% else %}0{% endif %}{% if t.ceiling %}–{{ t.ceiling|add:"-1" }}{% else %}+{% endif %}</small></span>
         <span class="ca7-tier-c tabular">{% blocktrans with t_count=t.count %}<b>{{ t_count }}</b> kishi{% endblocktrans %}{% if t.count %} <small>{{ t.share }}%</small>{% endif %}</span>
         <span class="ca7-tier-bar" aria-hidden="true"><i style="width: {{ t.bar }}%"></i></span>
       </li>

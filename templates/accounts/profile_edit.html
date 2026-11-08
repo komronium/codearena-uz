@@ -21,12 +21,12 @@
         {% if user.avatar %}
         <img id="avatar-preview" src="{{ user.avatar.url }}" alt="" class="h-20 w-20 rounded-[var(--ca-radius)] object-cover">
         {% else %}
-        <div class="ca-avatar ca-art-{{ user.rating|tier_slug }} h-20 w-20 !rounded-[var(--ca-radius)] text-3xl" style="--tier: {{ user.rating|tier_color }}"><span id="avatar-letter">{{ user.username|first }}</span><img id="avatar-preview" alt="" class="hidden h-20 w-20 rounded-[var(--ca-radius)] object-cover"></div>
+        <div class="ca-avatar ca-av-tier h-20 w-20 !rounded-[var(--ca-radius)] text-3xl" style="--tier: {{ user.rating|tier_color }}"><span id="avatar-letter">{{ user.username|first }}</span><img id="avatar-preview" alt="" class="hidden h-20 w-20 rounded-[var(--ca-radius)] object-cover"></div>
         {% endif %}
       </div>
       <div class="min-w-0">
-        <p class="ca-tier-ink truncate text-lg font-bold{{ user.rating|lg }}" translate="no" style="--tier: {{ user.rating|tier_color }}">{{ user.username }}</p>
-        <p class="text-sm text-mute">{{ user.rating|tier_name }} · {{ user.rating }}</p>
+        <p class="ca-tier-ink truncate text-lg font-bold" translate="no" style="--tier: {{ user.rating|tier_color }}">{{ user.username }}</p>
+        <p class="text-sm text-mute">{{ user.rating|pogona_label }} · {{ user.rating }}</p>
         <input class="sr-only" type="file" name="avatar" id="id_avatar" accept="image/*">
         <label class="ca-btn ca-btn-ghost mt-2 cursor-pointer !py-1.5 text-sm" for="id_avatar"><i data-lucide="camera" class="lu" aria-hidden="true"></i>{% trans "Rasm tanlash" %}</label>
         <p class="mt-1 text-xs text-mute">{% trans "PNG yoki JPG, kvadrat rasm yaxshi ko‘rinadi." %}</p>

@@ -1,43 +1,40 @@
-"""Rating tiers and everything that hangs off them: colours, the profile picture per tier,
-the progress to the next tier, and the daily-streak badges. Views, template tags and context
-processors all import from here."""
+"""Rating tiers ("pog'ona") and everything that hangs off them: the step, its name and colour, and the progress
+to the next one. Views, template tags and context processors all import from here.
 
-from django.utils.translation import get_language, gettext_lazy as _tl
+Eight steps, counted down to mastery the way Codewars counts kyu: 8-pog'ona at the bottom, 1-pog'ona at the top.
+A number is a distance, not a judgement, so nobody's step reads as an insult; "Usta" is kept for the steps above
+these, added later. Colours go in pairs, as on Codewars: grey, yellow, blue, purple."""
 
-# (floor, ceiling, name, color) — floor None = -inf, ceiling None = +inf. The freshman scale
-# (shown ratings start at 0, see apps.contests.rating) with Codeforces' tier names and colours.
-# Users.seen_tier stores these names: renaming one needs a data migration (accounts 0012).
+from django.utils.translation import gettext_lazy as _tl
+
+# (floor, ceiling, key, color) — floor None = -inf, ceiling None = +inf. The freshman scale (shown ratings start at
+# 0, see apps.contests.rating). The keys are the old Codeforces names: users.seen_tier stores them and the API
+# returns them, so they stay as keys; what a page shows is pogona_label() / tier_label().
 RATING_TIERS = [
-    (None, 700, "Newbie", "#888888"),
-    (700, 900, "Pupil", "#008000"),
-    (900, 1100, "Specialist", "#03A89E"),
-    (1100, 1300, "Expert", "#0000FF"),
-    (1300, 1500, "Candidate Master", "#AA00AA"),
-    (1500, 1700, "Master", "#FF8C00"),
-    (1700, 1900, "Grandmaster", "#FF0000"),
-    (1900, None, "Legendary Grandmaster", "#FF0000"),
+    (None, 700, "Newbie", "#8E8E93"),
+    (700, 900, "Pupil", "#8E8E93"),
+    (900, 1100, "Specialist", "#D9A400"),
+    (1100, 1300, "Expert", "#D9A400"),
+    (1300, 1500, "Candidate Master", "#0A84FF"),
+    (1500, 1700, "Master", "#0A84FF"),
+    (1700, 1900, "Grandmaster", "#AF52DE"),
+    (1900, None, "Legendary Grandmaster", "#AF52DE"),
 ]
-# Uzbek gloss for the Codeforces names (the names themselves stay: users.seen_tier stores them).
-TIER_UZ = {"Newbie": _tl("Yangi"), "Pupil": _tl("Shogird"), "Specialist": _tl("Mutaxassis"), "Expert": _tl("Bilimdon"),
-           "Candidate Master": _tl("Master nomzodi"), "Master": _tl("Master"), "Grandmaster": _tl("Grossmeyster"),
-           "Legendary Grandmaster": _tl("Afsonaviy")}
+TIER_ORDER = {name: i for i, (_floor, _ceiling, name, _color) in enumerate(RATING_TIERS)}
+STEPS = len(RATING_TIERS)
+
+
+def pogona_of(name: str) -> int:
+    """The step number of a tier key: 8 for the bottom one, 1 for the top."""
+    return STEPS - TIER_ORDER[name]
 
 
 def tier_label(name: str) -> str:
-    """A tier as the page shows it: the Codeforces name, glossed in Uzbek on the Uzbek pages."""
-    return str(TIER_UZ.get(name, name)) if get_language() == "uz" else name
-TIER_ORDER = {name: i for i, (_floor, _ceiling, name, _color) in enumerate(RATING_TIERS)}
-# Legendary names are written like Codeforces' LGM: the first letter in ink (black on light), the rest red.
-LEGENDARY = RATING_TIERS[-1][0]
+    """A tier as every page shows it: "3-pog‘ona" (whatever the language code: the site is Uzbek)."""
+    if name not in TIER_ORDER:
+        return name
+    return str(_tl("{n}-pog‘ona")).format(n=pogona_of(name))
 
-# Profile banner per tier: (CSS modifier, the insignia's name; one more mark each step up). Styles live in app.css
-# (.ca-banner-<slug> for the banner, .ca-art-<slug> for letter avatars).
-TIER_BANNERS = {
-    "Newbie": ("boshlovchi", _tl("Chiziq")), "Pupil": ("shogird", _tl("Bir chevron")),
-    "Specialist": ("mutaxassis", _tl("Ikki chevron")), "Expert": ("bilimdon", _tl("Uch chevron")),
-    "Candidate Master": ("master", _tl("Yulduzli chevron")), "Master": ("ustoz", _tl("Yulduzli planka")),
-    "Grandmaster": ("grandmaster", _tl("Dafna")), "Legendary Grandmaster": ("afsonaviy", _tl("Toj")),
-}
 
 def _band(rating: int) -> tuple:
     for band in RATING_TIERS:
@@ -55,22 +52,23 @@ def tier_color(rating: int) -> str:
     return _band(rating)[3]
 
 
-def is_legendary(rating: int) -> bool:
-    return rating >= LEGENDARY
+def pogona(rating: int) -> int:
+    """The step of a rating: 8 … 1."""
+    return pogona_of(rating_tier(rating))
 
 
-def tier_banner(rating: int) -> tuple[str, str]:
-    """(css slug, picture name) of the rating's tier."""
-    return TIER_BANNERS[rating_tier(rating)]
+def pogona_label(rating: int) -> str:
+    return tier_label(rating_tier(rating))
 
 
 def next_tier(rating: int) -> dict | None:
-    """The tier above `rating`: its name, colour, the points still needed and the percent
-    of the way through the current tier (the bottom tier counts from 0). None at the top."""
+    """The step above `rating`: its key, label, number, colour, the points still needed and the percent of the way
+    through the current step (the bottom one counts from 0). None at the top."""
     for i, (floor, ceiling, _name, _color) in enumerate(RATING_TIERS):
         if ceiling is not None and rating < ceiling and (floor is None or rating >= floor):
             _floor, _ceiling, name, color = RATING_TIERS[i + 1]
             floor = floor or 0
             pct = max(0, round(100 * (rating - floor) / (ceiling - floor)))
-            return {"name": name, "color": color, "need": ceiling - rating, "pct": pct}
+            return {"name": name, "label": tier_label(name), "pogona": pogona_of(name), "color": color,
+                    "need": ceiling - rating, "pct": pct}
     return None

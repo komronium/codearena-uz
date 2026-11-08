@@ -341,14 +341,6 @@ a.ca-st-label:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ca-picker-hit svg.lucide { flex: none; width: 1rem; height: 1rem; color: rgb(var(--ca-accent-rgb)); }
 .ca-picked > li { display: flex; align-items: center; gap: .5rem; padding: .55rem .75rem; }
 .ca-picked-n { flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-right: .25rem; border-radius: 9999px; font-size: 0.8125rem; font-weight: 600; background: rgb(var(--ca-sunk-rgb)); }
-/* profile banner: one picture per rating tier, climbing from an exercise book to a crown
-   (a line, chevrons, stars, laurels, a crown: apps.accounts.tiers.TIER_BANNERS). The tag names it. */
-.ca-banner { position: relative; height: 6.5rem; overflow: hidden; background: #E8EDF5; }
-@media (min-width: 640px) { .ca-banner { height: 8rem; } }
-.ca-banner-tag { position: absolute; right: .75rem; bottom: .6rem; display: inline-flex; align-items: center; gap: .35rem;
-  padding: .25rem .6rem; border-radius: 9999px; font-size: 0.8125rem; font-weight: 600; letter-spacing: .02em;
-  color: #fff; background: rgb(0 0 0 / .28); backdrop-filter: blur(4px); }
-.ca-banner-afsonaviy { box-shadow: inset 0 -3px 0 #FACC15; }
 /* a scroll box must hold its absolutely positioned children (the .sr-only labels in table cells),
    or they escape it and widen the whole page on phones */
 .overflow-x-auto { position: relative; }
@@ -1248,18 +1240,9 @@ pill that says how they did once your clock gets there */
 @media (prefers-reduced-motion: reduce) { .ca-ac-toast { animation: none; } }
 
 /* letter avatars: a deep gradient in the tier's Codeforces colour (a pattern made the letter unreadable); a thin tier ring on every avatar */
-.ca-avatar[class*='ca-art-'] { color: #fff !important; font-weight: 700; text-shadow: 0 1px 1px rgb(0 0 0 / .35); }
-.ca-avatar.ca-art-boshlovchi { background: linear-gradient(135deg, #8A9099, #3B4048); }
-.ca-avatar.ca-art-shogird { background: linear-gradient(135deg, #1E9E4A, #0A4A20); }
-.ca-avatar.ca-art-mutaxassis { background: linear-gradient(135deg, #0BB2A7, #045750); }
-.ca-avatar.ca-art-bilimdon { background: linear-gradient(135deg, #3B5BFF, #0E1E8C); }
-.ca-avatar.ca-art-master { background: linear-gradient(135deg, #B83DB8, #560656); }
-.ca-avatar.ca-art-ustoz { background: linear-gradient(135deg, #FF9A1F, #934600); }
-.ca-avatar.ca-art-grandmaster { background: linear-gradient(135deg, #F0443C, #780A0A); }
-.ca-avatar.ca-art-afsonaviy { background: linear-gradient(135deg, #F0443C, #240505); }
+.ca-avatar.ca-av-tier { color: #fff !important; font-weight: 700; text-shadow: 0 1px 1px rgb(0 0 0 / .35); }
 /* :where() keeps these rings at zero weight, so a podium medal ring or the profile ring wins */
-:where(.ca-user .ca-avatar, .ca-avatar[class*='ca-art-']) { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tier, #6B7280) 75%, transparent); }
-:where(.ca-avatar.ca-art-afsonaviy) { box-shadow: 0 0 0 2px #FACC15; }
+:where(.ca-user .ca-avatar, .ca-avatar.ca-av-tier) { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tier, #6B7280) 75%, transparent); }
 
 /* daily-streak badges on the profile: Chiroq 7, Mash'al 30, Quyosh 100 days */
 .ca-badge { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem; border-radius: 9999px; font-size: 0.8125rem; font-weight: 600; }
@@ -1446,8 +1429,6 @@ a.ca-badge:hover { filter: brightness(.95); }
 .ca-tag-out { color: rgb(var(--ca-mute-rgb)); background: transparent; box-shadow: inset 0 0 0 1px rgb(var(--ca-line-rgb)); font-weight: 500; }
 
 /* Legendary Grandmaster, Codeforces' legendary style: the first letter in ink, the rest in the tier red */
-:is(span, a).ca-lg { display: inline-block; max-width: 100%; }  /* ::first-letter needs a block box */
-.ca-lg::first-letter { color: rgb(var(--ca-ink-rgb)); }
 
 /* big numbers are data too */
 .ca-stat-value, .ca-hero-stats dd, .ca-st-mine-rank { font-family: var(--ca-mono); letter-spacing: -.03em; font-weight: 600; }
@@ -1998,14 +1979,6 @@ td a[href^="/problems/"]:not([href="/problems/"]):not([href*="?"]), .ca-rows a[h
 @media (min-width: 1920px) { html { font-size: 16px; } }
 
 /* the tier banner: a flat tier-colour gradient and the tier's rank insignia (bar, chevrons, stars, wreath, crown), one more mark each step up */
-.ca-banner-boshlovchi { background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%20180%22%20fill=%22none%22%20stroke=%22%23E2E8F0%22%20color=%22%23E2E8F0%22%20stroke-width=%2213%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20opacity=%22.92%22%3E%3Cline%20x1=%2265.0%22%20y1=%2290%22%20x2=%22155.0%22%20y2=%2290%22/%3E%3C/svg%3E") no-repeat right 3.5rem center / auto 72%, radial-gradient(70% 140% at 85% 20%, rgb(255 255 255 / .16), transparent 62%), linear-gradient(120deg, #0B1020, #1E293B 55%, #334155); }
-.ca-banner-shogird { background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%20180%22%20fill=%22none%22%20stroke=%22%23DCFCE7%22%20color=%22%23DCFCE7%22%20stroke-width=%2213%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20opacity=%22.92%22%3E%3Cpolyline%20points=%2250%2C105%20110%2C75%20170%2C105%22/%3E%3C/svg%3E") no-repeat right 3.5rem center / auto 72%, radial-gradient(70% 140% at 85% 20%, rgb(255 255 255 / .16), transparent 62%), linear-gradient(120deg, #052E16, #14532D 55%, #15803D); }
-.ca-banner-mutaxassis { background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%20180%22%20fill=%22none%22%20stroke=%22%23CFFAFE%22%20color=%22%23CFFAFE%22%20stroke-width=%2213%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20opacity=%22.92%22%3E%3Cpolyline%20points=%2250%2C80%20110%2C50%20170%2C80%22/%3E%3Cpolyline%20points=%2250%2C112%20110%2C82%20170%2C112%22/%3E%3C/svg%3E") no-repeat right 3.5rem center / auto 72%, radial-gradient(70% 140% at 85% 20%, rgb(255 255 255 / .16), transparent 62%), linear-gradient(120deg, #083344, #0E7490 55%, #06B6D4); }
-.ca-banner-bilimdon { background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%20180%22%20fill=%22none%22%20stroke=%22%23DBEAFE%22%20color=%22%23DBEAFE%22%20stroke-width=%2213%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20opacity=%22.92%22%3E%3Cpolyline%20points=%2250%2C62%20110%2C32%20170%2C62%22/%3E%3Cpolyline%20points=%2250%2C94%20110%2C64%20170%2C94%22/%3E%3Cpolyline%20points=%2250%2C126%20110%2C96%20170%2C126%22/%3E%3C/svg%3E") no-repeat right 3.5rem center / auto 72%, radial-gradient(70% 140% at 85% 20%, rgb(255 255 255 / .16), transparent 62%), linear-gradient(120deg, #0B1B4D, #1D4ED8 55%, #3B82F6); }
-.ca-banner-master { background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%20180%22%20fill=%22none%22%20stroke=%22%23EDE9FE%22%20color=%22%23EDE9FE%22%20stroke-width=%2213%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20opacity=%22.92%22%3E%3Cpolygon%20points=%22110.0%2C13.0%20114.0%2C22.5%20124.3%2C23.4%20116.4%2C30.1%20118.8%2C40.1%20110.0%2C34.8%20101.2%2C40.1%20103.6%2C30.1%2095.7%2C23.4%20106.0%2C22.5%22%20fill=%22currentColor%22%20stroke=%22none%22/%3E%3Cpolyline%20points=%2250%2C80%20110%2C50%20170%2C80%22/%3E%3Cpolyline%20points=%2250%2C112%20110%2C82%20170%2C112%22/%3E%3Cpolyline%20points=%2250%2C144%20110%2C114%20170%2C144%22/%3E%3C/svg%3E") no-repeat right 3.5rem center / auto 72%, radial-gradient(70% 140% at 85% 20%, rgb(255 255 255 / .16), transparent 62%), linear-gradient(120deg, #1E0B3F, #5B21B6 55%, #8B5CF6); }
-.ca-banner-ustoz { background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%20180%22%20fill=%22none%22%20stroke=%22%23FEF3C7%22%20color=%22%23FEF3C7%22%20stroke-width=%2213%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20opacity=%22.92%22%3E%3Cpolygon%20points=%2270.0%2C27.0%2073.4%2C35.3%2082.4%2C36.0%2075.6%2C41.8%2077.6%2C50.5%2070.0%2C45.9%2062.4%2C50.5%2064.4%2C41.8%2057.6%2C36.0%2066.6%2C35.3%22%20fill=%22currentColor%22%20stroke=%22none%22/%3E%3Cpolygon%20points=%22110.0%2C13.0%20114.0%2C22.5%20124.3%2C23.4%20116.4%2C30.1%20118.8%2C40.1%20110.0%2C34.8%20101.2%2C40.1%20103.6%2C30.1%2095.7%2C23.4%20106.0%2C22.5%22%20fill=%22currentColor%22%20stroke=%22none%22/%3E%3Cpolygon%20points=%22150.0%2C27.0%20153.4%2C35.3%20162.4%2C36.0%20155.6%2C41.8%20157.6%2C50.5%20150.0%2C45.9%20142.4%2C50.5%20144.4%2C41.8%20137.6%2C36.0%20146.6%2C35.3%22%20fill=%22currentColor%22%20stroke=%22none%22/%3E%3Cpolyline%20points=%2250%2C86%20110%2C56%20170%2C86%22/%3E%3Cpolyline%20points=%2250%2C118%20110%2C88%20170%2C118%22/%3E%3Cline%20x1=%2250.0%22%20y1=%22150%22%20x2=%22170.0%22%20y2=%22150%22/%3E%3C/svg%3E") no-repeat right 3.5rem center / auto 72%, radial-gradient(70% 140% at 85% 20%, rgb(255 255 255 / .16), transparent 62%), linear-gradient(120deg, #451A03, #B45309 55%, #F59E0B); }
-.ca-banner-grandmaster { background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%20180%22%20fill=%22none%22%20stroke=%22%23FFEDD5%22%20color=%22%23FFEDD5%22%20stroke-width=%2213%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20opacity=%22.92%22%3E%3Cpath%20d=%22M70%20150%20C38%20130%2034%2082%2062%2052%22/%3E%3Cpath%20d=%22M150%20150%20C182%20130%20186%2082%20158%2052%22/%3E%3Cpolygon%20points=%22110.0%2C62.0%20116.9%2C78.5%20134.7%2C80.0%20121.1%2C91.6%20125.3%2C109.0%20110.0%2C99.7%2094.7%2C109.0%2098.9%2C91.6%2085.3%2C80.0%20103.1%2C78.5%22%20fill=%22currentColor%22%20stroke=%22none%22/%3E%3Cpolyline%20points=%2250%2C140%20110%2C110%20170%2C140%22/%3E%3C/svg%3E") no-repeat right 3.5rem center / auto 72%, radial-gradient(70% 140% at 85% 20%, rgb(255 255 255 / .16), transparent 62%), linear-gradient(120deg, #431407, #C2410C 55%, #F97316); }
-.ca-banner-afsonaviy { background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%20180%22%20fill=%22none%22%20stroke=%22%23FDE68A%22%20color=%22%23FDE68A%22%20stroke-width=%2213%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20opacity=%22.92%22%3E%3Cpath%20d=%22M52%20128%20L62%2070%20L88%20100%20L110%2052%20L132%20100%20L158%2070%20L168%20128%20Z%22/%3E%3Cline%20x1=%2252%22%20y1=%22148%22%20x2=%22168%22%20y2=%22148%22/%3E%3Cpolygon%20points=%22110.0%2C23.0%20112.9%2C30.0%20120.5%2C30.6%20114.7%2C35.5%20116.5%2C42.9%20110.0%2C39.0%20103.5%2C42.9%20105.3%2C35.5%2099.5%2C30.6%20107.1%2C30.0%22%20fill=%22currentColor%22%20stroke=%22none%22/%3E%3C/svg%3E") no-repeat right 3.5rem center / auto 72%, radial-gradient(70% 140% at 85% 20%, rgb(255 255 255 / .16), transparent 62%), linear-gradient(120deg, #1C0306, #7F1D1D 55%, #DC2626); }
 
 /* ===================================================================================
    #7 shell: a navy top bar in both themes, the teal logo whose <> takes the bar's
@@ -3084,10 +3057,6 @@ sparks fly once, then the words; a click outside or the button closes it */
 words beside a photo sat lower. Centred instead, the chip and what follows it line up whatever the avatar is. */
 .ca7-u, .ca7-u ~ .text-xs, .ca7-u ~ .ca-you { vertical-align: middle; }
 /* a profile's band takes the person's tier colour: a deep tint of it behind, a light one on the figures */
-.ca-hud.ca7-ptier-band { background-color: color-mix(in oklab, var(--tier) 42%, #0B1640); }
-.ca7-ptier-band .ca7-ptier, .ca7-ptier-band .ca7-prt { color: color-mix(in oklab, var(--tier) 45%, #fff); }
-.ca7-ptier-band .ca7-pav:not(:has(img)) { color: #fff; background: color-mix(in oklab, var(--tier) 75%, #0B1640); }
-.ca7-ptier-band .ca7-pav { box-shadow: 0 0 0 3px color-mix(in oklab, var(--tier) 55%, #fff); }
 /* the rating chart: room to read, a card over each point */
 .ca7-chart { position: relative; padding: .75rem .5rem .25rem; }
 .ca7-pt { cursor: pointer; outline: none; }

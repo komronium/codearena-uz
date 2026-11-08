@@ -117,7 +117,7 @@ def test_home_rating_card_and_date(client, world):
     weekday, day_month = r.context["today_label"].split(", ")
     assert weekday in {"Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"}
     assert day_month == f"{timezone.localdate().day}-" + day_month.split("-", 1)[1]
-    assert "Master</span> darajasigacha" in r.content.decode()
+    assert "4-pog‘ona</span>gacha" in r.content.decode()
 
 
 @pytest.mark.django_db

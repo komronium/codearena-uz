@@ -12,7 +12,7 @@ re-fetches itself every 15 s with the same filters; the view answers an htmx req
     <tr>
       <td class="text-center"><a class="ca-link tabular text-xs" href="{% url 'submissions:detail' s.pk %}" title="{% trans 'Kodni ko‘rish' %}" aria-label="{% blocktrans with s_pk=s.pk %}Urinish #{{ s_pk }} kodi{% endblocktrans %}">{{ s.pk|stringformat:"06d" }}</a></td>
       <td class="text-center tabular text-mute"><time datetime="{{ s.created|date:'c' }}" title="{{ s.created|date:'d.m.Y H:i:s' }}">{{ s.elapsed }}</time></td>
-      <td class="max-w-0 truncate"><a class="ca-user-name{{ s.user.rating|lg }}" style="--tier: {{ s.user.rating|tier_color }}" href="{% querystring user=s.user.username page=None %}" title="{% blocktrans with s_user_username=s.user.username %}Faqat {{ s_user_username }} urinishlari{% endblocktrans %}" translate="no">{{ s.user.username }}</a></td>
+      <td class="max-w-0 truncate"><a class="ca-user-name" style="--tier: {{ s.user.rating|tier_color }}" href="{% querystring user=s.user.username page=None %}" title="{% blocktrans with s_user_username=s.user.username %}Faqat {{ s_user_username }} urinishlari{% endblocktrans %}" translate="no">{{ s.user.username }}</a></td>
       <td class="text-center"><a class="ca-link font-semibold" href="{% querystring problem=s.label page=None %}" title="{% blocktrans with s_problem_title=s.problem.title %}{{ s_problem_title }}: faqat shu masala{% endblocktrans %}">{{ s.label }}</a></td>
       <td class="hidden text-center text-mute md:table-cell">{{ s.language.name }}</td>
       <td class="whitespace-nowrap">{% include "submissions/_vd.html" with v=s.verdict sub=s %}</td>

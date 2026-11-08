@@ -1,21 +1,20 @@
 from django.utils.functional import SimpleLazyObject
 
 from .models import User
-from .tiers import TIER_BANNERS, TIER_ORDER, rating_tier
+from .tiers import TIER_ORDER, pogona_of, rating_tier, tier_label
 
 
 def _claim_tier_up(user) -> dict | None:
-    """Record the user's current tier; a congratulation when it is higher than the one last
-    shown. The UPDATE is conditional on the old value, so two tabs loading at once can't both
-    congratulate; the first visit only records, a drop is recorded silently."""
+    """Record the user's current step; a congratulation when it is higher than the one last shown. The UPDATE is
+    conditional on the old value, so two tabs loading at once can't both congratulate; the first visit only records,
+    a drop is recorded silently. seen_tier holds the step's key (the old Codeforces name), never what is shown."""
     now, seen = rating_tier(user.rating), user.seen_tier
     if seen == now:
         return None
     claimed = User.objects.filter(pk=user.pk, seen_tier=seen).update(seen_tier=now)
     user.seen_tier = now
     if claimed and seen and TIER_ORDER.get(now, 0) > TIER_ORDER.get(seen, 0):
-        slug, picture = TIER_BANNERS[now]
-        return {"name": now, "slug": slug, "picture": picture, "was": seen}
+        return {"name": now, "label": tier_label(now), "pogona": pogona_of(now), "was": seen, "was_label": tier_label(seen)}
     return None
 
 

@@ -1,12 +1,16 @@
 from django import template
 
-from apps.accounts.tiers import is_legendary, rating_tier, tier_banner, tier_color as _tier_color, tier_label
+from apps.accounts.tiers import pogona as _pogona
+from apps.accounts.tiers import pogona_label as _pogona_label
+from apps.accounts.tiers import rating_tier, tier_label
+from apps.accounts.tiers import tier_color as _tier_color
 
 register = template.Library()
 
 
 @register.filter
 def tier_name(rating: int) -> str:
+    """The tier key of a rating (the old Codeforces name: a key, never shown; show pogona_label)."""
     return rating_tier(rating)
 
 
@@ -16,18 +20,25 @@ def tier_color(rating: int) -> str:
 
 
 @register.filter
-def tier_slug(rating: int) -> str:
-    """CSS modifier of the tier's picture: .ca-banner-<slug> / .ca-art-<slug>."""
-    return tier_banner(rating)[0]
-
-
-@register.filter
-def lg(rating: int) -> str:
-    """' ca-lg' for a legendary rating, else '': append it to the class of a tier-coloured name."""
-    return " ca-lg" if is_legendary(rating) else ""
-
-
-@register.filter
 def tier_uz(name: str) -> str:
-    """The tier name as the page shows it: "Candidate Master" stays so in English, is "Master nomzodi" in Uzbek."""
+    """A tier key as the page shows it: "Candidate Master" is "4-pog‘ona"."""
     return tier_label(name)
+
+
+@register.filter
+def pogona(rating: int) -> int:
+    """The step of a rating, 8 at the bottom … 1 at the top."""
+    return _pogona(rating)
+
+
+@register.filter
+def pogona_label(rating: int) -> str:
+    return _pogona_label(rating)
+
+
+@register.inclusion_tag("accounts/_pogona.html")
+def pogona_badge(rating: int, size: str = "", glow: bool = False, label: bool = True):
+    """The step badge: a hexagon with the step number, in the step's colour. `size` is a CSS length (default: the text
+    size, for next to a name); `glow` lights it (the profile's big one); `label` names it for screen readers."""
+    return {"n": _pogona(rating), "label": _pogona_label(rating), "color": _tier_color(rating), "size": size,
+            "glow": glow, "aria": label}
