@@ -386,6 +386,19 @@ def test_tier_up_is_claimed_once_even_by_two_tabs():
 
 
 @pytest.mark.django_db
+def test_the_board_shows_up_and_down_with_arrows_and_icons_its_filters_and_note(client):
+    """Up and down read without colour; the place filters carry their icons; the note is a box with an info icon."""
+    up = User.objects.create_user("upp", password="x", rating=1250, school="Osiyo xalqaro universiteti", group="2-ATT-25")
+    down = User.objects.create_user("dwn", password="x", rating=1150, school="Osiyo xalqaro universiteti", group="2-ATT-25")
+    _rated(up, down)  # both from 1200: +50 and -50
+    page = client.get(reverse("rating")).content.decode()
+    assert 'data-lucide="arrow-up"' in page and 'data-lucide="arrow-down"' in page
+    assert 'data-lucide="graduation-cap" class="lu ca7-ddi"' in page and 'data-lucide="users" class="lu ca7-ddi"' in page
+    note = page.split('class="ca7-tier-note"', 1)[1].split("</p>", 1)[0]
+    assert 'data-lucide="info"' in note
+
+
+@pytest.mark.django_db
 def test_rating_board_shows_handles_only_and_a_histogram_of_every_100_points(client):
     ann = User.objects.create_user("ann", password="x", first_name="Anna", last_name="Karimova", rating=1250)
     bek = User.objects.create_user("bek", password="x", rating=640)

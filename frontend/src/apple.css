@@ -245,6 +245,20 @@ h2 { letter-spacing: -.025em; }
 .ca-user-tier { display: inline-flex; align-items: center; gap: .25rem; }
 .ca-user-tier .ca-pg, .ca7-ptier .ca-pg, .ca7-tiers .ca-pg { margin-left: 0; }
 
+/* ── the rating board ─────────────────────────────────────────────────────────────────────────────── */
+/* the last change carries an arrow, so up and down read without colour (WCAG 1.4.1) */
+.ca7-dir { width: .8em; height: .8em; margin-right: .15em; vertical-align: -.05em; stroke-width: 2.6; }
+/* a filter's own icon in front of its label; only the chevron turns when the list opens */
+.ca7-ddb svg.lucide.ca7-ddi { width: .95rem; height: .95rem; }
+.ca7-dd[open] > .ca7-ddb svg.lucide.ca7-ddi { transform: none; }
+/* every step keeps its bar track, so the card reads as one even ladder; the bar starts under the step's name */
+.ca7-tiers li.is-empty:not(.is-me):not(.is-sel) .ca7-tier-bar { display: block; }
+.ca7-tiers .ca7-tier-bar { flex-basis: calc(100% - 2.05rem); margin-left: 2.05rem; }
+/* the note under the card: a soft box with an info icon */
+.ca7-tier-note { display: flex; gap: .55rem; align-items: flex-start; margin: .35rem .9rem 1rem; padding: .7rem .85rem;
+  border-radius: 12px; background: rgb(var(--ca-ink-rgb) / .04); line-height: 1.45; }
+.ca7-tier-note svg.lucide { flex: none; width: 1rem; height: 1rem; margin-top: .1rem; color: rgb(var(--ca-mute-rgb)); }
+
 /* letter avatars: one tint of the step colour (the per-tier pictures are gone) */
 .ca-avatar.ca-av-tier, .ca7-pav.ca-av-tier { background: color-mix(in oklab, var(--tier, #7C7C80) 72%, #1d1d1f); color: #fff; }
 

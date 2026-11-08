@@ -2,7 +2,7 @@
   ctx: geo (apps.accounts.geo.board_geo). Links only, so the filters keep every other query parameter.{% endcomment %}
 {% if geo.cities %}
 <details class="ca-dropdown ca7-dd{% if geo.city %} is-on{% endif %}" data-dropdown>
-  <summary class="ca7-ddb">{% if geo.city %}{{ geo.city }}{% else %}{% trans "Shahar" %}{% endif %}<i data-lucide="chevron-down" class="lu" aria-hidden="true"></i></summary>
+  <summary class="ca7-ddb"><i data-lucide="map-pin" class="lu ca7-ddi" aria-hidden="true"></i>{% if geo.city %}{{ geo.city }}{% else %}{% trans "Shahar" %}{% endif %}<i data-lucide="chevron-down" class="lu" aria-hidden="true"></i></summary>
   <div class="ca-dropdown-panel ca7-ddp">
     <div class="ca7-ddl">
       <a class="ca-dropdown-item" href="{% querystring city=None page=None %}"{% if not geo.city %} aria-current="true"{% endif %}>{% trans "Barcha shaharlar" %}</a>
@@ -13,7 +13,7 @@
 {% endif %}
 {% if geo.schools %}
 <details class="ca-dropdown ca7-dd{% if geo.school %} is-on{% endif %}" data-dropdown>
-  <summary class="ca7-ddb">{% if geo.school %}{{ geo.school|truncatechars:34 }}{% else %}{% trans "O‘quv joyi" %}{% endif %}<i data-lucide="chevron-down" class="lu" aria-hidden="true"></i></summary>
+  <summary class="ca7-ddb"><i data-lucide="graduation-cap" class="lu ca7-ddi" aria-hidden="true"></i>{% if geo.school %}{{ geo.school|truncatechars:34 }}{% else %}{% trans "O‘quv joyi" %}{% endif %}<i data-lucide="chevron-down" class="lu" aria-hidden="true"></i></summary>
   <div class="ca-dropdown-panel ca7-ddp is-wide">
     <div class="ca7-ddl">
       <a class="ca-dropdown-item" href="{% querystring school=None page=None %}"{% if not geo.school %} aria-current="true"{% endif %}>{% trans "Barcha o‘quv joylari" %}</a>
@@ -24,7 +24,7 @@
 {% endif %}
 {% if geo.groups %}
 <details class="ca-dropdown ca7-dd{% if geo.group %} is-on{% endif %}" data-dropdown>
-  <summary class="ca7-ddb">{% if geo.group %}{{ geo.group }}{% else %}{% trans "Guruh" %}{% endif %}<i data-lucide="chevron-down" class="lu" aria-hidden="true"></i></summary>
+  <summary class="ca7-ddb"><i data-lucide="users" class="lu ca7-ddi" aria-hidden="true"></i>{% if geo.group %}{{ geo.group }}{% else %}{% trans "Guruh" %}{% endif %}<i data-lucide="chevron-down" class="lu" aria-hidden="true"></i></summary>
   <div class="ca-dropdown-panel ca7-ddp">
     <div class="ca7-ddl">
       <a class="ca-dropdown-item" href="{% querystring group=None page=None %}"{% if not geo.group %} aria-current="true"{% endif %}>{% trans "Barcha guruhlar" %}</a>

@@ -46,7 +46,7 @@ own row marked.{% endcomment %}
       <td class="text-center">{% if u.rank <= 3 and not q %}<span class="ca7-medal m{{ u.rank }}">{{ u.rank }}</span>{% else %}<span class="tabular text-mute">{{ u.rank }}</span>{% endif %}</td>
       <td>{% if u == user %}{% include "accounts/_u7.html" with u=u you=True %}{% else %}{% include "accounts/_u7.html" with u=u you=False %}{% endif %}</td>
       <td class="hidden text-right tabular sm:table-cell">{{ u.contest_count }}</td>
-      <td class="text-right tabular font-semibold {% if u.last_delta > 0 %}text-ok{% elif u.last_delta < 0 %}text-bad{% else %}text-mute{% endif %}">{{ u.last_delta|signed }}</td>
+      <td class="text-right tabular font-semibold {% if u.last_delta > 0 %}text-ok{% elif u.last_delta < 0 %}text-bad{% else %}text-mute{% endif %}">{% if u.last_delta > 0 %}<i data-lucide="arrow-up" class="lu ca7-dir" aria-hidden="true"></i>{% elif u.last_delta < 0 %}<i data-lucide="arrow-down" class="lu ca7-dir" aria-hidden="true"></i>{% endif %}{{ u.last_delta|signed }}</td>
       <td class="text-right tabular font-bold"><span class="ca-tier-ink" style="--tier: {{ u.rating|tier_color }}" title="{{ u.rating|level_label }}">{{ u.rating }}<span class="sr-only"> {{ u.rating|level_label }}</span></span></td>
     </tr>
     {% endfor %}
@@ -80,7 +80,7 @@ own row marked.{% endcomment %}
       </li>
       {% endfor %}
     </ol>
-    <p class="ca7-tier-note">{% trans "Reytingli musobaqadan keyin har bir ishtirokchining reytingi Elo usulida qayta hisoblanadi." %}</p>
+    <p class="ca7-tier-note"><i data-lucide="info" class="lu" aria-hidden="true"></i><span>{% trans "Reytingli musobaqadan keyin har bir ishtirokchining reytingi Elo usulida qayta hisoblanadi." %}</span></p>
   </section>
 </aside>
 </div>
