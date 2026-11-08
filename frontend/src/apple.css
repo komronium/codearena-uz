@@ -260,7 +260,10 @@ h2 { letter-spacing: -.025em; }
 /* the participants chip in the card's header */
 .ca7-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .6rem; border-radius: 9999px;
   background: rgb(var(--ca-ink-rgb) / .05); color: rgb(var(--ca-mute-rgb)); font-size: 0.8125rem; font-weight: 500; }
-.ca7-chip svg.lucide { width: .9rem; height: .9rem; }
+.ca7-chip svg.lucide { width: .9rem; height: .9rem; flex: none; }
+/* the side card is narrow: neither the title nor the chip breaks; when both do not fit, the chip takes the next line */
+.ca7-chip { flex-wrap: nowrap; white-space: nowrap; }
+.ca-box-cap:has(> .ca7-chip) > h2 { white-space: nowrap; }
 /* the note under the card: a soft box with an info icon */
 .ca7-tier-note { display: flex; gap: .55rem; align-items: flex-start; margin: .35rem .9rem 1rem; padding: .7rem .85rem;
   border-radius: 12px; background: rgb(var(--ca-ink-rgb) / .04); line-height: 1.45; }
