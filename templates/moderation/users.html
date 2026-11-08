@@ -41,8 +41,7 @@
   <thead><tr>
     <th scope="col">{% trans "Foydalanuvchi" %}</th>
     <th scope="col" class="hidden md:table-cell">{% trans "Email" %}</th>
-    <th scope="col" class="hidden w-28 xl:table-cell">{% trans "Qo‘shilgan" %}</th>
-    <th scope="col" class="hidden w-36 xl:table-cell">{% trans "Oxirgi kirish" %}</th>
+    <th scope="col" class="hidden w-32 xl:table-cell">{% trans "Qo‘shilgan" %}<span class="block text-xs font-normal text-mute">{% trans "Oxirgi kirish" %}</span></th>
     <th scope="col" class="w-36">{% trans "Holat" %}</th>
     <th scope="col" class="w-20 text-right">{% trans "Reyting" %}</th>
     <th scope="col" class="w-20 text-right">{% trans "Urinish" %}</th>
@@ -53,8 +52,7 @@
   <tr{% if not u.is_active %} class="opacity-60"{% endif %}>
     <td>{% include "accounts/_u7.html" with u=u you=False %}{% if u.school or u.group %}<small class="block truncate text-xs text-mute">{{ u.school }}{% if u.school and u.group %} · {% endif %}{{ u.group }}</small>{% endif %}</td>
     <td class="hidden text-sm md:table-cell"><span class="truncate" translate="no">{{ u.email|default:"—" }}</span>{% if u.email %} <button type="button" class="mt-copy" data-copy="{{ u.email }}" title="{% trans 'Emailni nusxalash' %}" aria-label="{% trans 'Emailni nusxalash' %}"><i data-lucide="copy" class="lu" aria-hidden="true"></i></button>{% endif %}</td>
-    <td class="hidden tabular text-sm text-mute xl:table-cell">{{ u.date_joined|date:"d.m.Y" }}</td>
-    <td class="hidden tabular text-sm text-mute xl:table-cell">{% if u.last_login %}{{ u.last_login|date:"d.m.Y H:i" }}{% else %}{% trans "kirmagan" %}{% endif %}</td>
+    <td class="hidden tabular text-sm xl:table-cell">{{ u.date_joined|date:"d.m.Y" }}<span class="block text-xs text-mute">{% if u.last_login %}{{ u.last_login|date:"d.m.Y H:i" }}{% else %}{% trans "kirmagan" %}{% endif %}</span></td>
     <td>
       {% if not u.is_active %}<span class="st st-bad">{% trans "Bloklangan" %}</span>{% endif %}
       {% if u.is_staff %}<span class="st st-wait"><i data-lucide="shield" class="lu" aria-hidden="true"></i>{% trans "Admin" %}</span>{% endif %}
@@ -67,7 +65,7 @@
     <td class="text-right whitespace-nowrap">
       {% if not u.is_staff and not u.verified_at and u.is_active %}<form method="post" action="{% url 'moderation:user_approve' u.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="ca-btn ca-btn-success !py-1" title="{% trans 'Ariza yubormagan bo‘lsa ham tasdiqlash' %}"><i data-lucide="check" class="lu" aria-hidden="true"></i>{% trans "Tasdiqlash" %}</button></form>{% endif %}
       <a href="{% url 'moderation:submissions' %}?user={{ u.username|urlencode }}" class="ca-btn ca-btn-ghost !p-1.5" title="{% trans 'Urinishlari' %}" aria-label="{% blocktrans with u_username=u.username %}Urinishlari: {{ u_username }}{% endblocktrans %}"><i data-lucide="history" class="lu" aria-hidden="true"></i><span class="mt-lbl">{% trans "Urinishlar" %}</span></a>
-      <a href="{% url 'moderation:user_edit' u.pk %}" class="ca-btn ca-btn-ghost !py-1" aria-label="{% blocktrans with u_username=u.username %}Tahrirlash: {{ u_username }}{% endblocktrans %}"><i data-lucide="pencil" class="lu" aria-hidden="true"></i>{% trans "Tahrirlash" %}</a>
+      <a href="{% url 'moderation:user_edit' u.pk %}" class="ca-btn ca-btn-ghost !p-1.5" title="{% trans 'Tahrirlash' %}" aria-label="{% blocktrans with u_username=u.username %}Tahrirlash: {{ u_username }}{% endblocktrans %}"><i data-lucide="pencil" class="lu" aria-hidden="true"></i></a>
     </td>
   </tr>
   {% endfor %}
