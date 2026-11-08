@@ -105,7 +105,7 @@ def test_landing_podium_is_the_last_rated_contests_real_standings(client, world)
 def test_home_rating_card_and_date(client, world):
     from apps.contests.models import Participation
 
-    ali = User.objects.create_user("ali", password="x", rating=1180)
+    ali = User.objects.create_user("ali", password="x", rating=1000)
     rated = Contest.objects.create(title="R", is_rated=True, start=timezone.now() - timezone.timedelta(days=3),
                                    end=timezone.now() - timezone.timedelta(days=3) + timezone.timedelta(hours=2))
     Participation.objects.create(user=ali, contest=rated, rating_before=1200, rating_after=1180)
@@ -113,7 +113,7 @@ def test_home_rating_card_and_date(client, world):
     r = client.get("/")
     card = r.context["rating_card"]
     assert card["delta"] == -20 and card["rank"] == 1 and card["total"] == 1
-    assert card["next"]["name"] == "Candidate Master" and card["next"]["need"] == 120
+    assert card["next"]["name"] == "Candidate Master" and card["next"]["need"] == 25
     weekday, day_month = r.context["today_label"].split(", ")
     assert weekday in {"Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"}
     assert day_month == f"{timezone.localdate().day}-" + day_month.split("-", 1)[1]

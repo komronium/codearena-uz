@@ -3,22 +3,31 @@ to the next one. Views, template tags and context processors all import from her
 
 Eight steps, counted down to mastery the way Codewars counts kyu: 8-pog'ona at the bottom, 1-pog'ona at the top.
 A number is a distance, not a judgement, so nobody's step reads as an insult; "Usta" is kept for the steps above
-these, added later. Colours go in pairs, as on Codewars: grey, yellow, blue, purple."""
+these, added later. Colours go in pairs, as on Codewars: grey, yellow, blue, purple; the upper step of a pair has the
+filled badge (odd numbers), so moving up shows even when the colour stays.
+
+The lines fit the real pool (analysis of 2026-11-08, docs/superpowers/specs/2026-11-07-pogona-design.md): the maths
+centres the rating on 1000 (apps.contests.rating.START) and the group spread is about 200, so a settled student sits
+in 5- or 4-pog'ona and 1-pog'ona is the best handful (~5%). A settled player's rating moves about ±50 a round, so
+the middle steps are 125 wide (one result in six drops a step, not one in five). Recheck at about 100 rated people:
+the spread widens as the pool grows, and the lines may move up without renaming a step."""
 
 from django.utils.translation import gettext_lazy as _tl
 
-# (floor, ceiling, key, color) — floor None = -inf, ceiling None = +inf. The freshman scale (shown ratings start at
-# 0, see apps.contests.rating). The keys are the old Codeforces names: users.seen_tier stores them and the API
-# returns them, so they stay as keys; what a page shows is pogona_label() / tier_label().
+# (floor, ceiling, key, color) — floor None = -inf, ceiling None = +inf. Shown ratings start at 0 and climb over the
+# first six rated rounds (apps.contests.rating.RAMP), so 8-pog'ona is where everyone starts. The keys are the old
+# Codeforces names: users.seen_tier stores them and the API returns them, so they stay as keys; what a page shows is
+# pogona_label() / tier_label(). Moving a line? Copy the table into a migration that re-records seen_tier
+# (accounts.0038_pogona_rescale), or everybody the line passes gets a step-up popup.
 RATING_TIERS = [
-    (None, 700, "Newbie", "#8E8E93"),
-    (700, 900, "Pupil", "#8E8E93"),
-    (900, 1100, "Specialist", "#D9A400"),
-    (1100, 1300, "Expert", "#D9A400"),
-    (1300, 1500, "Candidate Master", "#0A84FF"),
-    (1500, 1700, "Master", "#0A84FF"),
-    (1700, 1900, "Grandmaster", "#AF52DE"),
-    (1900, None, "Legendary Grandmaster", "#AF52DE"),
+    (None, 600, "Newbie", "#8E8E93"),
+    (600, 750, "Pupil", "#8E8E93"),
+    (750, 900, "Specialist", "#D9A400"),
+    (900, 1025, "Expert", "#D9A400"),
+    (1025, 1150, "Candidate Master", "#0A84FF"),
+    (1150, 1250, "Master", "#0A84FF"),
+    (1250, 1350, "Grandmaster", "#AF52DE"),
+    (1350, None, "Legendary Grandmaster", "#AF52DE"),
 ]
 TIER_ORDER = {name: i for i, (_floor, _ceiling, name, _color) in enumerate(RATING_TIERS)}
 STEPS = len(RATING_TIERS)

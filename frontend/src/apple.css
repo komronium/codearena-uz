@@ -230,6 +230,10 @@ h2 { letter-spacing: -.025em; }
   color: color-mix(in oklab, var(--tier) 82%, rgb(var(--ca-ink-rgb))); }
 .ca-pg.is-glow { margin: 0; color: color-mix(in oklab, var(--tier) 80%, #fff);
   filter: drop-shadow(0 0 1.1rem color-mix(in oklab, var(--tier) 60%, transparent)); }
+/* the upper step of a colour pair (7, 5, 3, 1) is filled: its number is cut out of the hexagon in the colour behind
+ * it (the card, or the dark band for the lit one), which contrasts in both themes because the fill leans to the ink */
+.ca-pg.is-solid .ca-pg-n { fill: rgb(var(--ca-surface-rgb)); }
+.ca-pg.is-solid.is-glow .ca-pg-n { fill: rgb(var(--ca-hud-rgb)); }
 .ca-user-tier { display: inline-flex; align-items: center; gap: .25rem; }
 .ca-user-tier .ca-pg, .ca7-ptier .ca-pg { margin-left: 0; }
 

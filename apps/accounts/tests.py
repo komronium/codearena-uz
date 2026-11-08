@@ -152,20 +152,20 @@ def test_rating_lists_users_by_rating_desc(client):
 def test_rating_shows_your_place_the_next_tier_and_everyones_last_change(client):
     from .views import _next_tier
 
-    low = User.objects.create_user("low", password="x", rating=1250)
+    low = User.objects.create_user("low", password="x", rating=1000)
     high = User.objects.create_user("high", password="x", rating=1650)
-    _rated(low, high)  # both from 1200: +50 and +450
+    _rated(low, high)  # both from 1200: -200 and +450
     client.force_login(low)
     r = client.get(reverse("rating"))
-    assert r.context["me"] == {"rank": 2, "delta": 50, "page": 1, "contests": 1,
+    assert r.context["me"] == {"rank": 2, "delta": -200, "page": 1, "contests": 1,
                                "next": {"name": "Candidate Master", "label": "4-pog‘ona", "pogona": 4, "color": "#0A84FF",
-                                        "need": 50, "pct": 75}}
+                                        "need": 25, "pct": 80}}
     found = client.get(reverse("rating"), {"q": "hig"}).context["users"]
     assert [(u.username, u.rank) for u in found] == [("high", 1)]  # a search keeps the board place
-    assert {t["name"]: t["count"] for t in r.context["tiers"] if t["count"]} == {"Expert": 1, "Master": 1}
-    assert [u.last_delta for u in r.context["users"]] == [450, 50]
-    assert _next_tier(1500)["name"] == "Grandmaster" and _next_tier(1500)["pct"] == 0
-    assert _next_tier(0) == {"name": "Pupil", "label": "7-pog‘ona", "pogona": 7, "color": "#8E8E93", "need": 700, "pct": 0}
+    assert {t["name"]: t["count"] for t in r.context["tiers"] if t["count"]} == {"Expert": 1, "Legendary Grandmaster": 1}
+    assert [u.last_delta for u in r.context["users"]] == [450, -200]
+    assert _next_tier(1150)["name"] == "Grandmaster" and _next_tier(1150)["pct"] == 0
+    assert _next_tier(0) == {"name": "Pupil", "label": "7-pog‘ona", "pogona": 7, "color": "#8E8E93", "need": 600, "pct": 0}
     assert _next_tier(2400) is None  # Legendary Grandmaster has nothing above it
 
     client.force_login(User.objects.create_user("fresh", password="x"))
@@ -355,16 +355,16 @@ def test_activity_calendar_tells_june_from_july():
 @pytest.mark.django_db
 def test_tier_up_congratulates_once_and_first_visit_only_records(client):
     from apps.accounts.models import User as U
-    u = U.objects.create_user("tiery", password="x", rating=600)
+    u = U.objects.create_user("tiery", password="x", rating=500)
     client.force_login(u)
     assert "ca-tier-up" not in client.get("/").content.decode()  # first visit: just remembered
     assert U.objects.get(pk=u.pk).seen_tier == "Newbie"
-    U.objects.filter(pk=u.pk).update(rating=750)
+    U.objects.filter(pk=u.pk).update(rating=650)
     page = client.get("/").content.decode()
     assert "Tabriklaymiz! Endi siz 7-pog‘onadasiz" in page and "8-pog‘ona → 7-pog‘ona" in page
     assert "Pupil" not in page and "Bir chevron" not in page  # the old names and the old pictures are gone
     assert "ca-tier-up" not in client.get("/").content.decode()  # only once
-    U.objects.filter(pk=u.pk).update(rating=650)
+    U.objects.filter(pk=u.pk).update(rating=550)
     assert "ca-tier-up" not in client.get("/").content.decode()  # a drop is silent
 
 
@@ -379,7 +379,7 @@ def test_next_streak_badge_counts_from_the_current_run():
 def test_tier_up_is_claimed_once_even_by_two_tabs():
     from apps.accounts.context_processors import _claim_tier_up
     from apps.accounts.models import User as U
-    U.objects.create_user("twotabs", password="x", rating=750, seen_tier="Newbie")
+    U.objects.create_user("twotabs", password="x", rating=650, seen_tier="Newbie")
     tab1, tab2 = U.objects.get(username="twotabs"), U.objects.get(username="twotabs")
     assert _claim_tier_up(tab1)["name"] == "Pupil"
     assert _claim_tier_up(tab2) is None  # the other tab read the old tier too, but lost the update
@@ -1175,8 +1175,11 @@ def test_duel_badges_do_not_rank_on_the_badge_board():
 CF_NAMES = ("Newbie", "Pupil", "Specialist", "Expert", "Candidate Master", "Grandmaster", "Legendary")
 
 
-@pytest.mark.parametrize("rating, step", [(0, 8), (699, 8), (700, 7), (899, 7), (900, 6), (1099, 6), (1100, 5), (1299, 5),
-                                          (1300, 4), (1499, 4), (1500, 3), (1699, 3), (1700, 2), (1899, 2), (1900, 1), (3000, 1)])
+# The scale fits the real pool (2026-11-08 analysis: the maths centres the rating on 1000 with a spread near 200, and a
+# rated result moves a settled player about ±50): 1-pog'ona is the best handful (~5%), the middle steps are 125 wide.
+@pytest.mark.parametrize("rating, step", [(0, 8), (599, 8), (600, 7), (749, 7), (750, 6), (899, 6), (900, 5), (1024, 5),
+                                          (1025, 4), (1149, 4), (1150, 3), (1249, 3), (1250, 2), (1349, 2), (1350, 1),
+                                          (3000, 1)])
 def test_a_rating_has_its_step_counted_down_to_the_top(rating, step):
     from .tiers import pogona, pogona_label
     assert pogona(rating) == step and pogona_label(rating) == f"{step}-pog‘ona"
@@ -1184,21 +1187,49 @@ def test_a_rating_has_its_step_counted_down_to_the_top(rating, step):
 
 def test_the_steps_go_in_colour_pairs():
     from .tiers import tier_color
-    pairs = [(0, 700), (900, 1100), (1300, 1500), (1700, 1900)]
+    pairs = [(0, 600), (750, 900), (1025, 1150), (1250, 1350)]
     assert [tier_color(a) == tier_color(b) for a, b in pairs] == [True] * 4
     assert len({tier_color(a) for a, _b in pairs}) == 4
 
 
+def test_the_upper_step_of_a_pair_has_the_filled_badge():
+    from django.template import Context, Template
+    badge = Template("{% load tiers %}{% pogona_badge r %}")
+    solid = {s: "is-solid" in badge.render(Context({"r": r})) for s, r in
+             [(8, 0), (7, 600), (6, 750), (5, 900), (4, 1025), (3, 1150), (2, 1250), (1, 1350)]}
+    assert solid == {8: False, 7: True, 6: False, 5: True, 4: False, 3: True, 2: False, 1: True}
+
+
 def test_the_top_step_has_nothing_above_it_and_says_so():
     from .tiers import next_tier
-    assert next_tier(1900) is None
-    assert next_tier(1899)["label"] == "1-pog‘ona" and next_tier(1899)["need"] == 1
+    assert next_tier(1350) is None
+    assert next_tier(1349)["label"] == "1-pog‘ona" and next_tier(1349)["need"] == 1
+
+
+def test_the_rescale_records_everyones_new_step_quietly():
+    """The migration that moved the lines sets seen_tier to the new step, so nobody is congratulated for a rescale."""
+    from importlib import import_module
+    from .tiers import rating_tier
+    mig = import_module("apps.accounts.migrations.0038_pogona_rescale")
+    assert [mig.step_key(r) for r in (0, 650, 1349, 1350, 2000)] == [rating_tier(r) for r in (0, 650, 1349, 1350, 2000)]
+
+
+@pytest.mark.django_db
+def test_the_rescale_migration_sets_seen_tier():
+    from importlib import import_module
+    from django.apps import apps as django_apps
+    mig = import_module("apps.accounts.migrations.0038_pogona_rescale")
+    a = User.objects.create_user("was_pupil", password="x", rating=800, seen_tier="Pupil")
+    b = User.objects.create_user("new_one", password="x", rating=1400, seen_tier="")
+    mig.record_steps(django_apps, None)
+    assert User.objects.get(pk=a.pk).seen_tier == "Specialist"  # 800 is 6-pog'ona now: recorded, no popup
+    assert User.objects.get(pk=b.pk).seen_tier == ""  # never shown a step: the first visit still just records
 
 
 @pytest.mark.django_db
 def test_every_name_on_the_board_carries_its_step_badge_and_no_codeforces_name_is_left(client):
     _rated_in("topone", 1950)
-    _rated_in("middle", 1350)
+    _rated_in("middle", 1100)
     page = client.get(reverse("rating")).content.decode()
     assert 'aria-label="1-pog‘ona"' in page and 'aria-label="4-pog‘ona"' in page  # the badge next to each name
     assert "8-pog‘ona" in page and "1-pog‘ona" in page  # the distribution card
@@ -1210,11 +1241,11 @@ def test_every_name_on_the_board_carries_its_step_badge_and_no_codeforces_name_i
 
 @pytest.mark.django_db
 def test_the_profile_band_is_the_badge_with_the_way_to_the_next_step(client):
-    u = _rated_in("climber", 1745)
+    u = _rated_in("climber", 1295)
     page = client.get(reverse("profile", args=[u.username])).content.decode()
     assert "ca7-pband" in page and "ca7-ptier-band" not in page  # graphite band, not painted in the tier colour
     assert "ca7-pemb" in page and "ca-pg is-glow" in page  # the big lit badge
-    assert "1-pog‘onagacha 155" in page and 'aria-valuenow="22"' in page  # how far the next step is
+    assert "1-pog‘onagacha 55" in page and 'aria-valuenow="45"' in page  # how far the next step is
     assert not [n for n in CF_NAMES if n in page] and "ca-banner" not in page and "ca-art-" not in page
     top = _rated_in("summit", 1990)
     assert "Eng yuqori pog‘ona" in client.get(reverse("profile", args=[top.username])).content.decode()
@@ -1224,6 +1255,6 @@ def test_the_profile_band_is_the_badge_with_the_way_to_the_next_step(client):
 def test_the_api_keeps_the_old_key_and_adds_the_step(client):
     from apps.api.serializers import user_item
     from django.test import RequestFactory
-    u = User.objects.create_user("api_u", password="x", rating=1550)
+    u = User.objects.create_user("api_u", password="x", rating=1200)
     item = user_item(RequestFactory().get("/"), u)
     assert item["tier"] == "Master" and item["tier_label"] == "3-pog‘ona" and item["pogona"] == 3

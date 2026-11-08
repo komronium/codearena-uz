@@ -39,6 +39,8 @@ def pogona_label(rating: int) -> str:
 @register.inclusion_tag("accounts/_pogona.html")
 def pogona_badge(rating: int, size: str = "", glow: bool = False, label: bool = True):
     """The step badge: a hexagon with the step number, in the step's colour. `size` is a CSS length (default: the text
-    size, for next to a name); `glow` lights it (the profile's big one); `label` names it for screen readers."""
-    return {"n": _pogona(rating), "label": _pogona_label(rating), "color": _tier_color(rating), "size": size,
-            "glow": glow, "aria": label}
+    size, for next to a name); `glow` lights it (the profile's big one); `label` names it for screen readers. The upper
+    step of each colour pair (7, 5, 3, 1) is filled, the lower one outlined."""
+    n = _pogona(rating)
+    return {"n": n, "label": _pogona_label(rating), "color": _tier_color(rating), "size": size,
+            "glow": glow, "aria": label, "solid": n % 2 == 1}

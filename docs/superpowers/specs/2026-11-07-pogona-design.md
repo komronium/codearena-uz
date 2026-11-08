@@ -19,9 +19,10 @@ Tanlangan yo‘nalish (egasi tanladi): **R1 — pog‘ona**, profil tepasi uchun
 
 - 8 ta daraja “pog‘ona” deb ataladi: **8-pog‘ona** eng pastda, **1-pog‘ona** eng yuqorida (egasi raqamlarni
   shu tartibda qoldirdi, “1 — yuqori” ekani bilan).
-- Chegaralar hozirgidek: 8 → 0–699, 7 → 700–899, 6 → 900–1099, 5 → 1100–1299, 4 → 1300–1499,
-  3 → 1500–1699, 2 → 1700–1899, 1 → 1900+.
-- Ranglar Codewars’dagidek **juftlab**: 8–7 kulrang, 6–5 sariq, 4–3 ko‘k, 2–1 binafsha.
+- Chegaralar (2026-11-08 da qayta o‘lchandi, pastdagi bo‘limga qarang): 8 → 0–599, 7 → 600–749, 6 → 750–899,
+  5 → 900–1024, 4 → 1025–1149, 3 → 1150–1249, 2 → 1250–1349, 1 → 1350+.
+- Ranglar Codewars’dagidek **juftlab**: 8–7 kulrang, 6–5 sariq, 4–3 ko‘k, 2–1 binafsha. Juftning yuqori pog‘onasi
+  (7, 5, 3, 1) belgisi **to‘la bo‘yalgan**, raqami kesib olingandek; pastkisi (8, 6, 4, 2) — konturli.
 - **Belgi**: olti burchak, ichida pog‘ona raqami, pog‘ona rangida. Ism ko‘rsatiladigan hamma joyda ism yonida.
 - **Profil tepasi (B)**: o‘ngda katta pog‘ona belgisi (nozik nur bilan), ostida pog‘ona nomi va keyingi
   pog‘onagacha chiziq (“1-pog‘onagacha 155”); orqada juda xira olti burchakli naqsh. Avatar, ism, maktab,
@@ -107,3 +108,24 @@ Tanlangan yo‘nalish (egasi tanladi): **R1 — pog‘ona**, profil tepasi uchun
 
 - Apple uslubidagi qatlam bilan **birga** chiqadi (“hammasini bir qilib”).
 - Reyting filtri havolasi endi pog‘ona raqami bilan: `?tier=3` (eski `?tier=Master` havolalar ham ishlaydi).
+
+## Qayta o‘lchash (2026-11-08)
+
+Egasi: "1-pog‘onaga eng kuchli bir hovuch (taxminan 5%) chiqsin".
+
+**Ma’lumot (production, 38 reytingli):** formula reytingni 1000 atrofida ushlaydi (yashirin o‘rtacha 989), guruh
+yoyilishi ~195. Eski shkala (200 lik, 1900 gacha) uchun 1900 o‘rtachadan 4,5 yoyilish yuqori: 1–2-pog‘ona bo‘sh,
+3-pog‘onada 1 kishi, odamlarning 50% i kulrangda (8–7) edi. 18 raunddan keyin ham peshqadam ~1500 da turibdi.
+
+**Hisob:** 5% ↔ o‘rtacha + 1,65 yoyilish ≈ 1350. Yangi boshlovchi rampasidan keyin (6-musobaqadan) bir natija
+reytingni o‘rtacha ±51 ga siljitadi (p75 = 76): 100 lik pog‘onada har 5 natijadan biri pog‘ona tushiradi, 125 likda
+6 tadan biri. Shuning uchun o‘rta pog‘onalar 125, eng yuqori ikkitasi 100 lik.
+
+**Natija bugungi ma’lumotda:** 8:6, 7:4, 6:9, 5:7, 4:5, 3:3, 2:2, 1:2 kishi (1-pog‘ona — ruxwon, shoxruxradjabov).
+Rampa tugagach: 1, 2, 9, 12, 6, 4, 2, 2 — o‘rta talaba 5–4-pog‘onada.
+
+**Ko‘chirish:** hech kim pastga tushmaydi. `accounts.0038_pogona_rescale` hammaning `seen_tier`ini yangi pog‘onaga
+yozadi — qayta o‘lchash uchun "Tabriklaymiz" oynasi ochilmaydi.
+
+**Keyin:** ~100 reytingli bo‘lganda qayta tekshirish: guruh o‘sgan sari yoyilish kengayadi, chiziqlar yuqoriga
+ko‘chishi mumkin (pog‘ona nomlari o‘zgarmaydi).
