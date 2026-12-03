@@ -131,7 +131,7 @@ def screen_gallery(request, pk):
     people = {}
     for s in shots:
         row = people.setdefault(s.user_id, {"user": s.user, "kept": [], "n": 0, "first": s.at, "last": s.at,
-                                            "gaps": 0, "gap_s": 0, "suspect": 0})
+                                            "gaps": 0, "gap_s": 0, "suspect": 0, "samples": []})
         gap = (s.at - row["last"]).total_seconds()
         if gap > screen.FRESH_S:
             row["gaps"] += 1
@@ -143,6 +143,9 @@ def screen_gallery(request, pk):
         if s.image and s.verdict == ScreenShot.Verdict.SUSPECT:
             s.label = labels.get(s.problem_id, "—")
             row["kept"].append(s)
+        elif s.image and s.verdict == ScreenShot.Verdict.CLEAN:
+            s.label = labels.get(s.problem_id, "—")
+            row["samples"].append(s)
     rows, clean = [], []
     for r in sorted(people.values(), key=lambda r: (-r["suspect"], -r["gaps"], r["user"].username)):
         r["events"] = _rec_events(events.get(r["user"].pk, []))

@@ -1281,3 +1281,23 @@ def test_bookmarks_bar_is_left_out_but_an_open_tab_is_not():
     tab = "\n".join([head, page, word(1, 14, "ChatGPT"), word(2, 59, "codearena.uz/problems/a/"),
                      word(4, 280, "Partalar")])
     assert find_hits(text_from_tsv(tab)) == ["ChatGPT"]
+
+
+def test_one_clean_sample_every_five_minutes_stays(client, rec_world):
+    from datetime import timedelta
+    from unittest.mock import patch
+
+    from .models import ScreenShot
+    c, p, u, staff = rec_world
+    client.force_login(u)
+    with patch("apps.integrity.screen.ocr", return_value="def solve(): pass"):
+        _send(client, c, p, _jpeg())
+        first = ScreenShot.objects.get()
+        assert first.verdict == "clean" and first.image  # the first frame is a sample
+        ScreenShot.objects.filter(pk=first.pk).update(at=timezone.now() - timedelta(minutes=1))
+        _send(client, c, p, _jpeg(stripe=(0, 0, 160, 200)))  # a different screen, not skipped as the same
+    second = ScreenShot.objects.exclude(pk=first.pk).get()
+    assert second.verdict == "clean" and not second.image  # within five minutes of the sample: deleted
+    client.force_login(staff)
+    r = client.get(reverse("integrity:screen", args=[c.pk]) + f"?user={u.pk}")
+    assert [s.pk for s in r.context["rows"][0]["samples"]] == [first.pk]

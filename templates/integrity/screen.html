@@ -6,7 +6,7 @@ forbidden name read on screen) with the problem that was open; participants with
 <div class="mb-6">
   <p class="text-sm text-mute"><a class="ca-link" href="{% url 'integrity:contest_report' contest.pk %}">{% trans "Nazorat hisoboti" %}</a> / {{ contest.title }}</p>
   <h1 class="ca-page-title">{% trans "Ekran rasmlari" %}</h1>
-  <p class="mt-1 text-sm text-mute">{% trans "Faqat shubhali rasmlar saqlanadi. Shubhali — rasmdagi yozuvda AI, yechim sayti, messenjer yoki masofaviy boshqaruv nomi o‘qilgan. Bu maslahat, hukm emas: rasmni o‘zingiz ko‘ring." %}</p>
+  <p class="mt-1 text-sm text-mute">{% trans "Shubhali rasmlar va har bir o‘quvchidan har 5 daqiqada bitta toza namuna saqlanadi. Shubhali — rasmdagi yozuvda AI, yechim sayti, messenjer yoki masofaviy boshqaruv nomi o‘qilgan. Bu maslahat, hukm emas: rasmni o‘zingiz ko‘ring." %}</p>
   {% if only %}<p class="mt-2"><a class="ca-link text-sm" href="{% url 'integrity:screen' contest.pk %}">{% trans "Hamma ishtirokchilar" %}</a></p>{% endif %}
 </div>
 {% for r in rows %}
@@ -28,8 +28,19 @@ forbidden name read on screen) with the problem that was open; participants with
     </li>
     {% endfor %}
   </ul>
-  {% else %}
+  {% elif not r.samples %}
   <p class="mt-2 text-sm text-mute">{% trans "Saqlangan rasm yo‘q: hammasi toza edi." %}</p>
+  {% endif %}
+  {% if r.samples %}
+  <p class="mt-3 text-xs text-mute">{% blocktrans count n=r.samples|length %}Toza namuna: {{ n }} ta (har 5 daqiqada bittasi saqlanadi — yozuv ishlaganining isboti){% plural %}Toza namunalar: {{ n }} ta (har 5 daqiqada bittasi saqlanadi — yozuv ishlaganining isboti){% endblocktrans %}</p>
+  <ul class="mt-2" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem">
+    {% for s in r.samples %}
+    <li id="shot-{{ s.pk }}" class="rounded-md border border-transparent">
+      <a href="{% url 'integrity:screen_image' s.pk %}" target="_blank" rel="noopener"><img src="{% url 'integrity:screen_image' s.pk %}" alt="{% blocktrans with t=s.at|date:'H:i:s' %}Ekran {{ t }}{% endblocktrans %}" loading="lazy" class="block w-full rounded-md"></a>
+      <p class="px-1 pt-1 text-xs text-mute"><span class="tabular">{{ s.at|date:"H:i:s" }}</span> · {% blocktrans with label=s.label %}{{ label }} masala{% endblocktrans %}{% if s.away %} · {% trans "tashqarida" %}{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
   {% endif %}
 </section>
 {% empty %}
@@ -39,10 +50,10 @@ forbidden name read on screen) with the problem that was open; participants with
 {% if clean %}
 <details class="ca-box p-4">
   <summary class="cursor-pointer text-sm"><b class="text-ok">{% blocktrans count n=clean|length %}{{ n }} ta ishtirokchi toza{% plural %}{{ n }} ta ishtirokchi toza{% endblocktrans %}</b>
-    <span class="text-mute">— {% trans "yozuv uzilmagan, shubhali rasm yo‘q" %}</span></summary>
+    <span class="text-mute">— {% trans "yozuv uzilmagan, shubhali rasm yo‘q. Ismni bossangiz, uning namunaviy ekranlari ochiladi." %}</span></summary>
   <ul class="mt-3 text-sm" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.25rem 2rem">
-    {% for r in clean %}<li class="flex items-baseline justify-between gap-2"><span>{{ r.user.username }}</span>
-      <span class="text-xs text-mute tabular">{{ r.first|date:"H:i" }}–{{ r.last|date:"H:i" }}{% for e in r.events %}{% if e.kind == "rec_bad" %} · {% blocktrans with n=e.n %}{{ n }}× noto‘g‘ri ekran{% endblocktrans %}{% endif %}{% if e.kind == "rec_off" %} · {% trans "qisqa to‘xtash" %}{% endif %}{% endfor %}</span></li>{% endfor %}
+    {% for r in clean %}<li class="flex items-baseline justify-between gap-2"><a class="ca-link" href="?user={{ r.user.pk }}">{{ r.user.username }}</a>
+      <span class="text-xs text-mute tabular">{{ r.first|date:"H:i" }}–{{ r.last|date:"H:i" }}{% for e in r.events %}{% if e.kind == "rec_bad" %} · {% blocktrans with n=e.n %}{{ n }}× noto‘g‘ri ekran{% endblocktrans %}{% endif %}{% if e.kind == "rec_off" %} · {% trans "qisqa to‘xtash" %}{% endif %}{% endfor %}{% if r.samples %} · {% blocktrans with n=r.samples|length %}{{ n }} namuna{% endblocktrans %}{% endif %}</span></li>{% endfor %}
   </ul>
 </details>
 {% endif %}

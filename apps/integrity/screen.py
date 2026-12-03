@@ -7,8 +7,8 @@ every 10 s while they are elsewhere. The server:
 - skips a frame that looks like the one before (a perceptual hash), so a still screen costs nothing;
 - reads the text on the rest with Tesseract OCR (free, local, in the low-priority "screen" queue) and looks for an AI
   assistant, a solution site, a messenger or a remote-desktop tool on screen;
-- keeps the picture only when something was found (SUSPECT); a clean frame's picture is deleted at once, away from the
-  contest or not (moving to the recorder window or the share bar also counts as away, so it is no reason to keep one).
+- keeps the picture when something was found (SUSPECT), and one clean frame per participant every SAMPLE_EVERY as
+  proof the recording ran; any other clean frame's picture is deleted at once, away from the contest or not (moving to the recorder window or the share bar also counts as away, so it is no reason to keep one).
 A SUSPECT frame warns the participant (in the recorder's next answer and in the bell) and opens an automatic report
 for staff naming the problem that was open. Staff decide; this never strikes a result by itself."""
 import re
@@ -35,6 +35,7 @@ FRESH_S = 90         # a submit needs a frame this recent (three missed beats at
 SAME_BITS = 16       # of the 512-bit hash: closer than this is the same screen
 MAX_BYTES = 2 * 1024 * 1024
 KEEP_DAYS = 30
+SAMPLE_EVERY = timedelta(minutes=5)  # one clean frame per participant this often stays, as proof the recording ran
 REPORT_GAP = timedelta(minutes=15)  # one automatic report per participant and problem in this long
 
 # What the OCR text is searched for, case ignored: the name shown -> patterns. Browser tab titles count too: an open
@@ -226,8 +227,12 @@ def analyze(pk: int) -> None:
         shot.verdict, shot.hits = ScreenShot.Verdict.SUSPECT, ", ".join(hits)[:300]
     else:
         shot.verdict = ScreenShot.Verdict.CLEAN
-        if shot.image:
+        sampled = ScreenShot.objects.filter(
+            contest=shot.contest, user=shot.user, verdict=ScreenShot.Verdict.CLEAN,
+            at__gt=shot.at - SAMPLE_EVERY, at__lte=shot.at).exclude(image="").exclude(pk=shot.pk).exists()
+        if shot.image and sampled:
             shot.image.delete(save=False)
+        # else it stays as this stretch's sample: a clean frame with a picture
     shot.save(update_fields=["verdict", "hits", "image"])
     if hits:
         _raise_report(shot)

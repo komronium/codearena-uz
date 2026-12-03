@@ -1,5 +1,6 @@
 """Reads a round's kept screen frames again with today's rules (integrity/screen.py) and lets go of what no longer
-holds: a SUSPECT frame with no forbidden name left and every AWAY frame lose their picture and become CLEAN, and an
+holds: a SUSPECT frame with no forbidden name left and every AWAY frame become CLEAN, keeping the picture only as a
+sample (one per participant every screen.SAMPLE_EVERY), and an
 open automatic report on a participant with no suspicious frame left is closed. Safe to re-run.
 
     python manage.py recheck_screen <contest_pk> [--dry-run]
@@ -34,7 +35,10 @@ class Command(BaseCommand):
                 continue
             cleared += 1
             if not dry_run:
-                if shot.image:
+                sampled = ScreenShot.objects.filter(
+                    contest_id=contest, user_id=shot.user_id, verdict=ScreenShot.Verdict.CLEAN,
+                    at__gt=shot.at - screen.SAMPLE_EVERY, at__lte=shot.at).exclude(image="").exists()
+                if shot.image and sampled:
                     shot.image.delete(save=False)
                 shot.verdict, shot.hits = ScreenShot.Verdict.CLEAN, ""
                 shot.save(update_fields=["verdict", "hits", "image"])
