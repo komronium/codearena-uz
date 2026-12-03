@@ -1256,8 +1256,9 @@ def test_gallery_folds_clean_participants_and_groups_wrong_picks(client, rec_wor
 
 def test_chrome_gemini_button_is_not_a_hit():
     from .screen import find_hits
-    for button in ("$ Ask Gemini", "+ Cnpocurs Gemini", "+ Cnpocuts Gemini", "Спросить Gemini", "Ask Gemini"):
+    for button in ("$ Ask Gemini", "+ Cnpocurs Gemini", "+ Cnpocuts Gemini", "Спросить Gemini", "Ask Gemini", "} capocm Gemini"):
         assert find_hits(f"C. Svetofor — CodeArena\n{button}\ncodearena.uz/problems/k12n-svetofor/") == [], button
     assert find_hits("$ Ask Gemini\nGemini\nHello, Ali") == ["Gemini"]  # the Gemini page itself
     assert find_hits("Gemini 2.5 Flash\nAsk Gemini") == ["Gemini"]
+    assert find_hits("Google Gemini") == ["Gemini"]  # the site's tab title
     assert find_hits("ChatGPT\nAsk anything") == ["ChatGPT", "AI chat"]

@@ -69,7 +69,8 @@ _COMPILED = [(name, re.compile("|".join(pats), re.I)) for name, pats in FORBIDDE
 # every Chrome screen whether used or not. With sparse-text OCR the button is a line of its own: such a line is dropped
 # before the search. The Gemini page or side panel itself still has "Gemini" on lines of their own and is still found.
 BROWSER_CHROME = [
-    re.compile(r"^\W{0,3}\s*(ask|[cс][nпh][pр]?[oо][cс]\S*|спросить|\S{0,3}np[oa]c\S*)\s+gemini\W{0,2}$", re.I),
+    # one short word (Ask, Спросить, or the OCR's garbled reading of it: Cnpocuts, capocm) and Gemini, alone on the line
+    re.compile(r"^\W{0,3}\s*(?!google\b)[^\W\d_]{2,10}\s+gemini\W{0,2}$", re.I),
     re.compile(r"^\W{0,3}\s*gemini\S*\s+(so\S*ra\S*|\S*rash)\W{0,2}$", re.I),
 ]
 
