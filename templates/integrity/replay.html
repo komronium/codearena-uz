@@ -50,7 +50,10 @@
         {% elif it.kind == "focus" %}<span class="{% if it.away_s >= 20 %}font-semibold text-warn{% endif %}"><i data-lucide="log-in" class="lu mr-1" aria-hidden="true"></i>{% blocktrans with it_away_s=it.away_s %}Qaytdi · {{ it_away_s }} s tashqarida{% endblocktrans %}</span>
         {% elif it.kind == "paste" %}<span class="font-semibold text-bad"><i data-lucide="clipboard" class="lu mr-1" aria-hidden="true"></i>{% trans "Paste urinishi" %}</span>
         {% elif it.kind == "fast" %}<span class="text-warn"><i data-lucide="gauge" class="lu mr-1" aria-hidden="true"></i>{% trans "Juda tez yozish" %}</span>
-        {% elif it.kind == "view" %}<span class="text-mute"><i data-lucide="eye" class="lu mr-1" aria-hidden="true"></i>{% trans "Masalani ochdi" %}</span>{% endif %}
+        {% elif it.kind == "view" %}<span class="text-mute"><i data-lucide="eye" class="lu mr-1" aria-hidden="true"></i>{% trans "Masalani ochdi" %}</span>
+        {% elif it.kind == "fscreen" %}<span class="text-warn"><i data-lucide="minimize" class="lu mr-1" aria-hidden="true"></i>{% trans "To‘liq ekrandan chiqdi" %}</span>
+        {% elif it.kind == "cam_off" %}<span class="font-semibold text-bad"><i data-lucide="video-off" class="lu mr-1" aria-hidden="true"></i>{% trans "Kamera o‘chirilgan" %}</span>
+        {% elif it.kind == "switch" %}<span class="font-semibold text-bad"><i data-lucide="monitor-smartphone" class="lu mr-1" aria-hidden="true"></i>{% trans "Qurilma almashdi" %}</span>{% endif %}
         {% if not it.here %}<span class="text-xs text-mute">{% trans "(boshqa sahifa)" %}</span>{% endif %}
       </button></li>
       {% endfor %}

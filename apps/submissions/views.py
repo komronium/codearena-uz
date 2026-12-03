@@ -115,13 +115,22 @@ def submit(request, slug):
         User.objects.filter(pk=request.user.pk).update(honor_pledged_at=timezone.now())
     telemetry = {}
     if contest is not None:
-        seen = (
+        seen, active_dev = (
             Participation.objects.filter(user=request.user, contest=contest)
-            .values_list("last_seen_at", flat=True)
+            .values_list("last_seen_at", "active_device")
             .first()
+            or (None, "")
         )
+        req_dev = request.POST.get("device", "")[:64]
+        if contest.is_running and req_dev and active_dev and req_dev != active_dev:
+            return _refused(
+                request,
+                problem,
+                _t("Hisobingiz musobaqaga boshqa brauzer yoki qurilmadan ulangan. Shu qurilmada davom etishni tasdiqlang."),
+                409,
+            )
         telemetry = {
-            "device": request.POST.get("device", "")[:64],
+            "device": req_dev,
             "tracker_seen_at": seen,
             "ip": request.META.get("REMOTE_ADDR") or None,
         }

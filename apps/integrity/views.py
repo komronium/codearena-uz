@@ -1,9 +1,15 @@
+import csv
+import io
+from pathlib import Path
+from uuid import uuid4
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.management import call_command
 from django.core.paginator import Paginator
 from django.db.models import Count
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -19,8 +25,10 @@ from apps.submissions.ratelimit import rate_limited
 
 from . import audit
 from .evidence import JUMP_CHARS, LABELS, WEIGHTS, contest_evidence, history
+from PIL import Image, ImageStat
+
 from .models import (AiBaseline, AuditEntry, CodeSnapshot, DeviceSeen, FocusEvent, PracticeEvent, PracticeReview,
-                     PracticeSnapshot, SimilarityFlag)
+                     PracticeSnapshot, ProctorFrame, SimilarityFlag)
 from .practice import suspicious_solves
 from .similarity import MIN_LINES, THRESHOLD, matched_lines
 from django.utils.translation import gettext as _t
@@ -76,19 +84,40 @@ def event(request):
 @login_required
 @require_POST
 def beat(request):
-    """Tracker heartbeat: proves the tracker was running, and records which device."""
+    """Tracker heartbeat: proves the tracker was running, records which device,
+    and enforces single-active-device session during a running contest."""
     if rate_limited(request.user.id, "beat", BEAT_RATE_MAX):
         return JsonResponse({"error": "too many requests"}, status=429)
     contest, _, error = _participant_contest(request)
     if error:
         return error
     now = timezone.now()
-    Participation.objects.filter(user=request.user, contest=contest).update(last_seen_at=now)
     device = request.POST.get("device", "")[:DEVICE_MAX]
+    claim = request.POST.get("claim") == "1"
+    displaced = False
+    part_qs = Participation.objects.filter(user=request.user, contest=contest)
     if device:
         DeviceSeen.objects.update_or_create(contest=contest, user=request.user, device=device,
                                             defaults={"ip": request.META.get("REMOTE_ADDR") or None})
-    return JsonResponse({"ok": True})
+        if contest.is_running:
+            part = part_qs.first()
+            if part is not None:
+                if not part.active_device:
+                    part_qs.update(last_seen_at=now, active_device=device)
+                elif part.active_device == device:
+                    part_qs.update(last_seen_at=now)
+                elif claim:
+                    part_qs.update(last_seen_at=now, active_device=device)
+                    FocusEvent.objects.create(user=request.user, contest=contest, kind=FocusEvent.Kind.SWITCH)
+                else:
+                    displaced = True
+            else:
+                part_qs.update(last_seen_at=now)
+        else:
+            part_qs.update(last_seen_at=now)
+    else:
+        part_qs.update(last_seen_at=now)
+    return JsonResponse({"ok": True, "displaced": displaced})
 
 
 @login_required
@@ -110,9 +139,7 @@ def snapshot(request):
     return JsonResponse({"ok": True})
 
 
-@staff_required
-def contest_report(request, pk):
-    contest = get_object_or_404(Contest, pk=pk)
+def _contest_report_data(contest):
     events = list(FocusEvent.objects.filter(contest=contest).select_related("user").order_by("at"))
     counts = {}
     for fe in events:
@@ -128,13 +155,17 @@ def contest_report(request, pk):
         counts.setdefault(r["user"], _empty_counts())
 
     evidence = contest_evidence(contest)
+    proctor_counts = dict(ProctorFrame.objects.filter(contest=contest)
+                          .values_list("user_id").annotate(n=Count("pk")))
     by_id = {u.pk: u for u in counts}
-    for user in User.objects.filter(pk__in=evidence.keys() - by_id.keys()):
+    extra_ids = (evidence.keys() | proctor_counts.keys()) - by_id.keys()
+    for user in User.objects.filter(pk__in=extra_ids):
         counts[user] = _empty_counts()
 
     # ponytail: risk = weighted event count; tune weights once real contests give data
     def _risk(user, c):
         return (c["paste"] * 5 + c["copy"] * 2 + c["blur"] + c["fast"] * 3
+                + c["fscreen"] + c["switch"] * 3 + c["cam_off"] * 3
                 + c["away_ms"] // 60_000 + n_suspicious.get(user, 0) * 4
                 + sum(e.weight for e in c["evidence"])
                 + min(c["history"]["dq"] * 6 + c["history"]["voided"] * 3, 12))  # repeat: staff acted before
@@ -146,6 +177,7 @@ def contest_report(request, pk):
     for user, c in counts.items():
         c["history"] = past[user.pk]
         c["evidence"] = evidence.get(user.pk, [])
+        c["proctor_frames"] = proctor_counts.get(user.pk, 0)
         c["risk"] = _risk(user, c)
         c["suspicious"] = n_suspicious.get(user, 0)
         c["participation"] = parts.get(user.pk)
@@ -153,6 +185,13 @@ def contest_report(request, pk):
                          {label for user_id, label in voided if user_id == user.pk}, labels))
     rows = sorted(counts.items(), key=lambda kv: -kv[1]["risk"])
     flags = _flag_cards(contest, counts, parts, voided)
+    return rows, flags, suspicious
+
+
+@staff_required
+def contest_report(request, pk):
+    contest = get_object_or_404(Contest, pk=pk)
+    rows, flags, suspicious = _contest_report_data(contest)
     return render(request, "integrity/contest_report.html", {
         "contest": contest, "rows": rows, "flags": flags,
         "evidence_weights": [(LABELS[k], w) for k, w in WEIGHTS.items()],
@@ -163,6 +202,32 @@ def contest_report(request, pk):
         "speed_limits": _SPEED_LIMITS_S, "contest_problems": contest.contest_problems.select_related("problem"),
         "audit": AuditEntry.objects.filter(contest=contest).select_related("actor", "subject")[:20],
     })
+
+
+@staff_required
+def contest_report_csv(request, pk):
+    contest = get_object_or_404(Contest, pk=pk)
+    rows, _, _ = _contest_report_data(contest)
+    buf = io.StringIO()
+    buf.write("\ufeff")
+    writer = csv.writer(buf)
+    writer.writerow([
+        "username", "full_name", "risk", "blur", "away_minutes", "paste", "fast", "copy",
+        "fscreen", "switch", "cam_off", "proctor_frames", "suspicious", "evidence",
+        "disqualified", "last_event",
+    ])
+    for user, c in rows:
+        ev_text = "; ".join(f"{e.label}: {e.text}" for e in c["evidence"])
+        dq = bool(c["participation"] and c["participation"].disqualified)
+        last_ev = timezone.localtime(c["last"]).strftime("%Y-%m-%d %H:%M:%S") if c["last"] else ""
+        writer.writerow([
+            user.username, user.get_full_name(), c["risk"], c["blur"], c["away_ms"] // 60_000,
+            c["paste"], c["fast"], c["copy"], c["fscreen"], c["switch"], c["cam_off"],
+            c["proctor_frames"], c["suspicious"], ev_text, int(dq), last_ev,
+        ])
+    resp = HttpResponse(buf.getvalue(), content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = f'attachment; filename="contest-{contest.pk}-integrity.csv"'
+    return resp
 
 
 def _baseline_counts(contest):
@@ -244,6 +309,7 @@ def _suspicious_solves(contest, events):
             returns.setdefault(fe.user_id, []).append(fe)
     starts = {p.user_id: p.started_at or max(p.registered_at, contest.start)
               for p in Participation.objects.filter(contest=contest)}
+    cp_points = dict(contest.contest_problems.values_list("problem_id", "points"))
     subs = (Submission.objects.filter(contest=contest, verdict="AC")
             .select_related("user", "problem").order_by("created"))
     seen, out = set(), []
@@ -255,6 +321,9 @@ def _suspicious_solves(contest, events):
         t0 = views.get(key) or starts.get(sub.user_id) or contest.start
         elapsed = int((sub.created - t0).total_seconds())
         limit = _SPEED_LIMITS_S.get(sub.problem.difficulty)
+        if (limit is None and sub.problem.difficulty == Problem.Difficulty.BEGINNER
+                and contest.beginner_python_check and cp_points.get(sub.problem_id, 0) >= 400 and key in views):
+            limit = 75
         ret = next((r for r in reversed(returns.get(sub.user_id, [])) if r.at <= sub.created), None)
         after_return = int((sub.created - ret.at).total_seconds()) if ret else None
         too_fast = limit is not None and 0 <= elapsed < limit
@@ -293,7 +362,7 @@ def replay(request, pk, user_id, problem_id):
         {"at": fe.at, "kind": fe.kind, "away_s": (fe.away_ms or 0) // 1000,
          "here": fe.problem_id == cp.problem_id}
         for fe in FocusEvent.objects.filter(contest=contest, user=participant,
-                                            kind__in=["blur", "focus", "paste", "fast", "view"]).order_by("at")
+                                            kind__in=["blur", "focus", "paste", "fast", "view", "fscreen", "cam_off", "switch"]).order_by("at")
     ]
     timeline += [{"at": sub.created, "kind": "submit", "sub": sub, "here": True}
                  for sub in Submission.objects.filter(contest=contest, user=participant, problem_id=problem_id)]
@@ -497,3 +566,71 @@ def report_done(request, pk):
         notify(report.reporter_id, "report", f"report:{report.pk}:done",
                _t("{what} ko‘rib chiqildi").format(what=what) + (f": {report.outcome}" if report.outcome else ""), "/")
     return redirect("integrity:reports")
+
+
+PROCTOR_RATE_MAX = 6
+PROCTOR_MAX_FRAMES = 300
+PROCTOR_MAX_BYTES = 250_000
+
+
+@login_required
+@require_POST
+def proctor_snap(request):
+    """Store a low-res 320x240 webcam snapshot during a camera-proctored contest."""
+    if rate_limited(request.user.id, "proctor", PROCTOR_RATE_MAX):
+        return JsonResponse({"error": "too many requests"}, status=429)
+    contest, problem, error = _participant_contest(request)
+    if error:
+        return error
+    if not contest.is_running or not contest.camera_proctor:
+        return HttpResponseBadRequest("proctoring not active")
+    if ProctorFrame.objects.filter(contest=contest, user=request.user).count() >= PROCTOR_MAX_FRAMES:
+        return JsonResponse({"ok": True, "capped": True})
+    upload = request.FILES.get("frame")
+    if upload is None or upload.size > PROCTOR_MAX_BYTES:
+        return HttpResponseBadRequest("bad frame")
+    try:
+        img = Image.open(upload)
+        img.load()
+        img = img.convert("RGB")
+        img.thumbnail((320, 240))
+        covered = ImageStat.Stat(img.convert("L")).mean[0] < 10.0
+    except Exception:
+        return HttpResponseBadRequest("invalid image")
+    rel_path = f"proctor/{contest.pk}/{request.user.pk}/{int(timezone.now().timestamp())}_{uuid4().hex[:8]}.jpg"
+    dest = Path(settings.MEDIA_ROOT) / rel_path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    img.save(dest, format="JPEG", quality=62, optimize=True)
+    ProctorFrame.objects.create(contest=contest, user=request.user, problem=problem, image=rel_path, covered=covered)
+    return JsonResponse({"ok": True, "covered": covered})
+
+
+@staff_required
+def proctor_image(request, frame_id):
+    frame = get_object_or_404(ProctorFrame, pk=frame_id)
+    root = (Path(settings.MEDIA_ROOT) / "proctor").resolve()
+    target = (Path(settings.MEDIA_ROOT) / frame.image).resolve()
+    if not target.is_relative_to(root) or not target.is_file():
+        raise Http404
+    resp = FileResponse(target.open("rb"), content_type="image/jpeg")
+    resp["Content-Security-Policy"] = "sandbox; default-src 'none'; img-src 'self'"
+    resp["X-Content-Type-Options"] = "nosniff"
+    resp["Cache-Control"] = "private, max-age=3600"
+    return resp
+
+
+@staff_required
+def proctor_user(request, pk, user_id):
+    contest = get_object_or_404(Contest, pk=pk)
+    participant = get_object_or_404(User, pk=user_id)
+    labels = dict(contest.contest_problems.values_list("problem_id", "label"))
+    frames = list(ProctorFrame.objects.filter(contest=contest, user=participant).order_by("at", "id"))
+    for f in frames:
+        f.label = labels.get(f.problem_id, "")
+    ev = {k: 0 for k in ("cam_off", "fscreen", "switch")}
+    for kind in FocusEvent.objects.filter(contest=contest, user=participant, kind__in=ev.keys()).values_list("kind", flat=True):
+        ev[kind] += 1
+    stats = {"total": len(frames), "covered": sum(1 for f in frames if f.covered), **ev}
+    return render(request, "integrity/proctor_user.html", {
+        "contest": contest, "participant": participant, "frames": frames, "stats": stats,
+    })

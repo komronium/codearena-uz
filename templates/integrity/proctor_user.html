@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{% blocktrans with participant_username=participant.username contest_title=contest.title %}{{ participant_username }} — Kamera kadrlari · {{ contest_title }}{% endblocktrans %}{% endblock %}
+
+{% block content %}
+<a class="ca-link mb-4 inline-flex text-sm text-mute" href="{% url 'integrity:contest_report' contest.pk %}"><i data-lucide="arrow-left" class="lu mr-1" aria-hidden="true"></i>{% trans "Nazorat hisoboti" %}</a>
+
+<div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+  <div class="min-w-0">
+    <h1 class="ca-page-title">{% trans "Kamera kadrlari" %}</h1>
+    <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-mute">
+      {% include "accounts/_user.html" with u=participant tier=False %}
+      <span>· {{ contest.title }}</span>
+    </p>
+  </div>
+  <div class="flex flex-wrap gap-2 text-xs">
+    <span class="ca-chip">{% blocktrans with total=stats.total %}Jami kadr: {{ total }}{% endblocktrans %}</span>
+    <span class="ca-chip{% if stats.covered >= 3 %} text-bad font-semibold{% endif %}">{% blocktrans with covered=stats.covered %}Qorong‘i / yopilgan: {{ covered }}{% endblocktrans %}</span>
+    <span class="ca-chip{% if stats.cam_off %} text-bad font-semibold{% endif %}">{% blocktrans with cam_off=stats.cam_off %}Kamera o‘chiq: {{ cam_off }}{% endblocktrans %}</span>
+    <span class="ca-chip{% if stats.fscreen %} text-warn font-semibold{% endif %}">{% blocktrans with fscreen=stats.fscreen %}To‘liq ekrandan chiqish: {{ fscreen }}{% endblocktrans %}</span>
+    <span class="ca-chip{% if stats.switch %} text-bad font-semibold{% endif %}">{% blocktrans with switch=stats.switch %}Qurilma almashishi: {{ switch }}{% endblocktrans %}</span>
+  </div>
+</div>
+
+{% if frames %}
+<div class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+  {% for f in frames %}
+  <figure class="ca-panel !p-2 overflow-hidden">
+    <img loading="lazy" src="{% url 'integrity:proctor_image' f.pk %}" alt="{{ participant.username }} {{ f.at|date:'H:i:s' }}" class="aspect-[4/3] w-full rounded object-cover bg-ink/5">
+    <figcaption class="mt-1.5 flex items-center justify-between gap-2 px-1 text-xs">
+      <span class="tabular font-medium">{{ f.at|date:"d.m H:i:s" }}{% if f.label %} · {{ f.label }}{% endif %}</span>
+      {% if f.covered %}<span class="rounded bg-bad-soft px-1.5 py-0.5 font-semibold text-bad">{% trans "Qorong‘i / yopilgan" %}</span>{% endif %}
+    </figcaption>
+  </figure>
+  {% endfor %}
+</div>
+{% else %}
+<div class="ca-empty">{% trans "Bu ishtirokchi uchun kamera kadrlari saqlanmagan." %}</div>
+{% endif %}
+{% endblock %}

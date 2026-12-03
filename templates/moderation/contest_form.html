@@ -103,6 +103,10 @@
         {% if form.authors_text.errors %}<p class="mt-1 text-sm text-bad">{{ form.authors_text.errors.0 }}</p>{% endif %}</div>
       <div><label class="flex items-center gap-2 text-sm font-medium" for="{{ form.blind.id_for_label }}">{% blocktrans with f=form.blind %}{{ f }} Yopiq raund{% endblocktrans %}</label>
         <p class="mt-1 text-xs text-mute">{% trans "Tugaguncha muallifdan boshqa xodim masalalar, testlar va yechimlarni staff sahifalarida ko‘rmaydi: egasi ham halol qatnasha oladi (muallif tanlovdan tashqari)." %}</p></div>
+      <div><label class="flex items-center gap-2 text-sm font-medium" for="{{ form.beginner_python_check.id_for_label }}">{{ form.beginner_python_check }} {% trans "Boshlang‘ich Python tekshiruvi" %}</label>
+        <p class="mt-1 text-xs text-mute">{% trans "Darsda o‘tilmagan Python usullarini (comprehension, lambda, f-string, ternary, map/zip/enumerate, ortiqcha import) va boshlang‘ich tez yechimlarni nazorat hisobotida belgilaydi." %}</p></div>
+      <div><label class="flex items-center gap-2 text-sm font-medium" for="{{ form.camera_proctor.id_for_label }}">{{ form.camera_proctor }} {% trans "Kamera nazorati (snapshot)" %}</label>
+        <p class="mt-1 text-xs text-mute">{% trans "Har 30 soniyada 320×240 JPEG kadr oladi (faqat xodimlar ko‘radi, 14 kunda avtomatik o‘chiriladi)." %}</p></div>
       <div><label class="ca-label" for="{{ form.badge.id_for_label }}">{% trans "Nishon (ixtiyoriy)" %}</label>{{ form.badge }}
         <p class="mt-1 text-xs text-mute">{% trans "Masalalar ochilgach, kamida bitta masala yechganlar profiliga shu nomli nishon qo‘shiladi; birinchi uchtalikka — medal." %}</p>
         {% if form.badge.errors %}<p class="mt-1 text-sm text-bad">{{ form.badge.errors.0 }}</p>{% endif %}</div>

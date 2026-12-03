@@ -8,6 +8,8 @@ urlpatterns = [
     path("event/", views.event, name="event"),
     path("snapshot/", views.snapshot, name="snapshot"),
     path("beat/", views.beat, name="beat"),
+    path("proctor/snap/", views.proctor_snap, name="proctor_snap"),
+    path("proctor/frame/<int:frame_id>/", views.proctor_image, name="proctor_image"),
     path("practice/event/", views.practice_event, name="practice_event"),
     path("practice/snapshot/", views.practice_snapshot, name="practice_snapshot"),
     path("practice/", views.practice_report, name="practice_report"),
@@ -21,6 +23,8 @@ urlpatterns = [
     path("reports/", views.reports, name="reports"),
     path("reports/<int:pk>/done/", views.report_done, name="report_done"),
     path("contest/<int:pk>/", views.contest_report, name="contest_report"),
+    path("contest/<int:pk>/export.csv", views.contest_report_csv, name="contest_report_csv"),
+    path("contest/<int:pk>/proctor/<int:user_id>/", views.proctor_user, name="proctor_user"),
     path(
         "contest/<int:pk>/replay/<int:user_id>/<int:problem_id>/",
         views.replay,

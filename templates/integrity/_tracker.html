@@ -16,6 +16,48 @@ for staff replay.
     <form method="dialog" class="mt-5"><button class="ca-btn ca-btn-primary w-full">{% trans "Tushundim" %}</button></form>
   </div>
 </dialog>
+<dialog id="ca-rules" class="ca-dialog" aria-labelledby="ca-rules-title">
+  <div class="px-6 pb-5 pt-6">
+    <h2 id="ca-rules-title" class="text-lg font-semibold text-center">{% trans "Musobaqa qoidalari" %}</h2>
+    <ul class="mt-3 space-y-2 text-sm text-mute list-disc pl-5">
+      <li>{% trans "Musobaqa to‘liq ekranda o‘tadi; chiqishlar va boshqa oynaga o‘tish vaqti bilan qayd etiladi." %}</li>
+      <li>{% trans "Nusxa olish va qo‘yish (Ctrl+C / Ctrl+V) o‘chirilgan — kodni muharrirda o‘zingiz yozasiz." %}</li>
+      <li>{% trans "Bir vaqtda faqat bitta brauzer va bitta qurilmadan qatnashish mumkin." %}</li>
+      <li>{% trans "Telefon, AI va tashqi yordam taqiqlangan; barcha yechimlar avtomatik solishtiriladi." %}</li>
+{% if contest.camera_proctor %}      <li class="font-medium text-ink">{% trans "Kamera nazorati yoqilgan: har 30 soniyada kadr olinadi va faqat hakamlarga ko‘rinadi (14 kunda o‘chiriladi)." %}</li>
+{% endif %}    </ul>
+    <button type="button" id="ca-rules-ok" class="ca-btn ca-btn-primary mt-5 w-full">{% trans "Roziman, boshlash" %}</button>
+  </div>
+</dialog>
+<dialog id="ca-displaced" class="ca-dialog" aria-labelledby="ca-disp-title">
+  <div class="px-6 pb-5 pt-6 text-center">
+    <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-warn-soft text-warn"><i data-lucide="monitor-smartphone" class="lu !h-6 !w-6" aria-hidden="true"></i></span>
+    <h2 id="ca-disp-title" class="text-lg font-semibold">{% trans "Boshqa qurilmadan kirilgan" %}</h2>
+    <p class="mt-2 text-sm text-mute">{% trans "Hisobingiz musobaqaga boshqa brauzer yoki qurilmadan ulangan. Shu qurilmada davom etsangiz, o‘zgarish hakamlarga qayd etiladi." %}</p>
+    <button type="button" id="ca-disp-claim" class="ca-btn ca-btn-primary mt-5 w-full">{% trans "Shu qurilmada davom etish" %}</button>
+  </div>
+</dialog>
+<div id="ca-fs-bar" hidden class="fixed bottom-3 right-3 z-40 flex items-center gap-2 rounded-lg border border-warn/40 bg-card px-3 py-2 text-xs shadow-lg">
+  <span>{% trans "To‘liq ekrandan chiqdingiz" %}</span>
+  <button type="button" id="ca-fs-btn" class="ca-btn ca-btn-primary !py-1 !px-2.5 text-xs">{% trans "To‘liq ekran" %}</button>
+</div>
+{% if contest.camera_proctor %}
+<div id="ca-cam-box" class="fixed bottom-3 left-3 z-40 flex flex-col items-start gap-1 rounded-lg border border-line bg-card p-1.5 text-[11px] shadow-lg">
+  <video id="ca-cam-vid" autoplay playsinline muted class="h-16 w-20 rounded object-cover bg-ink/10"></video>
+  <div class="flex items-center gap-1.5 px-0.5">
+    <span id="ca-cam-lbl" class="text-mute">{% trans "Kamera…" %}</span>
+    <button type="button" id="ca-cam-retry" hidden class="ca-link font-medium">{% trans "Kamerani yoqish" %}</button>
+  </div>
+</div>
+<dialog id="ca-cam-gate" class="ca-dialog" aria-labelledby="ca-cam-gate-title">
+  <div class="px-6 pb-5 pt-6 text-center">
+    <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-warn-soft text-warn"><i data-lucide="camera-off" class="lu !h-6 !w-6" aria-hidden="true"></i></span>
+    <h2 id="ca-cam-gate-title" class="text-lg font-semibold">{% trans "Kamera nazorati talab qilinadi" %}</h2>
+    <p class="mt-2 text-sm text-mute">{% trans "Ushbu musobaqada kamera yoqilgan bo‘lishi shart. Brauzerda kamera ruxsatini yoqing va «Kamerani ulash» tugmasini bosing. Kamerani o‘chirish hakamlarga qayd etiladi." %}</p>
+    <button type="button" id="ca-cam-gate-btn" class="ca-btn ca-btn-primary mt-5 w-full">{% trans "Kamerani ulash" %}</button>
+  </div>
+</dialog>
+{% endif %}
 <script>
   (() => {
     const contestId = {{ contest.pk }}, problemId = {{ problem_id|default:"null" }};
@@ -82,20 +124,52 @@ for staff replay.
     showCounter(count.get());
     if (problemId) post("view");
 
-    // Heartbeat: proves the tracker runs (a submit with no recent beat is flagged for staff)
-    // and names this browser by a random id, so a shared or second device shows up.
+    // Fullscreen helper + exit tracking.
+    const fsBar = document.getElementById("ca-fs-bar");
+    const askFs = () => document.documentElement.requestFullscreen?.().then(() => { if (fsBar) fsBar.hidden = true; }).catch(() => {});
+    document.getElementById("ca-fs-btn")?.addEventListener("click", askFs);
+    document.addEventListener("fullscreenchange", () => {
+      if (document.fullscreenElement) { if (fsBar) fsBar.hidden = true; return; }
+      if (store.get(k("internal"))) return;
+      post("fscreen");
+      if (fsBar) fsBar.hidden = false;
+    });
+
+    // Heartbeat + single-device lock.
     let device = null;
     try {
       device = localStorage.getItem("ca-device");
       if (!device) { device = crypto.randomUUID(); localStorage.setItem("ca-device", device); }
     } catch { device = null; }
-    const beat = () => fetch("{% url 'integrity:beat' %}", {
+    const dispDlg = document.getElementById("ca-displaced");
+    dispDlg?.addEventListener("cancel", (e) => e.preventDefault());
+    const beat = (claim = false) => fetch("{% url 'integrity:beat' %}", {
       method: "POST", keepalive: true,
       headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": csrf },
-      body: `contest_id=${contestId}&device=${encodeURIComponent(device || "")}`,
-    });
-    beat();
-    setInterval(beat, 30000);
+      body: `contest_id=${contestId}&device=${encodeURIComponent(device || "")}${claim ? "&claim=1" : ""}`,
+    }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (d?.displaced && dispDlg && !dispDlg.open) dispDlg.showModal();
+    }).catch(() => {});
+    document.getElementById("ca-disp-claim")?.addEventListener("click", () => { dispDlg?.close(); beat(true); });
+
+    // Rules modal once per contest in this browser.
+    const rulesDlg = document.getElementById("ca-rules");
+    let rulesOk = false;
+    try { rulesOk = localStorage.getItem(k("rules-ok")) === "1"; } catch {}
+    if (rulesDlg && !rulesOk) {
+      rulesDlg.addEventListener("cancel", (e) => e.preventDefault());
+      rulesDlg.showModal();
+      document.getElementById("ca-rules-ok")?.addEventListener("click", () => {
+        try { localStorage.setItem(k("rules-ok"), "1"); } catch {}
+        rulesDlg.close();
+        askFs();
+        beat(true);
+        window.caEnsureCam?.();
+      });
+    } else {
+      beat(false);
+    }
+    setInterval(() => beat(false), 30000);
     document.addEventListener("submit", (e) => {
       if (e.target.id !== "submit-form" || !device) return;
       const input = e.target.querySelector("input[name=device]") || e.target.appendChild(Object.assign(
@@ -129,5 +203,66 @@ for staff replay.
       window.addEventListener("pagehide", snap);
       document.addEventListener("submit", (e) => { if (e.target.id === "submit-form") snap(); }, true);
     }
+
+{% if contest.camera_proctor %}
+    // Mandatory camera snapshot proctoring (320x240 JPEG every 30 s + on submit).
+    const vid = document.getElementById("ca-cam-vid");
+    const camLbl = document.getElementById("ca-cam-lbl");
+    const camRetry = document.getElementById("ca-cam-retry");
+    const camGate = document.getElementById("ca-cam-gate");
+    camGate?.addEventListener("cancel", (e) => e.preventDefault());
+    const canvas = document.createElement("canvas");
+    let stream = null, lastCamOffAt = 0;
+    const noteCamOff = () => {
+      const now = Date.now();
+      if (now - lastCamOffAt >= 30000) { lastCamOffAt = now; post("cam_off"); }
+    };
+    const onCamLost = () => {
+      if (vid) vid.hidden = true;
+      if (camLbl) camLbl.textContent = "{% jt "Kamera o‘chiq" %}";
+      if (camRetry) camRetry.hidden = false;
+      noteCamOff();
+      if (camGate && !camGate.open && !rulesDlg?.open) camGate.showModal();
+    };
+    const sendCam = () => {
+      if (!stream || !vid || vid.readyState < 2 || !vid.videoWidth) return;
+      const scale = Math.min(320 / vid.videoWidth, 240 / vid.videoHeight, 1);
+      canvas.width = Math.max(1, Math.round(vid.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(vid.videoHeight * scale));
+      canvas.getContext("2d").drawImage(vid, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const fd = new FormData();
+        fd.append("contest_id", String(contestId));
+        if (problemId) fd.append("problem_id", String(problemId));
+        fd.append("frame", blob, "snap.jpg");
+        fetch("{% url 'integrity:proctor_snap' %}", { method: "POST", headers: { "X-CSRFToken": csrf }, body: fd }).catch(() => {});
+      }, "image/jpeg", 0.6);
+    };
+    const startCam = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        onCamLost();
+        if (camLbl) camLbl.textContent = "{% jt "Kamera yo‘q" %}";
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: "user" }, audio: false });
+        if (camGate?.open) camGate.close();
+        if (vid) { vid.hidden = false; vid.srcObject = stream; }
+        if (camLbl) camLbl.textContent = "{% jt "Kamera faol" %}";
+        if (camRetry) camRetry.hidden = true;
+        stream.getVideoTracks()[0]?.addEventListener("ended", () => { stream = null; onCamLost(); });
+        setTimeout(sendCam, 1500);
+      } catch {
+        onCamLost();
+      }
+    };
+    camRetry?.addEventListener("click", startCam);
+    document.getElementById("ca-cam-gate-btn")?.addEventListener("click", startCam);
+    window.caEnsureCam = () => { if (!stream) startCam(); };
+    if (!rulesDlg || rulesOk) startCam();
+    setInterval(sendCam, 30000);
+    document.addEventListener("submit", (e) => { if (e.target.id === "submit-form") sendCam(); }, true);
+{% endif %}
   })();
 </script>

@@ -17,6 +17,9 @@ class FocusEvent(models.Model):
         COPY = "copy"
         FAST = "fast"  # sustained abnormal typing speed (evades the single-bulk-insert threshold)
         VIEW = "view"  # a contest problem page was opened: start of that problem's clock
+        FSCREEN = "fscreen"
+        CAM_OFF = "cam_off"
+        SWITCH = "switch"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="focus_events")
     contest = models.ForeignKey(Contest, on_delete=models.CASCADE, related_name="focus_events")
@@ -209,3 +212,17 @@ class Report(models.Model):
 
     class Meta:
         ordering = ["done_at", "-created", "-id"]
+
+
+class ProctorFrame(models.Model):
+    """Periodic low-res webcam snapshot captured during camera-proctored contests.
+    Stored outside public /media/ serving and auto-purged after retention."""
+    contest = models.ForeignKey(Contest, on_delete=models.CASCADE, related_name="proctor_frames")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    problem = models.ForeignKey(Problem, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    image = models.CharField(max_length=200)
+    covered = models.BooleanField(default=False)
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes: ClassVar[list[models.Index]] = [models.Index(fields=["contest", "user", "at"])]

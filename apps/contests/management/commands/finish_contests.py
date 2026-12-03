@@ -3,6 +3,7 @@ unreviewed, make its problems public (their solves count as practice) and, for a
 Run by the scheduler; idempotent. A round is only touched when its `auto_finish` is on."""
 from datetime import timedelta
 
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
@@ -45,4 +46,5 @@ class Command(BaseCommand):
                                               note="avtomatik")
             done += 1
             self.stdout.write(self.style.SUCCESS(f"#{contest.pk} {contest.title}: closed"))
+        call_command("cleanup_proctor", verbosity=0)
         self.stdout.write(f"{done} round(s) closed")

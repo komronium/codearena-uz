@@ -11,7 +11,12 @@ def rate_limited(user_id: int, kind: str, limit: int) -> bool:
     key = f"{kind}-rl:{user_id}"
     cache.add(key, 0, timeout=WINDOW_S)
     try:
-        return cache.incr(key) > limit
+        n = cache.incr(key)
     except ValueError:  # expired between the two calls
         cache.set(key, 1, timeout=WINDOW_S)
         return False
+    if n == 1:
+        # Redis incr checks EXISTS, then INCRs: a key that expires in between is recreated by INCR with no
+        # TTL, and that user stays rate-limited for good (the tracker went blind in Round #18). Give it its window.
+        cache.touch(key, WINDOW_S)
+    return n > limit

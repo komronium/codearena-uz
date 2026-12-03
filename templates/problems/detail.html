@@ -977,15 +977,19 @@ resolves their bare imports so @codemirror/state loads once — two copies break
 {% if contest %}
 <div id="ca-guard" class="ca-guard !hidden" role="status" aria-live="polite"></div>
 {% include "integrity/_tracker.html" with problem_id=problem.pk %}
+<style>
+  /* Contest: the statement is not selectable and does not print (see the copy block below). */
+  .ca-statement { -webkit-user-select: none; user-select: none; }
+  @media print { .ca-statement { display: none !important; } }
+</style>
 <script>
-  // Contest only: practice is for learning, so there the editor behaves like any editor.
-  // Here paste from outside the editor and drag-drop are blocked, and each attempt is reported
-  // to staff (integrity:event, needs Participation); the editor's own copy, cut and paste work.
+  // Contest only, on every round: the clipboard is shut. Copy, cut, paste and drag-and-drop do nothing anywhere on
+  // the page, the editor included; the context menu and text selection are off outside the editor. Each attempt is
+  // reported to staff (integrity:event, needs Participation). Practice has its own rules (below).
   (function () {
     const contestId = {{ contest.pk }};
     const editor = document.getElementById("editor");
     const guard = document.getElementById("ca-guard");
-    const stamp = "— CodeArena, {% jt "musobaqa" %} #{{ contest.pk|stringformat:'03d' }}, {{ user.username }}. {% jt "Bu matnni AI yordamchisiga yoki boshqa ishtirokchiga yuborish — qoidabuzarlik, nusxa qayd etiladi." %}";
     let hideTimer;
 
     function notify(msg) {
@@ -1002,54 +1006,33 @@ resolves their bare imports so @codemirror/state loads once — two copies break
       });
     }
 
-    // Code you copied or cut in this editor may come back by paste (moving a block, undoing a cut);
-    // anything else on the clipboard is still refused and reported. Same rule as in practice.
-    const norm = (t) => String(t).replace(/\r\n/g, "\n");
-    let own = "", ownPasteAt = 0;
-    const keepOwn = (e) => { const t = e.clipboardData?.getData("text/plain") || String(window.getSelection() || ""); if (t) own = norm(t); };
-    editor.addEventListener("copy", keepOwn);  // after the editor has put its selection on the clipboard
-    editor.addEventListener("cut", keepOwn);
-    editor.addEventListener("paste", (e) => {
-      const text = norm(e.clipboardData?.getData("text/plain") || "");
-      if (own && text === own) { ownPasteAt = Date.now(); return; }
-      e.preventDefault(); e.stopPropagation();
-      report("paste"); notify("{% jt "Musobaqada kod qo‘yish (paste) taqiqlangan — urinish qayd etildi." %}");
-    }, true);
-    const ownPaste = () => Date.now() - ownPasteAt < 1000;  // the size checks below must not count it
-    // Drag-and-drop of selected text is just paste with extra steps: kill it page-wide.
-    ["dragstart", "drop"].forEach((evt) => document.addEventListener(evt, (e) => {
-      e.preventDefault(); e.stopPropagation();
-      if (evt === "drop" && editor.contains(e.target)) { report("paste"); notify("{% jt "Matnni sudrab tashlash taqiqlangan — qayd etildi." %}"); }
-    }, true));
-    window.addEventListener("ca-bulk-insert", () => { if (ownPaste()) return; report("paste"); notify("{% jt "Katta hajmdagi matn kiritildi — qayd etildi." %}"); });
+    // Capture phase on the document: it runs before the editor's own listeners and stops the event there.
+    const stop = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
+    document.addEventListener("copy", (e) => { stop(e); report("copy"); notify("{% jt "Musobaqada nusxa olish (copy) taqiqlangan — urinish qayd etildi." %}"); }, true);
+    document.addEventListener("cut", (e) => { stop(e); report("copy"); notify("{% jt "Musobaqada nusxa olish (copy) taqiqlangan — urinish qayd etildi." %}"); }, true);
+    document.addEventListener("paste", (e) => { stop(e); report("paste"); notify("{% jt "Musobaqada kod qo‘yish (paste) taqiqlangan — urinish qayd etildi." %}"); }, true);
+    document.addEventListener("drop", (e) => { stop(e); report("paste"); notify("{% jt "Matnni sudrab tashlash taqiqlangan — qayd etildi." %}"); }, true);
+    document.addEventListener("dragstart", stop, true);
+    document.addEventListener("contextmenu", stop, true);
+    document.addEventListener("selectstart", (e) => { if (!editor.contains(e.target)) stop(e); }, true);
+    // The example "copy" buttons use the clipboard API directly, which the copy event cannot see: hide them.
+    document.querySelectorAll(".ca-copy-btn").forEach((b) => { b.hidden = true; });
 
-    // Sustained fast typing (many sub-threshold inserts in a row) can be the same paste,
-    // done in chunks to dodge the single-insert size check above.
-    let typedWindow = [], fastReportedAt = 0;
+    // Code that appears in one go without any paste event (extensions, auto-typers) or typing faster than anyone
+    // types is reported as the same thing.
+    let bulkAt = 0, typed = [], fastReportedAt = 0;
+    window.addEventListener("ca-bulk-insert", () => {
+      const now = Date.now(); if (now - bulkAt > 10000) { bulkAt = now; report("paste"); notify("{% jt "Katta hajmdagi matn kiritildi — qayd etildi." %}"); }
+    });
     window.addEventListener("ca-typed", (e) => {
-      if (ownPaste()) return;
       const now = Date.now();
-      typedWindow.push([now, e.detail]);
-      typedWindow = typedWindow.filter(([t]) => now - t < 3000);
-      const sum = typedWindow.reduce((a, [, n]) => a + n, 0);
+      typed.push([now, e.detail]);
+      typed = typed.filter(([t]) => now - t < 3000);
+      const sum = typed.reduce((a, [, n]) => a + n, 0);
       if (sum > 200 && now - fastReportedAt > 5000) {
         fastReportedAt = now;
         report("fast"); notify("{% jt "G‘ayrioddiy tez matn kiritish aniqlandi — qayd etildi." %}");
       }
-    });
-
-    // Statement: copying works (to translate it, to read it elsewhere), but the clipboard gets a traceable
-    // stamp and the event is logged. A short bit (a number, a name, a sample line) is left alone, and the
-    // visible notice comes once per page, not at every copy.
-    let copyNoticed = false;
-    document.addEventListener("copy", (e) => {
-      if (editor.contains(e.target)) return;
-      const text = String(window.getSelection() || "");
-      if (text.trim().length < 60) return;
-      e.clipboardData.setData("text/plain", text + "\n\n" + stamp);
-      e.preventDefault();
-      report("copy");
-      if (!copyNoticed) { copyNoticed = true; notify("{% jt "Nusxa olindi. Matnga ogohlantiruvchi belgi qo‘shildi." %}"); }
     });
   })();
 </script>

@@ -121,6 +121,8 @@ class Contest(Translatable, models.Model):
     # Until the round ends, staff who are not its authors cannot read its problems, tests or solutions on the staff pages,
     # so a person who runs the site can still play it (the round's writers stay out of competition).
     blind = models.BooleanField(default=False)
+    beginner_python_check = models.BooleanField(default=False)
+    camera_proctor = models.BooleanField(default=False)
     problems = models.ManyToManyField(Problem, through="ContestProblem", related_name="contests")
     updated = models.DateTimeField(auto_now=True)  # the sitemap's lastmod; partial saves leave it
     # When the similarity check last ran over every problem by itself, after the end (flag_similarity
@@ -242,6 +244,8 @@ class Participation(models.Model):
     disqualified_reason = models.CharField(max_length=200, blank=True)
     # Last heartbeat from the contest tracker; a submit long after it had no tracker running.
     last_seen_at = models.DateTimeField(null=True, blank=True)
+    # The browser id currently holding this participant's active session during the round.
+    active_device = models.CharField(max_length=64, blank=True)
     # Personal-clock rounds (Contest.personal_minutes): when this participant pressed "Boshlash".
     started_at = models.DateTimeField(null=True, blank=True)
 

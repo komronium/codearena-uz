@@ -32,6 +32,7 @@ participants by risk, the similar code pairs, the fast solves and the journal.{%
 <section class="mb-10 scroll-mt-20" id="people">
   <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
     <h2 class="ca7-h">{% trans "Xavf bo‘yicha saralangan" %}</h2>
+    <a class="ca-btn ca-btn-ghost !py-1.5 text-xs" href="{% url 'integrity:contest_report_csv' contest.pk %}"><i data-lucide="download" class="lu" aria-hidden="true"></i>{% trans "CSV yuklab olish" %}</a>
   </div>
   <details class="ca-legend mb-4 text-xs text-mute">
     <summary class="cursor-pointer font-medium hover:text-ink">{% trans "Qanday o‘qiladi" %}</summary>
@@ -58,7 +59,8 @@ participants by risk, the similar code pairs, the fast solves and the journal.{%
       <td class="tabular text-right {% if c.fast %}text-warn font-semibold{% endif %}">{{ c.fast }}</td>
       <td class="tabular text-right {% if c.copy %}text-warn{% endif %}">{{ c.copy }}</td>
       {# one line per kind of evidence, its problems after it; each links to the submission it rests on #}
-      <td class="min-w-56 text-xs">{% regroup c.evidence by label as kinds %}{% for k in kinds %}<p class="leading-5"><b class="text-bad">{{ k.grouper }}</b> · {% for e in k.list %}{% if e.submission %}<a class="ca-link" href="{% url 'submissions:detail' e.submission.pk %}">{{ e.text }}</a>{% else %}{{ e.text }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% empty %}<span class="text-mute">—</span>{% endfor %}
+      <td class="min-w-56 text-xs">{% regroup c.evidence by label as kinds %}{% for k in kinds %}<p class="leading-5"><b class="text-bad">{{ k.grouper }}</b> · {% for e in k.list %}{% if e.submission %}<a class="ca-link" href="{% url 'submissions:detail' e.submission.pk %}">{{ e.text }}</a>{% else %}{{ e.text }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% empty %}{% if not c.fscreen and not c.switch and not c.cam_off %}<span class="text-mute">—</span>{% endif %}{% endfor %}
+        {% if c.fscreen or c.switch or c.cam_off %}<div class="mt-1 flex flex-wrap gap-1">{% if c.fscreen %}<span class="ca-chip text-warn">{% blocktrans with n=c.fscreen %}To‘liq ekran: {{ n }}{% endblocktrans %}</span>{% endif %}{% if c.switch %}<span class="ca-chip text-bad">{% blocktrans with n=c.switch %}Qurilma almashdi: {{ n }}{% endblocktrans %}</span>{% endif %}{% if c.cam_off %}<span class="ca-chip text-bad">{% blocktrans with n=c.cam_off %}Kamera o‘chiq: {{ n }}{% endblocktrans %}</span>{% endif %}</div>{% endif %}
         {# the honor rules' ladder: one problem's evidence voids that problem, more (or the account's own) disqualifies; staff decide #}
         {% if c.participation and not c.participation.disqualified and c.void_choices %}
         <div class="mt-1.5 flex flex-wrap items-center gap-1">
@@ -93,6 +95,7 @@ participants by risk, the similar code pairs, the fast solves and the journal.{%
         {% if c.participation %}
         <div class="flex items-center justify-end gap-1">
         <a class="ca-btn ca-btn-ghost !px-2 !py-1" href="{% url 'contests:submissions' contest.pk %}?user={{ user.username|urlencode }}" title="{% trans 'Urinishlari, masalalar bo‘yicha' %}" aria-label="{% blocktrans with user_username=user.username %}{{ user_username }}: urinishlari{% endblocktrans %}"><i data-lucide="history" class="lu" aria-hidden="true"></i></a>
+        {% if c.proctor_frames or contest.camera_proctor %}<a class="ca-btn ca-btn-ghost !px-2 !py-1" href="{% url 'integrity:proctor_user' contest.pk user.pk %}" title="{% trans 'Kamera kadrlari' %}" aria-label="{% blocktrans with user_username=user.username %}{{ user_username }}: kamera kadrlari{% endblocktrans %}"><i data-lucide="camera" class="lu" aria-hidden="true"></i>{% if c.proctor_frames %}<span class="text-xs tabular">{{ c.proctor_frames }}</span>{% endif %}</a>{% endif %}
         <form method="post" action="{% url 'integrity:flag_user' contest.pk user.pk %}">{% csrf_token %}
           <button class="ca-btn ca-btn-ghost whitespace-nowrap !px-2.5 !py-1" title="{% trans 'Chuqur tekshirish: barcha urinishlari hammaniki va oldingi yechimlar bilan solishtiriladi' %}" aria-label="{% blocktrans with user_username=user.username %}{{ user_username }}: chuqur tekshirish{% endblocktrans %}"><i data-lucide="scan-search" class="lu" aria-hidden="true"></i><span class="hidden xl:inline">{% trans "Chuqur tekshiruv" %}</span></button>
         </form>

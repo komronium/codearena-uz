@@ -7,7 +7,8 @@ from itertools import combinations
 
 from apps.submissions.models import Submission
 
-from .models import AiMatch, CodeSnapshot, DeviceSeen, SimilarityFlag
+from .ast_check import untaught_constructs
+from .models import AiMatch, CodeSnapshot, DeviceSeen, ProctorFrame, SimilarityFlag
 from .similarity import similarity
 from django.utils.translation import gettext as _t, gettext_lazy as _tl
 
@@ -17,11 +18,14 @@ UNSEEN_LOOKBACK = timedelta(minutes=10)
 UNSEEN_MIN_SIMILARITY = 0.9
 JUMP_CHARS = 150          # appeared between two snapshots (at most one ~10 s tick of editing)
 
-WEIGHTS = {"ai_mark": 15, "mark_shared": 15, "mark_source": 10, "ai_match": 9, "silent": 6, "unseen": 8, "jump": 3,
-           "shared_device": 10, "multi_device": 5, "similar": 8}
+WEIGHTS = {"ai_mark": 15, "mark_shared": 15, "mark_source": 10, "ai_match": 9, "untaught": 6, "silent": 6,
+           "unseen": 8, "jump": 3, "no_camera": 8, "cam_covered": 5, "shared_device": 10, "multi_device": 5,
+           "similar": 8}
 LABELS = {"ai_mark": _tl("AI belgisi"), "mark_shared": _tl("Boshqaning AI belgisi"), "mark_source": _tl("Belgisi boshqada chiqdi"),
-          "ai_match": _tl("AI yechimiga o‘xshash"), "silent": _tl("Tracker o‘chiq"), "unseen": _tl("Muharrirda yozilmagan"), "jump": _tl("Kod sakrashi"),
-          "shared_device": _tl("Umumiy qurilma"), "multi_device": _tl("Ikki qurilma"), "similar": _tl("O‘xshash kod")}
+          "ai_match": _tl("AI yechimiga o‘xshash"), "untaught": _tl("O‘tilmagan usul"), "silent": _tl("Tracker o‘chiq"),
+          "unseen": _tl("Muharrirda yozilmagan"), "jump": _tl("Kod sakrashi"), "no_camera": _tl("Kamera yo‘q"),
+          "cam_covered": _tl("Kamera yopilgan"), "shared_device": _tl("Umumiy qurilma"), "multi_device": _tl("Ikki qurilma"),
+          "similar": _tl("O‘xshash kod")}
 
 
 @dataclass
@@ -44,7 +48,7 @@ def contest_evidence(contest) -> dict[int, list[Evidence]]:
     """user id -> evidence, in a stable order (by kind, then problem label)."""
     out: dict[int, list[Evidence]] = {}
     labels = dict(contest.contest_problems.values_list("problem_id", "label"))
-    subs = list(Submission.objects.filter(contest=contest).order_by("created", "id"))
+    subs = list(Submission.objects.filter(contest=contest).select_related("language").order_by("created", "id"))
     snaps: dict[tuple[int, int], list[CodeSnapshot]] = {}
     for s in CodeSnapshot.objects.filter(contest=contest).order_by("at", "id"):
         snaps.setdefault((s.user_id, s.problem_id), []).append(s)
@@ -79,6 +83,8 @@ def contest_evidence(contest) -> dict[int, list[Evidence]]:
     _ai_matches(contest, labels, out)
     _devices(contest, subs, out)
     _similar(contest, labels, out)
+    _untaught(contest, labels, subs, out)
+    _camera(contest, subs, out)
     order = list(WEIGHTS)
     for items in out.values():
         items.sort(key=lambda e: (order.index(e.kind), e.text))  # the text starts with the problem's label
@@ -201,6 +207,40 @@ def _ai_matches(contest, labels, out):
         out.setdefault(user_id, []).append(Evidence(
             "ai_match", _t("{label}: {pct}% o‘xshash").format(label=labels.get(problem_id, "?"), pct=round(m.score * 100)),
             problem_id, m.submission))
+
+
+def _untaught(contest, labels, subs, out):
+    if not contest.beginner_python_check:
+        return
+    latest_ac: dict[tuple[int, int], Submission] = {}
+    for sub in subs:
+        if sub.verdict == "AC" and sub.language and sub.language.code in ("python", "pypy"):
+            latest_ac[(sub.user_id, sub.problem_id)] = sub
+    for (user_id, problem_id), sub in latest_ac.items():
+        bad = untaught_constructs(sub.source)
+        if bad:
+            out.setdefault(user_id, []).append(Evidence(
+                "untaught",
+                _t("{label}: {items}").format(label=labels.get(problem_id, "?"), items=", ".join(bad)),
+                problem_id, sub))
+
+
+def _camera(contest, subs, out):
+    if not contest.camera_proctor:
+        return
+    frames_total: dict[int, int] = {}
+    covered_count: dict[int, int] = {}
+    for uid, covered in ProctorFrame.objects.filter(contest=contest).values_list("user_id", "covered"):
+        frames_total[uid] = frames_total.get(uid, 0) + 1
+        if covered:
+            covered_count[uid] = covered_count.get(uid, 0) + 1
+    for uid in sorted({sub.user_id for sub in subs}):
+        if frames_total.get(uid, 0) == 0:
+            out.setdefault(uid, []).append(Evidence("no_camera", _t("Kamera kadrlari yuborilmagan")))
+        elif covered_count.get(uid, 0) >= 3:
+            out.setdefault(uid, []).append(Evidence(
+                "cam_covered",
+                _t("{n} ta kadr qorong‘i / yopilgan").format(n=covered_count[uid])))
 
 
 def history(contest, user_ids) -> dict[int, dict[str, int]]:

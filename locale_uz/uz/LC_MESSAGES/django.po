@@ -11705,3 +11705,204 @@ msgstr "Django bilan boşlang"
 
 msgid "Connect, get help, or contribute"
 msgstr "Boğlaning, yordam oling yoki hissa qöşing"
+
+msgid "O‘tilmagan usul"
+msgstr "Ötilmagan usul"
+
+msgid "Kamera yo‘q"
+msgstr "Kamera yöq"
+
+msgid "Kamera yopilgan"
+msgstr "Kamera yopilgan"
+
+msgid "Kamera kadrlari yuborilmagan"
+msgstr "Kamera kadrlari yuborilmagan"
+
+msgid "{label}: {items}"
+msgstr "{label}: {items}"
+
+msgid "{n} ta kadr qorong‘i / yopilgan"
+msgstr "{n} ta kadr qoronği / yopilgan"
+
+msgid "Hisobingiz musobaqaga boshqa brauzer yoki qurilmadan ulangan. Shu qurilmada davom etishni tasdiqlang."
+msgstr "Hisobingiz musobaqaga boşqa brauzer yoki qurilmadan ulangan. Şu qurilmada davom etişni tasdiqlang."
+
+msgid "%(user_rating2)s · %(user_practice_points)s ball"
+msgstr "%(user_rating2)s · %(user_practice_points)s ball"
+
+msgid "Sayt jamoasi"
+msgstr "Sayt jamoasi"
+
+msgid "%(next_label)s gacha yo‘l"
+msgstr "%(next_label)s gaça yöl"
+
+msgid "%(next_label)s gacha %(need)s"
+msgstr "%(next_label)s gaça %(need)s"
+
+msgid "%(next_tier_name)s</span> gacha <b class=\"text-ink tabular\">%(next_tier_need)s</b> reyting"
+msgstr "%(next_tier_name)s</span> gaça <b class=\"text-ink tabular\">%(next_tier_need)s</b> reyting"
+
+msgid "shu leveldagilarni ko‘rsatish"
+msgstr "şu leveldagilarni körsatiş"
+
+msgid "Reyting Elo usulida qayta hisoblanadi."
+msgstr "Reyting Elo usulida qayta hisoblanadi."
+
+msgid "%(n)s ishtirokchi · median %(median)s"
+msgstr "%(n)s iştirokçi · median %(median)s"
+
+msgid "%(t_name)s ichidagi o‘rningiz"
+msgstr "%(t_name)s içidagi örningiz"
+
+msgid "Yangi belgingiz profilingizda va ismingiz yonida ko‘rinadi."
+msgstr "Yangi belgingiz profilingizda va ismingiz yonida körinadi."
+
+msgid "%(user_rating)s · %(user_rating2)s · %(user_practice_points)s ball"
+msgstr "%(user_rating)s · %(user_rating2)s · %(user_practice_points)s ball"
+
+msgid "Tabriklaymiz! Endi siz — %(tier_up_label)s"
+msgstr "Tabriklaymiz! Endi siz — %(tier_up_label)s"
+
+msgid "Hisobingiz hali tasdiqlanmagan: natijangiz reytingga hisoblanmaydi."
+msgstr "Hisobingiz hali tasdiqlanmagan: natijangiz reytingga hisoblanmaydi."
+
+msgid "Ariza berish"
+msgstr "Ariza beriş"
+
+msgid "Hisob tasdiqlanmagan: bu natija reytingga hisoblanmaydi"
+msgstr "Hisob tasdiqlanmagan: bu natija reytingga hisoblanmaydi"
+
+msgid "%(rating_card_next_name)s gacha"
+msgstr "%(rating_card_next_name)s gaça"
+
+msgid "<span class=\"font-semibold text-white\">%(rating_card_next_name)s</span> gacha %(rating_card_next_need)s ball"
+msgstr "<span class=\"font-semibold text-white\">%(rating_card_next_name)s</span> gaça %(rating_card_next_need)s ball"
+
+msgid "Musobaqa qoidalari"
+msgstr "Musobaqa qoidalari"
+
+msgid "Musobaqa to‘liq ekranda o‘tadi; chiqishlar va boshqa oynaga o‘tish vaqti bilan qayd etiladi."
+msgstr "Musobaqa töliq ekranda ötadi; çiqişlar va boşqa oynaga ötiş vaqti bilan qayd etiladi."
+
+msgid "Nusxa olish va qo‘yish (Ctrl+C / Ctrl+V) o‘chirilgan — kodni muharrirda o‘zingiz yozasiz."
+msgstr "Nusxa oliş va qöyiş (Ctrl+C / Ctrl+V) öçirilgan — kodni muharrirda özingiz yozasiz."
+
+msgid "Bir vaqtda faqat bitta brauzer va bitta qurilmadan qatnashish mumkin."
+msgstr "Bir vaqtda faqat bitta brauzer va bitta qurilmadan qatnaşiş mumkin."
+
+msgid "Telefon, AI va tashqi yordam taqiqlangan; barcha yechimlar avtomatik solishtiriladi."
+msgstr "Telefon, AI va taşqi yordam taqiqlangan; barça yeçimlar avtomatik soliştiriladi."
+
+msgid "Kamera nazorati yoqilgan: har 30 soniyada kadr olinadi va faqat hakamlarga ko‘rinadi (14 kunda o‘chiriladi)."
+msgstr "Kamera nazorati yoqilgan: har 30 soniyada kadr olinadi va faqat hakamlarga körinadi (14 kunda öçiriladi)."
+
+msgid "Roziman, boshlash"
+msgstr "Roziman, boşlaş"
+
+msgid "Boshqa qurilmadan kirilgan"
+msgstr "Boşqa qurilmadan kirilgan"
+
+msgid "Hisobingiz musobaqaga boshqa brauzer yoki qurilmadan ulangan. Shu qurilmada davom etsangiz, o‘zgarish hakamlarga qayd etiladi."
+msgstr "Hisobingiz musobaqaga boşqa brauzer yoki qurilmadan ulangan. Şu qurilmada davom etsangiz, özgariş hakamlarga qayd etiladi."
+
+msgid "Shu qurilmada davom etish"
+msgstr "Şu qurilmada davom etiş"
+
+msgid "To‘liq ekrandan chiqdingiz"
+msgstr "Töliq ekrandan çiqdingiz"
+
+msgid "Kamera…"
+msgstr "Kamera…"
+
+msgid "Kamerani yoqish"
+msgstr "Kamerani yoqiş"
+
+msgid "Kamera nazorati talab qilinadi"
+msgstr "Kamera nazorati talab qilinadi"
+
+msgid "Ushbu musobaqada kamera yoqilgan bo‘lishi shart. Brauzerda kamera ruxsatini yoqing va «Kamerani ulash» tugmasini bosing. Kamerani o‘chirish hakamlarga qayd etiladi."
+msgstr "Uşbu musobaqada kamera yoqilgan bölişi şart. Brauzerda kamera ruxsatini yoqing va «Kamerani ulaş» tugmasini bosing. Kamerani öçiriş hakamlarga qayd etiladi."
+
+msgid "Kamerani ulash"
+msgstr "Kamerani ulaş"
+
+msgid "Kamera o‘chiq"
+msgstr "Kamera öçiq"
+
+msgid "Kamera faol"
+msgstr "Kamera faol"
+
+msgid "CSV yuklab olish"
+msgstr "CSV yuklab oliş"
+
+msgid "Kamera kadrlari"
+msgstr "Kamera kadrlari"
+
+msgid "To‘liq ekran: %(n)s"
+msgstr "Töliq ekran: %(n)s"
+
+msgid "Qurilma almashdi: %(n)s"
+msgstr "Qurilma almaşdi: %(n)s"
+
+msgid "Kamera o‘chiq: %(n)s"
+msgstr "Kamera öçiq: %(n)s"
+
+msgid "%(user_username)s: kamera kadrlari"
+msgstr "%(user_username)s: kamera kadrlari"
+
+msgid "Qorong‘i / yopilgan"
+msgstr "Qoronği / yopilgan"
+
+msgid "Bu ishtirokchi uchun kamera kadrlari saqlanmagan."
+msgstr "Bu iştirokçi uçun kamera kadrlari saqlanmagan."
+
+msgid "%(participant_username)s — Kamera kadrlari · %(contest_title)s"
+msgstr "%(participant_username)s — Kamera kadrlari · %(contest_title)s"
+
+msgid "Jami kadr: %(total)s"
+msgstr "Jami kadr: %(total)s"
+
+msgid "Qorong‘i / yopilgan: %(covered)s"
+msgstr "Qoronği / yopilgan: %(covered)s"
+
+msgid "Kamera o‘chiq: %(cam_off)s"
+msgstr "Kamera öçiq: %(cam_off)s"
+
+msgid "To‘liq ekrandan chiqish: %(fscreen)s"
+msgstr "Töliq ekrandan çiqiş: %(fscreen)s"
+
+msgid "Qurilma almashishi: %(switch)s"
+msgstr "Qurilma almaşişi: %(switch)s"
+
+msgid "To‘liq ekrandan chiqdi"
+msgstr "Töliq ekrandan çiqdi"
+
+msgid "Kamera o‘chirilgan"
+msgstr "Kamera öçirilgan"
+
+msgid "Qurilma almashdi"
+msgstr "Qurilma almaşdi"
+
+msgid "Boshlang‘ich Python tekshiruvi"
+msgstr "Boşlanğiç Python tekşiruvi"
+
+msgid "Darsda o‘tilmagan Python usullarini (comprehension, lambda, f-string, ternary, map/zip/enumerate, ortiqcha import) va boshlang‘ich tez yechimlarni nazorat hisobotida belgilaydi."
+msgstr "Darsda ötilmagan Python usullarini (comprehension, lambda, f-string, ternary, map/zip/enumerate, ortiqça import) va boşlanğiç tez yeçimlarni nazorat hisobotida belgilaydi."
+
+msgid "Kamera nazorati (snapshot)"
+msgstr "Kamera nazorati (snapşot)"
+
+msgid "Har 30 soniyada 320×240 JPEG kadr oladi (faqat xodimlar ko‘radi, 14 kunda avtomatik o‘chiriladi)."
+msgstr "Har 30 soniyada 320×240 JPEG kadr oladi (faqat xodimlar köradi, 14 kunda avtomatik öçiriladi)."
+
+msgid "Levellar bo‘yicha"
+msgstr "Levellar böyiça"
+
+msgid "Hali ochiq kurs yo‘q."
+msgstr "Hali oçiq kurs yöq."
+
+msgid "%(n)s ta boshlangan"
+msgstr "%(n)s ta boşlangan"
+
+msgid "Musobaqada nusxa olish (copy) taqiqlangan — urinish qayd etildi."
+msgstr "Musobaqada nusxa oliş (copy) taqiqlangan — uriniş qayd etildi."

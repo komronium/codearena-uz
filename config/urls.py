@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.http import Http404
 from django.contrib.sitemaps import views as sitemaps
 from django.urls import include, path, re_path
 from django.views.static import serve
@@ -32,6 +33,8 @@ urlpatterns = [
 def _media(request, path):
     """Uploaded files (avatars, statement images) are data, never a page: a sandboxed, non-sniffed response, so an
     uploaded SVG cannot run script on the site's origin."""
+    if path.lstrip("/").startswith("proctor/"):
+        raise Http404
     response = serve(request, path, document_root=settings.MEDIA_ROOT)
     response["Content-Security-Policy"] = "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
     response["X-Content-Type-Options"] = "nosniff"

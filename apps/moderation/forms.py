@@ -181,7 +181,8 @@ class ContestForm(_SourceLang, ModelForm):
     class Meta:
         model = Contest
         fields = ["source_lang", "kind", "number", "description_md", "start", "end", "type", "is_rated", "division",
-                  "allowed_ip_prefix", "badge", "personal_minutes", "auto_finish", "blind"]
+                  "allowed_ip_prefix", "badge", "personal_minutes", "auto_finish", "blind",
+                  "beginner_python_check", "camera_proctor"]
         widgets = {
             "personal_minutes": forms.NumberInput(attrs={**_CA_INPUT, "min": 0, "max": 1440, "placeholder": _tl("0 — hamma uchun bir soat")}),
             "kind": forms.Select(attrs={"class": "ca-select"}),
@@ -228,6 +229,7 @@ class ContestForm(_SourceLang, ModelForm):
         self.fields["type"].required = False
         if self.instance.pk is None:
             self.initial.setdefault("type", Contest.Type.CF)  # new rounds run on Codeforces' rules
+            self.initial.setdefault("camera_proctor", True)
         elif self.instance.has_started:
             # the rules rank the board: switching them would reorder a contest already played
             self.fields["type"].disabled = True
