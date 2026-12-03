@@ -1262,3 +1262,18 @@ def test_chrome_gemini_button_is_not_a_hit():
     assert find_hits("Gemini 2.5 Flash\nAsk Gemini") == ["Gemini"]
     assert find_hits("Google Gemini") == ["Gemini"]  # the site's tab title
     assert find_hits("ChatGPT\nAsk anything") == ["ChatGPT", "AI chat"]
+
+
+def test_bookmarks_bar_is_left_out_but_an_open_tab_is_not():
+    from .screen import find_hits, text_from_tsv
+    head = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext"
+
+    def word(block, top, text):
+        return f"5\t1\t{block}\t1\t1\t1\t100\t{top}\t80\t14\t90\t{text}"
+    page = "1\t1\t0\t0\t0\t0\t0\t0\t1600\t900\t-1\t"
+    bookmark = "\n".join([head, page, word(1, 14, "A. Partalar"), word(2, 59, "codearena.uz/problems/a/"),
+                          word(3, 97, "ChatGPT"), word(4, 280, "Partalar")])
+    assert "ChatGPT" not in text_from_tsv(bookmark) and find_hits(text_from_tsv(bookmark)) == []
+    tab = "\n".join([head, page, word(1, 14, "ChatGPT"), word(2, 59, "codearena.uz/problems/a/"),
+                     word(4, 280, "Partalar")])
+    assert find_hits(text_from_tsv(tab)) == ["ChatGPT"]

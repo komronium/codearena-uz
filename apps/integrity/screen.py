@@ -162,11 +162,45 @@ def ocr(field) -> str | None:
             img = Image.open(f).convert("L")
             buf = BytesIO()
             img.save(buf, "PNG")
-        out = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "11"],
+        out = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "11", "tsv"],
                              input=buf.getvalue(), capture_output=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return None
-    return out.stdout.decode("utf-8", "ignore") if out.returncode == 0 else None
+    return text_from_tsv(out.stdout.decode("utf-8", "ignore")) if out.returncode == 0 else None
+
+
+_URL = re.compile(r"[\w-]+\.(uz|com|org|net|ru|ai|io|dev|app|co)\b", re.I)
+
+
+def text_from_tsv(tsv: str) -> str:
+    """Tesseract's TSV as plain lines, without the browser's bookmarks bar: a bookmark named ChatGPT is on many
+    screens and shows nothing. The bar is the strip right under the address bar (the topmost line with a web
+    address in the top fifth of the screen), measured in that line's own height so any zoom fits. An open tab's
+    title is above the address bar and stays."""
+    lines, height = {}, 0
+    for row in tsv.splitlines()[1:]:
+        f = row.split("\t")
+        if len(f) < 12:
+            continue
+        try:
+            level, top, h = int(f[0]), int(f[7]), int(f[9])
+        except ValueError:
+            continue
+        if level == 1:
+            height = top + h
+        if level != 5 or not f[11].strip():
+            continue
+        line = lines.setdefault((f[2], f[3], f[4]), {"words": [], "top": top, "bottom": top + h})
+        line["words"].append(f[11].strip())
+        line["top"], line["bottom"] = min(line["top"], top), max(line["bottom"], top + h)
+    ordered = sorted(lines.values(), key=lambda ln: (ln["top"], ln["words"]))
+    for ln in ordered:
+        ln["text"], ln["mid"], ln["h"] = " ".join(ln["words"]), (ln["top"] + ln["bottom"]) / 2, ln["bottom"] - ln["top"]
+    bar = next((ln for ln in ordered if height and ln["mid"] < height / 5 and _URL.search(ln["text"])), None)
+    if bar:
+        lo, hi = bar["mid"] + 1.6 * bar["h"], bar["mid"] + 4.2 * bar["h"]
+        ordered = [ln for ln in ordered if not lo < ln["mid"] < hi]
+    return "\n".join(ln["text"] for ln in ordered)
 
 
 def find_hits(text: str, own: str = "") -> list[str]:
