@@ -140,14 +140,31 @@ def screen_gallery(request, pk):
         row["n"] += 1
         if s.verdict == ScreenShot.Verdict.SUSPECT:
             row["suspect"] += 1
-        if s.image and s.verdict in (ScreenShot.Verdict.SUSPECT, ScreenShot.Verdict.AWAY):
+        if s.image and s.verdict == ScreenShot.Verdict.SUSPECT:
             s.label = labels.get(s.problem_id, "—")
             row["kept"].append(s)
-    rows = sorted(people.values(), key=lambda r: (-r["suspect"], -len(r["kept"]), r["user"].username))
-    for r in rows:
-        r["events"] = events.get(r["user"].pk, [])
+    rows, clean = [], []
+    for r in sorted(people.values(), key=lambda r: (-r["suspect"], -r["gaps"], r["user"].username)):
+        r["events"] = _rec_events(events.get(r["user"].pk, []))
         r["minutes"] = int((r["last"] - r["first"]).total_seconds() // 60)
-    return render(request, "integrity/screen.html", {"contest": contest, "rows": rows, "only": only})
+        # nothing to look at: no suspicious frame, no break, never stopped, no second monitor (a wrong pick that was
+        # put right is only confusion)
+        if r["kept"] or r["gaps"] or any(e["kind"] in ("rec_off", "rec_multi") for e in r["events"]) or only:
+            rows.append(r)
+        else:
+            clean.append(r)
+    return render(request, "integrity/screen.html", {"contest": contest, "rows": rows, "clean": clean, "only": only})
+
+
+def _rec_events(evs):
+    """The recorder's events for one participant, with a run of wrong picks ("not the entire screen") as one item."""
+    out = []
+    for fe in evs:
+        if out and fe.kind == FocusEvent.Kind.REC_BAD and out[-1]["kind"] == FocusEvent.Kind.REC_BAD:
+            out[-1]["n"] += 1
+        else:
+            out.append({"kind": fe.kind, "at": fe.at, "n": 1})
+    return out
 
 
 @staff_required

@@ -1236,3 +1236,19 @@ def test_purge_drops_old_pictures_but_keeps_the_disqualified(rec_world):
     pictures, rows = purge()
     assert pictures == 1 and rows == 2
     assert list(ScreenShot.objects.values_list("user__username", flat=True)) == ["vali"]
+
+
+def test_gallery_folds_clean_participants_and_groups_wrong_picks(client, rec_world):
+    from .models import FocusEvent, ScreenShot
+    c, p, u, staff = rec_world
+    for _ in range(6):
+        FocusEvent.objects.create(user=u, contest=c, kind="rec_bad")
+    FocusEvent.objects.create(user=u, contest=c, kind="rec_on")
+    ScreenShot.objects.create(user=u, contest=c, verdict="clean", dhash="0")
+    client.force_login(staff)
+    r = client.get(reverse("integrity:screen", args=[c.pk]))
+    assert r.context["rows"] == [] and [x["user"] for x in r.context["clean"]] == [u]
+    assert [(e["kind"], e["n"]) for e in r.context["clean"][0]["events"]] == [("rec_bad", 6), ("rec_on", 1)]
+    FocusEvent.objects.create(user=u, contest=c, kind="rec_off")  # stopped sharing: worth a look
+    r = client.get(reverse("integrity:screen", args=[c.pk]))
+    assert [x["user"] for x in r.context["rows"]] == [u] and r.context["clean"] == []

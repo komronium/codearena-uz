@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{% blocktrans with contest_title=contest.title %}{{ contest_title }} — Ekran rasmlari{% endblocktrans %}{% endblock %}
 {% comment %}What the screen check (integrity/screen.py) kept for a round, per participant: suspicious frames (a
-forbidden name read on screen) and frames taken while they were outside the contest pages, with the problem that was
-open; how long recording ran and its breaks; the recorder's events. Clean frames have no picture left.{% endcomment %}
+forbidden name read on screen) with the problem that was open; participants with nothing to look at are one folded list; how long recording ran and its breaks; the recorder's events. Clean frames have no picture left.{% endcomment %}
 {% block content %}
 <div class="mb-6">
   <p class="text-sm text-mute"><a class="ca-link" href="{% url 'integrity:contest_report' contest.pk %}">{% trans "Nazorat hisoboti" %}</a> / {{ contest.title }}</p>
@@ -18,11 +17,11 @@ open; how long recording ran and its breaks; the recorder's events. Clean frames
       {% if r.gaps %} · <span class="text-warn font-semibold">{% blocktrans with gaps=r.gaps gap_s=r.gap_s %}{{ gaps }} ta uzilish, jami {{ gap_s }} s{% endblocktrans %}</span>{% endif %}
       {% if r.suspect %} · <span class="text-bad font-semibold">{% blocktrans with s=r.suspect %}{{ s }} shubhali{% endblocktrans %}</span>{% endif %}</p>
   </div>
-  {% if r.events %}<p class="mt-2 text-xs text-mute">{% for e in r.events %}<span class="mr-2 whitespace-nowrap"><span class="tabular">{{ e.at|date:"H:i:s" }}</span> {% if e.kind == "rec_on" %}{% trans "yozuv boshlandi" %}{% elif e.kind == "rec_off" %}<b class="text-warn">{% trans "yozuv to‘xtadi" %}</b>{% elif e.kind == "rec_bad" %}<b class="text-warn">{% trans "butun ekran emas" %}</b>{% else %}<b class="text-bad">{% trans "ikkinchi monitor" %}</b>{% endif %}</span>{% endfor %}</p>{% endif %}
+  {% if r.events %}<p class="mt-2 text-xs text-mute">{% for e in r.events %}{% if not forloop.first %} · {% endif %}<span class="whitespace-nowrap"><span class="tabular">{{ e.at|date:"H:i:s" }}</span> {% if e.kind == "rec_on" %}{% trans "yozuv boshlandi" %}{% elif e.kind == "rec_off" %}<b class="text-warn">{% trans "yozuv to‘xtadi" %}</b>{% elif e.kind == "rec_bad" %}<b class="text-warn">{% if e.n > 1 %}{% blocktrans with n=e.n %}{{ n }} marta butun ekran emas{% endblocktrans %}{% else %}{% trans "butun ekran emas" %}{% endif %}</b>{% else %}<b class="text-bad">{% trans "ikkinchi monitor" %}</b>{% endif %}</span>{% endfor %}</p>{% endif %}
   {% if r.kept %}
   <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
     {% for s in r.kept %}
-    <li id="shot-{{ s.pk }}" class="rounded-md border {% if s.verdict == 'suspect' %}border-current text-bad{% else %}border-transparent{% endif %}">
+    <li id="shot-{{ s.pk }}" class="rounded-md border border-current text-bad">
       <a href="{% url 'integrity:screen_image' s.pk %}" target="_blank" rel="noopener"><img src="{% url 'integrity:screen_image' s.pk %}" alt="{% blocktrans with t=s.at|date:'H:i:s' %}Ekran {{ t }}{% endblocktrans %}" loading="lazy" class="block w-full rounded-t-md"></a>
       <p class="px-2 py-1.5 text-xs text-ink"><span class="tabular">{{ s.at|date:"H:i:s" }}</span> · {% blocktrans with label=s.label %}{{ label }} masala{% endblocktrans %}{% if s.away %} · {% trans "tashqarida" %}{% endif %}
         {% if s.hits %}<br><b class="text-bad">{{ s.hits }}</b>{% endif %}</p>
@@ -34,6 +33,17 @@ open; how long recording ran and its breaks; the recorder's events. Clean frames
   {% endif %}
 </section>
 {% empty %}
-<p class="ca7-empty">{% trans "<b>Hali rasm yo‘q</b>Ishtirokchilar yozuvni yoqqanda shu yerda chiqadi." %}</p>
+{% if not clean %}<p class="ca7-empty">{% trans "<b>Hali rasm yo‘q</b>Ishtirokchilar yozuvni yoqqanda shu yerda chiqadi." %}</p>
+{% else %}<p class="mb-4 text-sm text-mute">{% trans "Qarash kerak bo‘lgan ishtirokchi yo‘q." %}</p>{% endif %}
 {% endfor %}
+{% if clean %}
+<details class="ca-box p-4">
+  <summary class="cursor-pointer text-sm"><b class="text-ok">{% blocktrans count n=clean|length %}{{ n }} ta ishtirokchi toza{% plural %}{{ n }} ta ishtirokchi toza{% endblocktrans %}</b>
+    <span class="text-mute">— {% trans "yozuv uzilmagan, shubhali rasm yo‘q" %}</span></summary>
+  <ul class="mt-3 text-sm" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.25rem 2rem">
+    {% for r in clean %}<li class="flex items-baseline justify-between gap-2"><span>{{ r.user.username }}</span>
+      <span class="text-xs text-mute tabular">{{ r.first|date:"H:i" }}–{{ r.last|date:"H:i" }}{% for e in r.events %}{% if e.kind == "rec_bad" %} · {% blocktrans with n=e.n %}{{ n }}× noto‘g‘ri ekran{% endblocktrans %}{% endif %}{% endfor %}</span></li>{% endfor %}
+  </ul>
+</details>
+{% endif %}
 {% endblock %}
