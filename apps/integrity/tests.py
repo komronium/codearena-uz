@@ -1145,7 +1145,7 @@ def test_suspicious_frame_is_kept_reported_to_staff_and_warned_once(client, rec_
     assert client.get(reverse("integrity:reports")).status_code == 200
 
 
-def test_away_frame_is_kept_without_a_report(client, rec_world):
+def test_clean_away_frame_is_not_kept(client, rec_world):
     from unittest.mock import patch
 
     from .models import Report, ScreenShot
@@ -1154,7 +1154,7 @@ def test_away_frame_is_kept_without_a_report(client, rec_world):
     with patch("apps.integrity.screen.ocr", return_value="Weather today"):
         _send(client, c, p, _jpeg(), away="1")
     shot = ScreenShot.objects.get()
-    assert shot.verdict == "away" and shot.image
+    assert shot.verdict == "clean" and not shot.image  # only a found name keeps a picture, away or not
     assert not Report.objects.exists()
 
 

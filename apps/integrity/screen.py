@@ -7,8 +7,8 @@ every 10 s while they are elsewhere. The server:
 - skips a frame that looks like the one before (a perceptual hash), so a still screen costs nothing;
 - reads the text on the rest with Tesseract OCR (free, local, in the low-priority "screen" queue) and looks for an AI
   assistant, a solution site, a messenger or a remote-desktop tool on screen;
-- keeps the picture only when something was found (SUSPECT) or the participant was away from the contest (AWAY);
-  a clean frame's picture is deleted at once.
+- keeps the picture only when something was found (SUSPECT); a clean frame's picture is deleted at once, away from the
+  contest or not (moving to the recorder window or the share bar also counts as away, so it is no reason to keep one).
 A SUSPECT frame warns the participant (in the recorder's next answer and in the bell) and opens an automatic report
 for staff naming the problem that was open. Staff decide; this never strikes a result by itself."""
 import re
@@ -176,8 +176,6 @@ def analyze(pk: int) -> None:
     hits = find_hits(ocr(shot.image) or "", _round_text(shot.contest)) if shot.image else []
     if hits:
         shot.verdict, shot.hits = ScreenShot.Verdict.SUSPECT, ", ".join(hits)[:300]
-    elif shot.away:
-        shot.verdict = ScreenShot.Verdict.AWAY
     else:
         shot.verdict = ScreenShot.Verdict.CLEAN
         if shot.image:

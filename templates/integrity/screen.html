@@ -7,7 +7,7 @@ open; how long recording ran and its breaks; the recorder's events. Clean frames
 <div class="mb-6">
   <p class="text-sm text-mute"><a class="ca-link" href="{% url 'integrity:contest_report' contest.pk %}">{% trans "Nazorat hisoboti" %}</a> / {{ contest.title }}</p>
   <h1 class="ca-page-title">{% trans "Ekran rasmlari" %}</h1>
-  <p class="mt-1 text-sm text-mute">{% trans "Faqat shubhali va tashqarida olingan rasmlar saqlanadi. Shubhali — rasmdagi yozuvda AI, yechim sayti, messenjer yoki masofaviy boshqaruv nomi o‘qilgan. Bu maslahat, hukm emas: rasmni o‘zingiz ko‘ring." %}</p>
+  <p class="mt-1 text-sm text-mute">{% trans "Faqat shubhali rasmlar saqlanadi. Shubhali — rasmdagi yozuvda AI, yechim sayti, messenjer yoki masofaviy boshqaruv nomi o‘qilgan. Bu maslahat, hukm emas: rasmni o‘zingiz ko‘ring." %}</p>
   {% if only %}<p class="mt-2"><a class="ca-link text-sm" href="{% url 'integrity:screen' contest.pk %}">{% trans "Hamma ishtirokchilar" %}</a></p>{% endif %}
 </div>
 {% for r in rows %}
