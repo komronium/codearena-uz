@@ -1032,3 +1032,207 @@ def test_report_shows_what_staff_decided_in_earlier_rounds(client, flag_contest,
     Participation.objects.create(user=repeat, contest=old, disqualified=True)
     Participation.objects.create(user=repeat, contest=flag_contest)
     assert history(flag_contest, [repeat.pk]) == {repeat.pk: {"played": 1, "dq": 1, "voided": 0}}
+
+
+# --- screen check (Contest.screen_record, integrity/screen.py) ---
+
+def _jpeg(color=(255, 255, 255), stripe=None):
+    from io import BytesIO
+
+    from PIL import Image, ImageDraw
+    img = Image.new("RGB", (320, 200), color)
+    if stripe:
+        ImageDraw.Draw(img).rectangle(stripe, fill=(0, 0, 0))
+    buf = BytesIO()
+    img.save(buf, "JPEG")
+    return buf.getvalue()
+
+
+@pytest.fixture
+def rec_world(db, settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    author = User.objects.create_user("writer", password="x")
+    staff = User.objects.create_user("boss", password="x", is_staff=True)
+    p = Problem.objects.create(slug="sa", title="A", statement_md="Sum two numbers", author=author, is_public=False)
+    c = Contest.objects.create(title="Rec", screen_record=True, start=timezone.now() - timezone.timedelta(minutes=5),
+                               end=timezone.now() + timezone.timedelta(minutes=55))
+    ContestProblem.objects.create(contest=c, problem=p, label="A")
+    u = User.objects.create_user("ali", password="x")
+    Participation.objects.create(user=u, contest=c)
+    return c, p, u, staff
+
+
+def _send(client, c, p, data, away="0"):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    return client.post(reverse("integrity:screen_shot"), {
+        "contest_id": c.pk, "problem_id": p.pk, "away": away,
+        "image": SimpleUploadedFile("s.jpg", data, content_type="image/jpeg")})
+
+
+def test_screen_hash_tells_a_still_screen_from_a_changed_one():
+    from io import BytesIO
+
+    from PIL import Image
+
+    from .screen import SAME_BITS, dhash, distance
+    a = dhash(Image.open(BytesIO(_jpeg())))
+    b = dhash(Image.open(BytesIO(_jpeg())))
+    c = dhash(Image.open(BytesIO(_jpeg(stripe=(0, 0, 160, 200)))))
+    assert distance(a, b) < SAME_BITS <= distance(a, c)
+
+
+def test_screen_hits_skip_names_the_round_itself_uses():
+    from .screen import find_hits
+    assert find_hits("New chat · ChatGPT") == ["ChatGPT"]
+    assert find_hits("Telegram Desktop", own="A message comes from Telegram") == []
+    assert find_hits("def solve(): return 42") == []
+
+
+def test_screen_shot_refused_when_the_round_does_not_record(client, contest, user):
+    Participation.objects.create(user=user, contest=contest)
+    client.force_login(user)
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    r = client.post(reverse("integrity:screen_shot"), {
+        "contest_id": contest.pk, "image": SimpleUploadedFile("s.jpg", _jpeg(), content_type="image/jpeg")})
+    assert r.status_code == 400 and r.json()["closed"]
+
+
+def test_screen_shot_rejects_what_is_not_a_picture(client, rec_world):
+    c, p, u, _ = rec_world
+    client.force_login(u)
+    assert _send(client, c, p, b"not a jpeg").status_code == 400
+
+
+def test_clean_frame_loses_its_picture_and_a_still_screen_is_not_read_again(client, rec_world):
+    from unittest.mock import patch
+
+    from .models import ScreenShot
+    c, p, u, _ = rec_world
+    client.force_login(u)
+    with patch("apps.integrity.screen.ocr", return_value="def solve(): pass") as ocr:
+        assert _send(client, c, p, _jpeg()).status_code == 200
+        assert _send(client, c, p, _jpeg()).status_code == 200
+    first, second = ScreenShot.objects.order_by("at", "pk")
+    assert first.verdict == "clean" and not first.image
+    assert second.verdict == "same" and not second.image
+    assert ocr.call_count == 1
+
+
+def test_suspicious_frame_is_kept_reported_to_staff_and_warned_once(client, rec_world):
+    from unittest.mock import patch
+
+    from apps.accounts.models import Notification
+
+    from .models import Report, ScreenShot
+    c, p, u, staff = rec_world
+    client.force_login(u)
+    with patch("apps.integrity.screen.ocr", return_value="ChatGPT  Ask anything"):
+        warned = _send(client, c, p, _jpeg())  # without a worker the frame is read before the answer
+        quiet = _send(client, c, p, _jpeg())  # the same screen: not read again, not warned again
+    shot = ScreenShot.objects.order_by("pk").first()
+    assert shot.verdict == "suspect" and shot.image and "ChatGPT" in shot.hits
+    assert warned.json()["warn"] and "ChatGPT" not in warned.json()["warn"]  # never printed on the screen it reads
+    assert quiet.json()["warn"] is None
+    report = Report.objects.get(kind="auto")
+    assert report.target == u and report.contest == c and report.reporter is None and "[A]" in report.text
+    assert Report.objects.filter(kind="auto").count() == 1  # one per problem in REPORT_GAP
+    assert Notification.objects.filter(user=staff, kind="report").exists()
+    assert Notification.objects.filter(user=u, kind="report").exists()
+    client.force_login(staff)
+    assert client.get(reverse("integrity:screen_image", args=[shot.pk])).status_code == 200
+    page = client.get(reverse("integrity:screen", args=[c.pk])).content.decode()
+    assert f'id="shot-{shot.pk}"' in page
+    assert client.get(reverse("integrity:reports")).status_code == 200
+
+
+def test_away_frame_is_kept_without_a_report(client, rec_world):
+    from unittest.mock import patch
+
+    from .models import Report, ScreenShot
+    c, p, u, _ = rec_world
+    client.force_login(u)
+    with patch("apps.integrity.screen.ocr", return_value="Weather today"):
+        _send(client, c, p, _jpeg(), away="1")
+    shot = ScreenShot.objects.get()
+    assert shot.verdict == "away" and shot.image
+    assert not Report.objects.exists()
+
+
+def test_screen_image_is_staff_only(client, rec_world):
+    from unittest.mock import patch
+
+    from .models import ScreenShot
+    c, p, u, _ = rec_world
+    client.force_login(u)
+    with patch("apps.integrity.screen.ocr", return_value="Telegram"):
+        _send(client, c, p, _jpeg())
+    shot = ScreenShot.objects.get()
+    assert client.get(reverse("integrity:screen_image", args=[shot.pk])).status_code == 403
+
+
+def test_submit_needs_a_recent_frame_in_a_recorded_round(client, rec_world):
+    from datetime import timedelta
+    from unittest.mock import patch
+
+    from .models import ScreenShot
+    c, p, u, _ = rec_world
+    Language.objects.create(code="python", name="Python 3", docker_image="x", run_cmd="x")
+    client.force_login(u)
+    body = {"language": "python", "source": "print(1)"}
+    with patch("apps.submissions.views.django_rq.enqueue"):
+        r = client.post(reverse("submissions:submit", args=[p.slug]), body)
+        assert r.status_code == 403 and not Submission.objects.exists()
+        old = ScreenShot.objects.create(user=u, contest=c, verdict="clean")
+        ScreenShot.objects.filter(pk=old.pk).update(at=timezone.now() - timedelta(minutes=5))
+        assert client.post(reverse("submissions:submit", args=[p.slug]), body).status_code == 403
+        ScreenShot.objects.create(user=u, contest=c, verdict="clean")
+        client.post(reverse("submissions:submit", args=[p.slug]), body)
+    assert Submission.objects.count() == 1
+
+
+def test_problem_page_is_covered_until_recording_runs(client, rec_world):
+    c, p, u, _ = rec_world
+    client.force_login(u)
+    page = client.get(reverse("problems:detail", args=[p.slug])).content.decode()
+    assert 'id="ca-rec-gate"' in page and reverse("integrity:recorder", args=[c.pk]) in page
+    assert client.get(reverse("integrity:recorder", args=[c.pk])).status_code == 200
+
+
+def test_users_cannot_file_automatic_reports(client, rec_world):
+    from .models import Report
+    c, p, u, _ = rec_world
+    client.force_login(u)
+    client.post(reverse("integrity:report"), {"kind": "auto", "text": "fake alarm here", "contest": c.pk})
+    assert not Report.objects.exists()
+
+
+def test_second_monitor_reports_once(client, rec_world):
+    from .models import Report
+    c, p, u, _ = rec_world
+    client.force_login(u)
+    for _ in range(2):
+        client.post(reverse("integrity:event"), {"contest_id": c.pk, "kind": "rec_multi"})
+    assert Report.objects.filter(kind="auto", target=u).count() == 1
+
+
+def test_purge_drops_old_pictures_but_keeps_the_disqualified(rec_world):
+    from datetime import timedelta
+
+    from django.core.files.base import ContentFile
+
+    from .models import ScreenShot
+    from .screen import purge
+    c, p, u, _ = rec_world
+    other = User.objects.create_user("vali", password="x")
+    Participation.objects.create(user=other, contest=c, disqualified=True)
+    shots = []
+    for who in (u, other):
+        s = ScreenShot(user=who, contest=c, verdict="suspect")
+        s.image.save("s.jpg", ContentFile(_jpeg()), save=False)
+        s.save()
+        shots.append(s)
+    ScreenShot.objects.create(user=u, contest=c, verdict="clean")
+    Contest.objects.filter(pk=c.pk).update(end=timezone.now() - timedelta(days=40))
+    pictures, rows = purge()
+    assert pictures == 1 and rows == 2
+    assert list(ScreenShot.objects.values_list("user__username", flat=True)) == ["vali"]

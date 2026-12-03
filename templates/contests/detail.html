@@ -56,6 +56,7 @@ it is scored, virtual participation.{% endcomment %}
     <ul class="ca7-feats ca7-feats-3">
       <li><span class="ca7-fi" aria-hidden="true"><i data-lucide="code-xml" class="lu"></i></span><div><h3>{% trans "Kod o‘zingizniki bo‘lsin" %}</h3><p>{% trans "Musobaqada har qanday tashqi yordam taqiqlanadi: AI, boshqa oyna, telefon, maslahatchi." %}</p></div></li>
       <li><span class="ca7-fi" aria-hidden="true"><i data-lucide="message-circle" class="lu"></i></span><div><h3>{% trans "Savollar «Savol-javoblar» orqali" %}</h3><p>{% trans "Shart tushunarsiz bo‘lsa, hakamlardan so‘rang." %}</p></div></li>
+      {% if contest.screen_record %}<li><span class="ca7-fi" aria-hidden="true"><i data-lucide="monitor" class="lu"></i></span><div><h3>{% trans "Ekran yozuvi majburiy" %}</h3><p>{% trans "Faqat kompyuterda (Chrome, Edge, Firefox). Butun ekranni ulashasiz; ekran rasmlari tekshiriladi, shubhali bo‘lmaganlari o‘chiriladi. Kamera va ovoz kerak emas." %}</p></div></li>{% endif %}
       <li><span class="ca7-fi" aria-hidden="true"><i data-lucide="lock-keyhole" class="lu"></i></span><div><h3>{% trans "Masalalar boshlanganda ochiladi" %}</h3><p>{% trans "Ungacha faqat harfi" %}{% if contest.type != "icpc" %} {% trans "va bali" %}{% endif %} {% trans "ko‘rinadi." %}</p></div></li>
     </ul>
   </section>

@@ -103,6 +103,10 @@ def submit(request, slug):
         return _refused(request, problem, error.content.decode(), error.status_code)
     if rate_limited(request.user.id, "submit", RATE_LIMIT_MAX):
         return _refused(request, problem, _t("Juda tez yuboryapsiz. Bir daqiqa kuting va qayta yuboring."), 429)
+    from apps.integrity import screen
+    if contest is not None and screen.missing(request.user, contest):
+        return _refused(request, problem, _t("Bu raundda ekran yozuvi majburiy: yozuv oynasini oching, butun ekranni "
+                                             "ulashing va bir necha soniyadan keyin qayta yuboring."), 403)
     language = get_object_or_404(
         Language, code=request.POST.get("language"), is_active=True
     )

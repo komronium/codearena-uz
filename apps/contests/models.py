@@ -94,6 +94,9 @@ class Contest(Translatable, models.Model):
     allowed_ip_prefix = models.CharField(max_length=50, blank=True)
     # ISO country code from the days the site had countries: no longer shown or enforced, kept as stored (production has it, migration 0029)
     only_country = models.CharField(max_length=2, blank=True)
+    # The participant shares the whole screen in a recorder window for the round (integrity/screen.py): no
+    # recording, no problem text and no submit. Screenshots are read on the server; only suspicious ones are kept.
+    screen_record = models.BooleanField(default=False)
     rating_applied = models.BooleanField(default=False)
     # A round with a window longer than the time each person gets (a marathon): every participant starts their
     # own clock with "Boshlash" and has this many minutes from then, never past `end`. 0 = one clock for all.

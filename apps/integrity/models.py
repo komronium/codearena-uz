@@ -20,6 +20,12 @@ class FocusEvent(models.Model):
         FSCREEN = "fscreen"
         CAM_OFF = "cam_off"
         SWITCH = "switch"
+        # the screen recorder (Contest.screen_record): sharing started, stopped, a window or tab was shared instead
+        # of the whole screen, or the computer has a second monitor the recording does not show
+        REC_ON = "rec_on"
+        REC_OFF = "rec_off"
+        REC_BAD = "rec_bad"
+        REC_MULTI = "rec_multi"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="focus_events")
     contest = models.ForeignKey(Contest, on_delete=models.CASCADE, related_name="focus_events")
@@ -82,6 +88,44 @@ class CodeSnapshot(models.Model):
 
     class Meta:
         indexes: ClassVar[list[models.Index]] = [models.Index(fields=["contest", "user", "problem", "at"])]
+
+
+def screen_storage():
+    """Screenshots stay on this server's disk (MEDIA_ROOT/private/screen/, random names) whatever the default storage
+    is, and are served only to staff by integrity:screen_image. nginx should refuse /media/private/."""
+    from django.core.files.storage import FileSystemStorage
+    return FileSystemStorage()  # no fixed location: it follows MEDIA_ROOT, also when a test changes it
+
+
+def _shot_path(instance, filename):
+    import uuid
+    return f"private/screen/{instance.contest_id}/{uuid.uuid4().hex}.jpg"
+
+
+class ScreenShot(models.Model):
+    """One picture of a participant's whole screen from the recorder window (integrity/screen.py). Every one leaves
+    a row (the proof that recording ran, and when); only suspicious ones keep their picture."""
+    class Verdict(models.TextChoices):
+        PENDING = "pending", _tl("Tekshirilmoqda")
+        CLEAN = "clean", _tl("Toza")
+        SUSPECT = "suspect", _tl("Shubhali")   # the OCR found a forbidden name on screen (hits)
+        AWAY = "away", _tl("Tashqarida")       # taken while the participant was outside the contest pages
+        SAME = "same", _tl("O‘zgarmagan")      # the screen had not changed since the frame before: not read again
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    contest = models.ForeignKey(Contest, on_delete=models.CASCADE, related_name="+")
+    # the contest problem the participant had open (the focused page, else the last one)
+    problem = models.ForeignKey(Problem, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    away = models.BooleanField(default=False)
+    image = models.FileField(storage=screen_storage, upload_to=_shot_path, blank=True)
+    dhash = models.CharField(max_length=128, blank=True)
+    verdict = models.CharField(max_length=10, choices=Verdict.choices, default=Verdict.PENDING)
+    hits = models.CharField(max_length=300, blank=True)
+    warned = models.BooleanField(default=False)  # the participant was shown the warning for it
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes: ClassVar[list[models.Index]] = [models.Index(fields=["contest", "user", "at"])]
 
 
 class DeviceSeen(models.Model):
@@ -196,8 +240,10 @@ class Report(models.Model):
     class Kind(models.TextChoices):
         USER = "user", _tl("Shikoyat")
         APPEAL = "appeal", _tl("Apellyatsiya")
+        AUTO = "auto", _tl("Avtomatik")  # the screen check (integrity/screen.py) raised it; no reporter
 
-    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE,
+                                 related_name="+")
     kind = models.CharField(max_length=10, choices=Kind.choices)
     target = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                related_name="+")

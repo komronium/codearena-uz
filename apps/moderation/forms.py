@@ -182,7 +182,7 @@ class ContestForm(_SourceLang, ModelForm):
         model = Contest
         fields = ["source_lang", "kind", "number", "description_md", "start", "end", "type", "is_rated", "division",
                   "allowed_ip_prefix", "badge", "personal_minutes", "auto_finish", "blind",
-                  "beginner_python_check", "camera_proctor"]
+                  "beginner_python_check", "camera_proctor", "screen_record"]
         widgets = {
             "personal_minutes": forms.NumberInput(attrs={**_CA_INPUT, "min": 0, "max": 1440, "placeholder": _tl("0 — hamma uchun bir soat")}),
             "kind": forms.Select(attrs={"class": "ca-select"}),
@@ -219,6 +219,8 @@ class ContestForm(_SourceLang, ModelForm):
             if self.instance.pk is None:
                 self.initial.setdefault("type", Contest.Type.CF)
             return
+        if self.instance.pk is None:
+            self.initial.setdefault("screen_record", True)  # new rounds record the screen unless staff switch it off
         if self.instance.pk:
             self.initial["authors_text"] = ", ".join(self.instance.authors.values_list("username", flat=True))
         if self.instance.pk and self.instance.has_started:

@@ -15,7 +15,7 @@
   <tr{% if r.done_at %} class="opacity-60"{% endif %}>
     <td>{{ r.get_kind_display }}</td>
     <td><p>{{ r.text }}</p>{% if r.link %}<a class="ca-link text-sm" href="{{ r.link }}">{% trans "Yuborilgan sahifa" %}</a>{% endif %}</td>
-    <td><a class="ca-link" href="{% url 'profile' r.reporter.username %}">{{ r.reporter.username }}</a></td>
+    <td>{% if r.reporter %}<a class="ca-link" href="{% url 'profile' r.reporter.username %}">{{ r.reporter.username }}</a>{% else %}<span class="text-mute">{% trans "Ekran tekshiruvi" %}</span>{% endif %}</td>
     <td>{% if r.target %}<a class="ca-link" href="{% url 'profile' r.target.username %}">{{ r.target.username }}</a>{% elif r.contest %}<a class="ca-link" href="{% url 'integrity:contest_report' r.contest.pk %}">{{ r.contest.title }}</a>{% else %}—{% endif %}</td>
     <td class="tabular text-mute">{{ r.created|date:"d.m.Y H:i" }}</td>
     <td><form method="post" action="{% url 'integrity:report_done' r.pk %}" class="grid gap-1">{% csrf_token %}

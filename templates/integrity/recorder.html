@@ -1,0 +1,179 @@
+{% load static %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'uz' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% trans "Ekran yozuvi" %} · {{ contest.title }}</title>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<style>
+  body { margin: 0; padding: 1.25rem; }
+  .dot { width: .7rem; height: .7rem; border-radius: 999px; display: inline-block; background: #9aa3ad; }
+  .dot.on { background: #d4342c; animation: blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .dot.on { animation: none; } }
+</style>
+</head>
+<body>
+{% comment %}The round's recorder (integrity/screen.py). Opened from the cover on the contest pages; it holds the
+screen share, so it must stay open while the participant moves between pages. Every FOCUS_MS on the contest pages
+(AWAY_MS elsewhere, and right after a leave) it sends one JPEG of the whole screen. Nothing here may print the names
+the server looks for: this window is on the screen it reads.{% endcomment %}
+<main class="mx-auto max-w-md">
+  <p class="text-xs text-mute">{{ contest.title }}</p>
+  <h1 class="mt-1 flex items-center gap-2 text-lg font-semibold"><span id="dot" class="dot" aria-hidden="true"></span><span id="state">{% trans "Yozuv o‘chiq" %}</span></h1>
+  <p id="hint" class="mt-2 text-sm text-mute">{% trans "«Ekranni ulashish»ni bosing va ochilgan oynada «Butun ekran» (Entire screen) ni tanlang. Oyna yoki varaq emas." %}</p>
+  <p id="err" class="mt-2 text-sm text-bad" role="alert" hidden></p>
+  <button id="start" type="button" class="ca-btn ca-btn-primary mt-4 w-full">{% trans "Ekranni ulashish" %}</button>
+  <p id="keep" class="mt-4 text-sm font-medium" hidden>{% trans "Bu oynani yopmang va kichraytirmang — musobaqa sahifasiga qayting. Yopilsa, masalalar yana yopiladi." %}</p>
+  <p id="warn" class="mt-4 rounded-md border border-current p-3 text-sm text-bad" role="alert" hidden></p>
+  <p class="mt-6 text-xs text-mute">{% blocktrans with keep_days=keep_days %}Ekran rasmi har 30 soniyada (boshqa oynada bo‘lsangiz har 10 soniyada) olinadi. Server rasmdagi yozuvlarni o‘qiydi: toza rasmlar darhol o‘chiriladi, faqat shubhalilari hakamlar uchun {{ keep_days }} kun saqlanadi. Ovoz va kamera yozilmaydi.{% endblocktrans %}</p>
+</main>
+<script>
+  (() => {
+    const C = { contest: {{ contest.pk }}, focusMs: {{ focus_ms }}, awayMs: {{ away_ms }}, csrf: "{{ csrf_token }}",
+                shot: "{% url 'integrity:screen_shot' %}", event: "{% url 'integrity:event' %}" };
+    const T = {
+      on: "{% jt 'Yozilmoqda' %}", off: "{% jt 'Yozuv o‘chiq' %}",
+      bad: "{% jt 'Butun ekranni tanlang (Entire screen) — oyna yoki varaq yozuvi qabul qilinmaydi.' %}",
+      denied: "{% jt 'Ulashish bekor qilindi. Masalalarni ko‘rish uchun ekranni ulashing.' %}",
+      stopped: "{% jt 'Ulashish to‘xtadi. Masalalar yopildi — qayta ulashing.' %}",
+      multi: "{% jt 'Kompyuterda ikkinchi monitor bor. Uni o‘chiring: yozuv faqat bitta ekranni ko‘rsatadi va bu hakamlarga yuborildi.' %}",
+      closed: "{% jt 'Musobaqa vaqtingiz tugadi. Oynani yopishingiz mumkin.' %}",
+      net: "{% jt 'Rasm yuborilmadi — internetni tekshiring.' %}",
+    };
+    const $ = (id) => document.getElementById(id);
+    const ch = new BroadcastChannel(`ca-rec-${C.contest}`);
+    const pages = new Map();
+    let stream = null, video = null, timer = null, lastAway = null, lastShot = 0;
+
+    function event(kind) {
+      fetch(C.event, { method: "POST", keepalive: true,
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": C.csrf },
+        body: `contest_id=${C.contest}&kind=${kind}` });
+    }
+    const announce = (fresh) => ch.postMessage({ type: "rec", on: !!stream, fresh: !!fresh });
+    function state() {
+      let focused = null, latest = null;
+      for (const p of pages.values()) {
+        if (p.focused) focused = p;
+        if (!latest || p.t > latest.t) latest = p;
+      }
+      return { away: !focused && !document.hasFocus(), problemId: (focused || latest)?.problemId || null };
+    }
+    function ui(msg) {
+      $("dot").classList.toggle("on", !!stream);
+      $("state").textContent = stream ? T.on : T.off;
+      $("start").hidden = !!stream;
+      $("hint").hidden = !!stream;
+      $("keep").hidden = !stream;
+      $("err").hidden = !msg;
+      $("err").textContent = msg || "";
+    }
+
+    async function grab(track) {
+      if (window.ImageCapture) {
+        try { return await new ImageCapture(track).grabFrame(); } catch {}
+      }
+      if (!video) {
+        video = document.createElement("video");
+        video.muted = true;
+        video.srcObject = stream;
+        await video.play();
+      }
+      return video;
+    }
+    async function shoot() {
+      if (!stream) return;
+      const src = await grab(stream.getVideoTracks()[0]);
+      const w = src.width || src.videoWidth, h = src.height || src.videoHeight;
+      if (!w || !h) return;
+      const k = Math.min(1, 1600 / w), c = document.createElement("canvas");
+      c.width = Math.round(w * k);
+      c.height = Math.round(h * k);
+      c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+      if (src.close) src.close();
+      const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.7));
+      const s = state(), fd = new FormData();
+      fd.append("contest_id", C.contest);
+      if (s.problemId) fd.append("problem_id", s.problemId);
+      fd.append("away", s.away ? "1" : "0");
+      fd.append("image", blob, "screen.jpg");
+      lastShot = Date.now();
+      let r;
+      try { r = await fetch(C.shot, { method: "POST", headers: { "X-CSRFToken": C.csrf }, body: fd }); }
+      catch { ui(T.net); return; }
+      if (r.ok) {
+        const j = await r.json();
+        ui();
+        if (j.warn) {
+          $("warn").textContent = j.warn;
+          $("warn").hidden = false;
+          ch.postMessage({ type: "warn", text: j.warn });
+        }
+      } else if (r.status === 400) {
+        const j = await r.json().catch(() => ({}));
+        if (j.closed) { stop(); ui(T.closed); }
+      }
+    }
+    function schedule(force) {
+      if (!stream) return;
+      const s = state(), changed = s.away !== lastAway;
+      lastAway = s.away;
+      if (timer && !changed && !force) return;
+      clearTimeout(timer);
+      // a leave is pictured at once (after the other window has drawn), but never more often than every 4 s
+      const wait = changed && s.away ? Math.max(1500, 4000 - (Date.now() - lastShot)) : (s.away ? C.awayMs : C.focusMs);
+      timer = setTimeout(tick, wait);
+    }
+    async function tick() {
+      timer = null;
+      try { await shoot(); } catch {}
+      schedule(true);
+    }
+    function stop() {
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      stream = null;
+      video = null;
+      clearTimeout(timer);
+      timer = null;
+      announce();
+    }
+
+    $("start").addEventListener("click", async () => {
+      try {
+        stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { displaySurface: "monitor", frameRate: { ideal: 1, max: 5 } }, audio: false,
+          monitorTypeSurfaces: "include", selfBrowserSurface: "exclude", surfaceSwitching: "exclude",
+        });
+      } catch { stream = null; ui(T.denied); return; }
+      const track = stream.getVideoTracks()[0];
+      const surface = track.getSettings().displaySurface;
+      if (surface && surface !== "monitor") { stop(); event("rec_bad"); ui(T.bad); return; }
+      track.addEventListener("ended", () => { stream = null; video = null; event("rec_off"); announce(); ui(T.stopped); });
+      event("rec_on");
+      ui();
+      if (window.screen.isExtended) { event("rec_multi"); $("warn").textContent = T.multi; $("warn").hidden = false; }
+      announce(true);
+      timer = setTimeout(tick, 500);
+    });
+
+    ch.onmessage = (e) => {
+      const m = e.data || {};
+      if (m.type === "ping") announce();
+      else if (m.type === "page") {
+        if (m.gone) pages.delete(m.id);
+        else pages.set(m.id, { focused: !!m.focused, problemId: m.problemId, t: Date.now() });
+        schedule();
+      }
+    };
+    setInterval(announce, 2000);
+    window.addEventListener("focus", () => ch.postMessage({ type: "rec-focus", focused: true }));
+    window.addEventListener("blur", () => { ch.postMessage({ type: "rec-focus", focused: false }); setTimeout(() => schedule(), 300); });
+    window.addEventListener("pagehide", () => { if (stream) event("rec_off"); stop(); });
+    window.addEventListener("beforeunload", (e) => { if (stream) { e.preventDefault(); e.returnValue = ""; } });
+    ui();
+  })();
+</script>
+</body>
+</html>

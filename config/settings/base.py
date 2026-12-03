@@ -88,7 +88,9 @@ REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
 RQ_QUEUES = {"default": {"URL": REDIS_URL, "DEFAULT_TIMEOUT": 600},
              "run": {"URL": REDIS_URL, "DEFAULT_TIMEOUT": 120},
              "rejudge": {"URL": REDIS_URL, "DEFAULT_TIMEOUT": 600},
-             "notifications": {"URL": REDIS_URL, "DEFAULT_TIMEOUT": 60}}
+             "notifications": {"URL": REDIS_URL, "DEFAULT_TIMEOUT": 60},
+             # screenshot OCR (integrity/screen.py): listed last in the judge pool, so judging always goes first
+             "screen": {"URL": REDIS_URL, "DEFAULT_TIMEOUT": 120}}
 RQ_ASYNC = True  # staff actions that touch every rating (apply a contest's rating) run in the worker, not in the request
 GUEST_CACHE_SECONDS = 60  # the landing page's figures and last podium: the same for every guest, so work them out once a minute
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}}

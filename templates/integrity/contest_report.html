@@ -12,7 +12,7 @@ participants by risk, the similar code pairs, the fast solves and the journal.{%
         <p class="ca7-crumb"><a href="{% url 'moderation:dashboard' %}">{% trans "Boshqaruv</a> /" %} <a href="{% url 'moderation:contests' %}">{% blocktrans with contest_pk=contest.pk|stringformat:"03d" %}Musobaqalar</a> / #{{ contest_pk }}{% endblocktrans %}</p>
         <h1 id="rep-title" class="!text-[1.6rem] font-bold">{% trans "Nazorat hisoboti" %}</h1>
         <p class="ca7-bmeta">{% blocktrans with contest_title=contest.title contest_start=contest.start|date:"d.m.Y H:i" rows=rows|length %}<span>{{ contest_title }}</span><span class="tabular">{{ contest_start }}</span><span>{{ rows }} ishtirokchida hodisa</span>{% endblocktrans %}
-          <a class="text-white hover:underline" href="{% url 'contests:standings' contest.pk %}">{% trans "Natijalar" %}</a><a class="text-white hover:underline" href="{% url 'contests:submissions' contest.pk %}">{% trans "Urinishlar" %}</a></p>
+          <a class="text-white hover:underline" href="{% url 'contests:standings' contest.pk %}">{% trans "Natijalar" %}</a><a class="text-white hover:underline" href="{% url 'contests:submissions' contest.pk %}">{% trans "Urinishlar" %}</a>{% if contest.screen_record %}<a class="text-white hover:underline" href="{% url 'integrity:screen' contest.pk %}">{% trans "Ekran rasmlari" %}</a>{% endif %}</p>
       </div>
       <dl class="ca-hud-stats">
         <div><dt><small>{% trans "Ko‘rilmagan juftlik" %}</small></dt><dd><b class="tabular{% if open_flags %} text-[#F7CB6B]{% endif %}">{{ open_flags }}</b></dd></div>
@@ -41,6 +41,7 @@ participants by risk, the similar code pairs, the fast solves and the journal.{%
       <p>{% trans "Dalillar serverda tekshiriladi, brauzerda o‘chirib bo‘lmaydi. Har biri hakamlarga maslahat, hukm emas. Og‘irligi:" %}
         {% for label, w in evidence_weights %}<span class="ca-chip mr-1">{{ label }} ×{{ w }}</span>{% endfor %}</p>
       <p>{% trans "Xavf = paste×5 + tez×3 + nusxa×2 + chiqishlar + tashqarida daqiqa + shubhali yechim×4 + dalillar + oldingi raundlardagi qarorlar (ko‘pi bilan 12)." %}</p>
+      {% if contest.screen_record %}<p>{% trans "Ekran yozuvli raundda yana: shubhali ekran rasmi×6 + yozuvni to‘xtatish yoki noto‘g‘ri ekran×2 + ikkinchi monitor×4." %}</p>{% endif %}
     </div>
   </details>
   <div class="overflow-x-auto">
@@ -52,7 +53,8 @@ participants by risk, the similar code pairs, the fast solves and the journal.{%
     {% for user, c in rows %}
     <tr>
       <td>{% include "accounts/_u7.html" with u=user you=False %}
-        {% if c.history.dq or c.history.voided %}<p class="mt-0.5 text-xs font-semibold text-bad" title="{% trans 'Oldingi musobaqalarda hakamlar qaror qilgan' %}">{% blocktrans with dq=c.history.dq voided=c.history.voided played=c.history.played %}Oldin: DQ {{ dq }}, bekor {{ voided }} · {{ played }} ta raund{% endblocktrans %}</p>{% endif %}</td>
+        {% if c.history.dq or c.history.voided %}<p class="mt-0.5 text-xs font-semibold text-bad" title="{% trans 'Oldingi musobaqalarda hakamlar qaror qilgan' %}">{% blocktrans with dq=c.history.dq voided=c.history.voided played=c.history.played %}Oldin: DQ {{ dq }}, bekor {{ voided }} · {{ played }} ta raund{% endblocktrans %}</p>{% endif %}
+        {% if contest.screen_record %}<p class="mt-0.5 text-xs"><a class="ca-link{% if c.screen %} font-semibold !text-bad{% endif %}" href="{% url 'integrity:screen' contest.pk %}?user={{ user.pk }}">{% blocktrans with n=c.screen %}Ekran: {{ n }} shubhali{% endblocktrans %}</a>{% if c.rec_off or c.rec_bad or c.rec_multi %} <span class="text-warn">{% blocktrans with off=c.rec_off bad=c.rec_bad multi=c.rec_multi %}· to‘xtatgan {{ off }}, noto‘g‘ri ekran {{ bad }}, 2-monitor {{ multi }}{% endblocktrans %}</span>{% endif %}</p>{% endif %}</td>
       <td class="tabular text-right {% if c.blur > 5 %}text-warn font-semibold{% endif %}">{{ c.blur }}</td>
       <td class="tabular text-right whitespace-nowrap {% if c.away_ms >= 120000 %}text-warn font-semibold{% endif %}">{% if c.away_ms %}{% widthratio c.away_ms 60000 1 %} {% trans "daq" %}{% else %}—{% endif %}</td>
       <td class="tabular text-right {% if c.paste %}text-bad font-semibold{% endif %}">{{ c.paste }}</td>
