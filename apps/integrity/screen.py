@@ -54,7 +54,7 @@ FORBIDDEN = {
     "Blackbox AI": [r"blackbox\s?ai"],
     "Phind": [r"\bphind\b"],
     "AI chat": [r"ask anything", r"message chatgpt", r"what can i help with", r"how can i help you today",
-                r"ask gemini", r"message claude", r"message deepseek"],
+                r"message claude", r"message deepseek"],
     "Stack Overflow": [r"stack\s?overflow"],
     "GeeksforGeeks": [r"geeks\s?for\s?geeks"],
     "GitHub": [r"github\.com"],
@@ -64,6 +64,18 @@ FORBIDDEN = {
     "TeamViewer": [r"teamviewer"],
 }
 _COMPILED = [(name, re.compile("|".join(pats), re.I)) for name, pats in FORBIDDEN.items()]
+
+# Chrome's own toolbar button ("Ask Gemini", "Спросить Gemini", read by the English OCR as "Cnpocuts Gemini"), on
+# every Chrome screen whether used or not. With sparse-text OCR the button is a line of its own: such a line is dropped
+# before the search. The Gemini page or side panel itself still has "Gemini" on lines of their own and is still found.
+BROWSER_CHROME = [
+    re.compile(r"^\W{0,3}\s*(ask|[cс][nпh][pр]?[oо][cс]\S*|спросить|\S{0,3}np[oa]c\S*)\s+gemini\W{0,2}$", re.I),
+    re.compile(r"^\W{0,3}\s*gemini\S*\s+(so\S*ra\S*|\S*rash)\W{0,2}$", re.I),
+]
+
+
+def _strip_browser_chrome(text: str) -> str:
+    return "\n".join(line for line in text.splitlines() if not any(rx.match(line.strip()) for rx in BROWSER_CHROME))
 
 
 def workspace_open(user, contest) -> bool:
@@ -159,6 +171,7 @@ def ocr(field) -> str | None:
 def find_hits(text: str, own: str = "") -> list[str]:
     """The forbidden names in `text`, leaving out any the round's own problem text names (a statement about
     messages may well say "Telegram")."""
+    text = _strip_browser_chrome(text)
     return [name for name, rx in _COMPILED if rx.search(text) and not rx.search(own)]
 
 

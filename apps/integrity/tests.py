@@ -1252,3 +1252,12 @@ def test_gallery_folds_clean_participants_and_groups_wrong_picks(client, rec_wor
     FocusEvent.objects.create(user=u, contest=c, kind="rec_off")  # stopped sharing: worth a look
     r = client.get(reverse("integrity:screen", args=[c.pk]))
     assert [x["user"] for x in r.context["rows"]] == [u] and r.context["clean"] == []
+
+
+def test_chrome_gemini_button_is_not_a_hit():
+    from .screen import find_hits
+    for button in ("$ Ask Gemini", "+ Cnpocurs Gemini", "+ Cnpocuts Gemini", "Спросить Gemini", "Ask Gemini"):
+        assert find_hits(f"C. Svetofor — CodeArena\n{button}\ncodearena.uz/problems/k12n-svetofor/") == [], button
+    assert find_hits("$ Ask Gemini\nGemini\nHello, Ali") == ["Gemini"]  # the Gemini page itself
+    assert find_hits("Gemini 2.5 Flash\nAsk Gemini") == ["Gemini"]
+    assert find_hits("ChatGPT\nAsk anything") == ["ChatGPT", "AI chat"]
