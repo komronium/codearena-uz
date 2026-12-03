@@ -1103,7 +1103,7 @@ def test_screen_shot_rejects_what_is_not_a_picture(client, rec_world):
     assert _send(client, c, p, b"not a jpeg").status_code == 400
 
 
-def test_clean_frame_loses_its_picture_and_a_still_screen_is_not_read_again(client, rec_world):
+def test_first_clean_frame_is_the_sample_and_a_still_screen_is_not_read_again(client, rec_world):
     from unittest.mock import patch
 
     from .models import ScreenShot
@@ -1113,7 +1113,7 @@ def test_clean_frame_loses_its_picture_and_a_still_screen_is_not_read_again(clie
         assert _send(client, c, p, _jpeg()).status_code == 200
         assert _send(client, c, p, _jpeg()).status_code == 200
     first, second = ScreenShot.objects.order_by("at", "pk")
-    assert first.verdict == "clean" and not first.image
+    assert first.verdict == "clean" and first.image  # the stretch's sample (screen.SAMPLE_EVERY)
     assert second.verdict == "same" and not second.image
     assert ocr.call_count == 1
 
@@ -1152,9 +1152,10 @@ def test_clean_away_frame_is_not_kept(client, rec_world):
     c, p, u, _ = rec_world
     client.force_login(u)
     with patch("apps.integrity.screen.ocr", return_value="Weather today"):
-        _send(client, c, p, _jpeg(), away="1")
-    shot = ScreenShot.objects.get()
-    assert shot.verdict == "clean" and not shot.image  # only a found name keeps a picture, away or not
+        _send(client, c, p, _jpeg())  # the stretch's sample
+        _send(client, c, p, _jpeg(stripe=(0, 0, 160, 200)), away="1")
+    shot = ScreenShot.objects.order_by("at", "pk").last()
+    assert shot.away and shot.verdict == "clean" and not shot.image  # only a found name keeps a picture, away or not
     assert not Report.objects.exists()
 
 
