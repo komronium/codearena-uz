@@ -1,5 +1,7 @@
 from django.utils import timezone
 
+from apps.accounts.countries import country_name
+
 from .models import ContestProblem, Participation
 from django.utils.translation import gettext as _t
 from django.utils.translation import gettext as _t
@@ -59,6 +61,13 @@ def access_allowed(user, contest, remote_addr: str) -> bool:
     if contest.allowed_ip_prefix and not (remote_addr or "").startswith(contest.allowed_ip_prefix):
         return False
     return True
+
+
+def country_refusal(user, contest) -> str:
+    """Why `user` may not take part in a country-only contest; "" when the contest is open to them."""
+    if contest.only_country and user.country != contest.only_country:
+        return _t("Bu musobaqa faqat %(country)s foydalanuvchilari uchun.") % {"country": country_name(contest.only_country)}
+    return ""
 
 
 def reuse_reason(problem, contest) -> str:

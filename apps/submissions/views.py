@@ -14,6 +14,7 @@ from apps.contests.models import Participation, VoidedProblem
 from apps.contests.services import (
     access_allowed,
     active_contest_for,
+    country_refusal,
     in_running_contest,
     in_upcoming_contest,
 )
@@ -56,6 +57,8 @@ def _gate(request, slug):
         request.user, contest, request.META.get("REMOTE_ADDR")
     ):
         return problem, contest, HttpResponseBadRequest(_t("Bu musobaqaga shu tarmoqdan yuborib bo‘lmaydi."))
+    if contest is not None and (refusal := country_refusal(request.user, contest)):
+        return problem, contest, HttpResponseBadRequest(refusal)
     if (
         contest is not None
         and Participation.objects.filter(
@@ -101,6 +104,10 @@ def submit(request, slug):
         return _refused(request, problem, error.content.decode(), error.status_code)
     if rate_limited(request.user.id, "submit", RATE_LIMIT_MAX):
         return _refused(request, problem, _t("Juda tez yuboryapsiz. Bir daqiqa kuting va qayta yuboring."), 429)
+    from apps.integrity import screen
+    if contest is not None and screen.missing(request.user, contest):
+        return _refused(request, problem, _t("Bu raundda ekran yozuvi majburiy: yozuv oynasini oching, butun ekranni "
+                                             "ulashing va bir necha soniyadan keyin qayta yuboring."), 403)
     language = get_object_or_404(
         Language, code=request.POST.get("language"), is_active=True
     )

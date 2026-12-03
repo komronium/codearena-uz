@@ -1,4 +1,4 @@
-{% load gcal %}{% comment %}A round's header, after LeetCode's contest pages: a dark cover whose colour says the rules (Codeforces blue,
+{% load gcal access %}{% comment %}A round's header, after LeetCode's contest pages: a dark cover whose colour says the rules (Codeforces blue,
 points teal, ICPC violet), the state, title and facts on the left, the clock in three boxes and the one main action on
 the right, a green line of the time already gone along its bottom edge; the round's tabs on a white strip below. Goes
 in base.html's band block. ctx: contest, active ("overview" | "scoreboard" | "questions" | "submissions"), registered,
@@ -55,6 +55,8 @@ and optionally problems, n_participants, next_cp (the first problem you have not
             {% if can_virtual %}<a class="ca-btn ca-btn-primary" href="#virtual-title"><i data-lucide="rewind" class="lu" aria-hidden="true"></i>{% trans "Virtual qatnashish" %}</a>{% endif %}
           {% elif not user.is_authenticated %}
             <a class="ca-btn ca-btn-primary" href="{% url 'login' %}?next={{ request.path|urlencode }}"><i data-lucide="log-in" class="lu" aria-hidden="true"></i>{% trans "Kirib qatnashish" %}</a>
+          {% elif not user.is_staff and not registered and contest|country_blocked:user %}
+            <p class="basis-full text-sm text-white/90">{{ contest|country_blocked:user }}</p>
           {% elif not user.is_staff and not registered %}
             <form method="post" action="{% url 'contests:register' contest.pk %}" id="contest-register-form">
               {% csrf_token %}

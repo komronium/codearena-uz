@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.management import call_command
 from django.core.paginator import Paginator
 from django.db.models import Count
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import FileResponse, Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -17,10 +17,10 @@ from apps.problems.models import Language, Problem
 from apps.submissions.models import Submission
 from apps.submissions.ratelimit import rate_limited
 
-from . import audit
+from . import audit, screen
 from .evidence import JUMP_CHARS, LABELS, WEIGHTS, contest_evidence, history
 from .models import (AiBaseline, AuditEntry, CodeSnapshot, DeviceSeen, FocusEvent, PracticeEvent, PracticeReview,
-                     PracticeSnapshot, SimilarityFlag)
+                     PracticeSnapshot, ScreenShot, SimilarityFlag)
 from .practice import suspicious_solves
 from .similarity import MIN_LINES, THRESHOLD, matched_lines
 from django.utils.translation import gettext as _t
@@ -40,6 +40,7 @@ _MAX_SNAPSHOT_CHARS = 64_000
 EVENT_RATE_MAX = 60
 SNAPSHOT_RATE_MAX = 20
 BEAT_RATE_MAX = 6  # the tracker beats every 30 s
+SCREEN_RATE_MAX = 15  # the recorder sends a frame every 10 s at most, plus one at each leave
 DEVICE_MAX = 64
 
 
@@ -70,7 +71,83 @@ def event(request):
     away = request.POST.get("away_ms", "")
     away_ms = min(int(away), _MAX_AWAY_MS) if kind == FocusEvent.Kind.FOCUS and away.isdigit() else None
     FocusEvent.objects.create(user=request.user, contest=contest, kind=kind, problem=problem, away_ms=away_ms)
+    if kind == FocusEvent.Kind.REC_MULTI and contest.screen_record:
+        screen.report_event(request.user, contest, kind)
     return JsonResponse({"ok": True})
+
+
+@login_required
+def recorder(request, pk):
+    """The small window that shares the participant's screen for the round (Contest.screen_record)."""
+    contest = get_object_or_404(Contest, pk=pk)
+    if not contest.screen_record or not Participation.objects.filter(user=request.user, contest=contest).exists():
+        return HttpResponseBadRequest("not a participant of a recorded round")
+    return render(request, "integrity/recorder.html", {
+        "contest": contest, "focus_ms": screen.FOCUS_EVERY_S * 1000, "away_ms": screen.AWAY_EVERY_S * 1000,
+        "keep_days": screen.KEEP_DAYS,
+    })
+
+
+@login_required
+@require_POST
+def screen_shot(request):
+    """One frame from the recorder; the answer carries a warning when an earlier frame was found suspicious."""
+    if rate_limited(request.user.id, "screen", SCREEN_RATE_MAX):
+        return JsonResponse({"error": "too many requests"}, status=429)
+    contest, problem, error = _participant_contest(request)
+    if error:
+        return error
+    if not screen.workspace_open(request.user, contest):
+        return JsonResponse({"error": "closed", "closed": True}, status=400)
+    upload = request.FILES.get("image")
+    try:
+        screen.accept(request.user, contest, problem, request.POST.get("away") == "1", upload.read() if upload else b"")
+    except ValueError:
+        return HttpResponseBadRequest("bad image")
+    return JsonResponse({"ok": True, "warn": screen.pop_warning(request.user, contest)})
+
+
+@staff_required
+def screen_gallery(request, pk):
+    """What the screen check kept for a round: per participant, the suspicious and away frames, how long recording
+    ran, its breaks, and the recorder's events."""
+    contest = get_object_or_404(Contest, pk=pk)
+    shots = ScreenShot.objects.filter(contest=contest).select_related("user").order_by("at")
+    only = request.GET.get("user", "")
+    if only.isdigit():
+        shots = shots.filter(user_id=only)
+    labels = dict(contest.contest_problems.values_list("problem_id", "label"))
+    events = {}
+    for fe in FocusEvent.objects.filter(contest=contest, kind__startswith="rec_").order_by("at"):
+        events.setdefault(fe.user_id, []).append(fe)
+    people = {}
+    for s in shots:
+        row = people.setdefault(s.user_id, {"user": s.user, "kept": [], "n": 0, "first": s.at, "last": s.at,
+                                            "gaps": 0, "gap_s": 0, "suspect": 0})
+        gap = (s.at - row["last"]).total_seconds()
+        if gap > screen.FRESH_S:
+            row["gaps"] += 1
+            row["gap_s"] += int(gap)
+        row["last"] = s.at
+        row["n"] += 1
+        if s.verdict == ScreenShot.Verdict.SUSPECT:
+            row["suspect"] += 1
+        if s.image and s.verdict in (ScreenShot.Verdict.SUSPECT, ScreenShot.Verdict.AWAY):
+            s.label = labels.get(s.problem_id, "—")
+            row["kept"].append(s)
+    rows = sorted(people.values(), key=lambda r: (-r["suspect"], -len(r["kept"]), r["user"].username))
+    for r in rows:
+        r["events"] = events.get(r["user"].pk, [])
+        r["minutes"] = int((r["last"] - r["first"]).total_seconds() // 60)
+    return render(request, "integrity/screen.html", {"contest": contest, "rows": rows, "only": only})
+
+
+@staff_required
+def screen_image(request, pk):
+    shot = get_object_or_404(ScreenShot, pk=pk)
+    if not shot.image:
+        raise Http404
+    return FileResponse(shot.image.open("rb"), content_type="image/jpeg")
 
 
 @login_required
@@ -132,9 +209,15 @@ def contest_report(request, pk):
     for user in User.objects.filter(pk__in=evidence.keys() - by_id.keys()):
         counts[user] = _empty_counts()
 
+    screen_suspect = dict(ScreenShot.objects.filter(contest=contest, verdict=ScreenShot.Verdict.SUSPECT)
+                          .values_list("user_id").annotate(n=Count("pk")))
+    for user in User.objects.filter(pk__in=screen_suspect.keys() - {u.pk for u in counts}):
+        counts[user] = _empty_counts()
+
     # ponytail: risk = weighted event count; tune weights once real contests give data
     def _risk(user, c):
         return (c["paste"] * 5 + c["copy"] * 2 + c["blur"] + c["fast"] * 3
+                + c["screen"] * 6 + (c["rec_off"] + c["rec_bad"]) * 2 + c["rec_multi"] * 4
                 + c["away_ms"] // 60_000 + n_suspicious.get(user, 0) * 4
                 + sum(e.weight for e in c["evidence"])
                 + min(c["history"]["dq"] * 6 + c["history"]["voided"] * 3, 12))  # repeat: staff acted before
@@ -146,6 +229,7 @@ def contest_report(request, pk):
     for user, c in counts.items():
         c["history"] = past[user.pk]
         c["evidence"] = evidence.get(user.pk, [])
+        c["screen"] = screen_suspect.get(user.pk, 0)
         c["risk"] = _risk(user, c)
         c["suspicious"] = n_suspicious.get(user, 0)
         c["participation"] = parts.get(user.pk)
@@ -451,7 +535,7 @@ def report_create(request):
     back = request.POST.get("next", "")
     if not url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}):
         back = "/"
-    if kind not in Report.Kind.values or len(text) < 5:
+    if kind not in (Report.Kind.USER, Report.Kind.APPEAL) or len(text) < 5:  # AUTO is the screen check's
         messages.error(request, _t("Xabarni kamida bir necha so‘z bilan yozing."))
         return redirect(back)
     if rate_limited(request.user.id, "report", 5):  # a minute; the page is for real problems, not floods
@@ -491,7 +575,7 @@ def report_done(request, pk):
     report.done_by = request.user if report.done_at else None
     report.outcome = request.POST.get("outcome", "").strip()[:400] if report.done_at else ""
     report.save(update_fields=["done_at", "done_by", "outcome"])
-    if report.done_at:  # the person who wrote hears the outcome, in the bell
+    if report.done_at and report.reporter_id:  # the person who wrote hears the outcome, in the bell (not the screen check)
         from apps.accounts.notifications import notify
         what = _t("Apellyatsiyangiz") if report.kind == Report.Kind.APPEAL else _t("Shikoyatingiz")
         notify(report.reporter_id, "report", f"report:{report.pk}:done",

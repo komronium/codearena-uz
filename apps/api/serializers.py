@@ -1,5 +1,6 @@
 """Plain dicts for the public API. Only what the site already shows to anyone: no emails, no source code, no drafts,
 no problems of a round that has not begun. Times are ISO 8601 in UTC."""
+
 import datetime as dt
 
 from django.urls import reverse
@@ -25,12 +26,17 @@ def text(obj, name: str) -> str:
 
 def translated(obj, name: str) -> bool:
     """Whether text(obj, name) is in the API's language (false: the author's text stands in for a missing translation)."""
-    return (not getattr(obj, name) or get_language() == obj.source_lang
-            or bool(confirmed_text(obj, name, get_language())))
+    return (
+        not getattr(obj, name)
+        or get_language() == obj.source_lang
+        or bool(confirmed_text(obj, name, get_language()))
+    )
 
 
 def iso(moment):
-    return moment.astimezone(dt.timezone.utc).isoformat().replace("+00:00", "Z") if moment else None
+    return (
+        moment.astimezone(dt.UTC).isoformat().replace("+00:00", "Z") if moment else None
+    )
 
 
 def absolute(request, name, *args):
@@ -39,7 +45,13 @@ def absolute(request, name, *args):
 
 def status_of(contest, now=None) -> str:
     now = now or timezone.now()
-    return "upcoming" if now < contest.start else "running" if now < contest.end else "past"
+    return (
+        "upcoming"
+        if now < contest.start
+        else "running"
+        if now < contest.end
+        else "past"
+    )
 
 
 def board_hidden(contest) -> bool:
@@ -52,7 +64,11 @@ def contest_problems_shown(contest) -> bool:
 
 
 def contest_item(request, contest, n_participants=None) -> dict:
-    n_problems = contest.contest_problems.count() if not hasattr(contest, "n_problems") else contest.n_problems
+    n_problems = (
+        contest.contest_problems.count()
+        if not hasattr(contest, "n_problems")
+        else contest.n_problems
+    )
     return {
         "id": contest.pk,
         "key": str(contest.pk),
@@ -72,7 +88,9 @@ def contest_item(request, contest, n_participants=None) -> dict:
         "is_rated": contest.is_rated,
         "rating_applied": contest.rating_applied,
         "n_problems": n_problems,
-        "n_participants": contest.n_participants if n_participants is None else n_participants,
+        "n_participants": contest.n_participants
+        if n_participants is None
+        else n_participants,
         "authors": [a.username for a in contest.authors.all()],
         "updated": iso(contest.updated),
     }
@@ -92,11 +110,16 @@ def contest_problem_item(request, cp) -> dict:
 
 def contest_detail(request, contest) -> dict:
     data = contest_item(request, contest)
-    problems = (list(contest.contest_problems.select_related("problem").order_by("order", "pk"))
-                if contest_problems_shown(contest) else [])
+    problems = (
+        list(contest.contest_problems.select_related("problem").order_by("order", "pk"))
+        if contest_problems_shown(contest)
+        else []
+    )
     data |= {
         "description_md": text(contest, "description_md"),
-        "language": get_language() if translated(contest, "description_md") else contest.source_lang,
+        "language": get_language()
+        if translated(contest, "description_md")
+        else contest.source_lang,
         "problems_hidden": not contest_problems_shown(contest),
         "problems": [contest_problem_item(request, cp) for cp in problems],
         "badge": text(contest, "badge") or None,
@@ -125,7 +148,11 @@ def standings_row(request, row, labels) -> dict:
         "author": row["author"],
         "disqualified": row["disqualified"],
         "out_of_competition": row["author"] or row["out"],
-        "problems": {label: result for label, c in zip(labels, row["cells"]) if (result := _cell(c)) is not None},
+        "problems": {
+            label: result
+            for label, c in zip(labels, row["cells"])
+            if (result := _cell(c)) is not None
+        },
         "url": absolute(request, "profile", user.username),
     }
 
@@ -135,8 +162,15 @@ def _cell(c) -> dict | None:
     if not c["solved"] and not c["wrong"]:
         return None
     if c["solved"]:
-        return {"result": "+", "points": c["points"], "wrong_tries": c["wrong"], "time": c["time"],
-                "minutes": c["minutes"], "first_solve": bool(c.get("first")), "solved_at": iso(c["ac_at"])}
+        return {
+            "result": "+",
+            "points": c["points"],
+            "wrong_tries": c["wrong"],
+            "time": c["time"],
+            "minutes": c["minutes"],
+            "first_solve": bool(c.get("first")),
+            "solved_at": iso(c["ac_at"]),
+        }
     return {"result": f"-{c['wrong']}", "points": 0, "wrong_tries": c["wrong"]}
 
 
@@ -186,7 +220,9 @@ def problem_item(request, problem) -> dict:
         "time_limit_ms": problem.tl_ms,
         "memory_limit_mb": problem.ml_mb,
         "tags": [t.name for t in problem.tags.all()],
-        "language": get_language() if translated(problem, "title") else problem.source_lang,
+        "language": get_language()
+        if translated(problem, "title")
+        else problem.source_lang,
         "created": iso(problem.created),
         "updated": iso(problem.updated),
     }

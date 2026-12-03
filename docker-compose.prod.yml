@@ -21,7 +21,7 @@ services:
     # Each judge worker runs one submission at a time; N of them judge N in parallel. It starts once
     # web has applied the migrations (they start together on a deploy), and exec hands it compose's
     # stop signal, so a judging in progress finishes.
-    command: sh -c "until python manage.py migrate --check >/dev/null 2>&1; do sleep 5; done; exec python manage.py rqworker-pool default run rejudge --num-workers ${JUDGE_WORKERS:-4}"
+    command: sh -c "until python manage.py migrate --check >/dev/null 2>&1; do sleep 5; done; exec python manage.py rqworker-pool default run rejudge screen --num-workers ${JUDGE_WORKERS:-4}"
     volumes: !override
       - "media:/app/media"
       - "/var/run/docker.sock:/var/run/docker.sock"
@@ -48,6 +48,7 @@ services:
                python manage.py recalc_difficulty;
                python manage.py flag_similarity --pending;
                python manage.py finish_contests;
+               python manage.py purge_screen;
                python manage.py telegram_notifications;
                python manage.py weekly_digest;
              sleep 300;

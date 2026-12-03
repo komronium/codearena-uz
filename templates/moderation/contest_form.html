@@ -93,6 +93,10 @@
         {% if form.division.errors %}<p class="mt-1 text-sm text-bad">{{ form.division.errors.0 }}</p>{% endif %}</div>
       <div><label class="ca-label" for="{{ form.allowed_ip_prefix.id_for_label }}">{% trans "IP prefiks (ixtiyoriy)" %}</label>{{ form.allowed_ip_prefix }}
         <p class="mt-1 text-xs text-mute">{% trans "Faqat shu prefiksli IP dan yuborish mumkin, masalan sinf tarmog‘i." %}</p></div>
+      <div><label class="ca-label" for="{{ form.only_country.id_for_label }}">{% trans "Faqat davlat (ixtiyoriy)" %}</label>{{ form.only_country }}
+        <p class="mt-1 text-xs text-mute">{% trans "Tanlansa, faqat profilida shu davlat ko‘rsatilganlar yozila oladi va yubora oladi." %}</p></div>
+      <div><label class="flex items-center gap-2 text-sm">{{ form.screen_record }} {% trans "Ekran yozuvi majburiy" %}</label>
+        <p class="mt-1 text-xs text-mute">{% trans "Ishtirokchi butun ekranini ulashadi; ulashmaguncha masalalar va yuborish yopiq. Ekran rasmlari serverda o‘qiladi: AI, yechim sayti yoki messenjer ko‘rinsa ishtirokchi ogohlantiriladi va sizga avtomatik shikoyat keladi. Faqat kompyuterda ishlaydi." %}</p></div>
       <div><label class="ca-label" for="{{ form.personal_minutes.id_for_label }}">{% trans "Shaxsiy vaqt (daqiqa)" %}</label>{{ form.personal_minutes }}
         <p class="mt-1 text-xs text-mute">{% trans "Marafon uchun: har kim «Boshlash»ni bosgandan keyin shuncha daqiqa oladi (musobaqa tugashidan oshmaydi). 0 — hamma uchun bir soat." %}</p>
         {% if form.personal_minutes.errors %}<p class="mt-1 text-sm text-bad">{{ form.personal_minutes.errors.0 }}</p>{% endif %}</div>

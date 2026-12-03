@@ -22,7 +22,7 @@ from apps.integrity import audit
 
 from . import rating, virtual
 from .models import Clarification, Contest, ContestProblem, DivisionRange, Participation, VirtualParticipation, VoidedProblem
-from .services import access_allowed
+from .services import access_allowed, country_refusal
 from .standings import compute_standings, elapsed, problem_points
 from django.utils.translation import gettext as _t
 from django.utils.translation import gettext as _t
@@ -236,6 +236,8 @@ def register(request, pk):
         return HttpResponseBadRequest("contest has ended")
     if not access_allowed(request.user, contest, request.META.get("REMOTE_ADDR")):
         return HttpResponseBadRequest("not eligible for this contest")
+    if refusal := country_refusal(request.user, contest):
+        return HttpResponseBadRequest(refusal)
     Participation.objects.get_or_create(user=request.user, contest=contest)
     return redirect("contests:detail", pk=pk)
 

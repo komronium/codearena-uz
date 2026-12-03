@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load tiers daily tagnames %}
+{% extends "base.html" %}{% load tiers daily tagnames access %}
 {% block title %}{% trans "Bosh sahifa" %}{% endblock %}
 {% block band %}
 {# #7 panel: the band says hello, the rating and how far the next tier is, and today's problem with the day's one gold button #}
@@ -92,6 +92,7 @@
       <p class="ca-hub-sub tabular">{{ c.start|ztime:"d.m, H:i" }} · {{ c.duration_label }} · {% if c.is_rated %}{% trans "reytingli" %}{% else %}{% trans "reytingga ta’sir qilmaydi" %}{% endif %}</p>
       <div class="ca-hub-foot">
         {% if c.pk in registered %}<span class="ca-tag"><i data-lucide="check" class="lu" aria-hidden="true"></i>{% trans "Ro‘yxatdasiz" %}</span>
+        {% elif c|country_blocked:user %}<a class="ca-btn ca-btn-ghost" href="{% url 'contests:detail' c.pk %}">{% trans "Batafsil" %}</a>
         {% elif not user.is_staff %}<form method="post" action="{% url 'contests:register' c.pk %}">{% csrf_token %}<button class="ca-btn ca-btn-primary">{% trans "Ro‘yxatdan o‘tish" %}</button></form>{% endif %}
       </div>
       {% else %}<p class="ca-hub-sub">{% trans "Yaqin orada musobaqa yo‘q." %}</p>

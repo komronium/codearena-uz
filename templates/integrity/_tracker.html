@@ -110,7 +110,10 @@ for staff replay.
     }, true);
     document.addEventListener("submit", (e) => { if (e.target.id === "submit-form") store.set(k("internal"), 1); }, true);
     window.addEventListener("pagehide", () => { if (!store.get(k("internal"))) leave(); });
-    window.addEventListener("blur", leave);
+    // Focus moving to the round's own recorder window is not a leave; leaving from it to anything else is.
+    let recFocused = false;
+    window.caRecFocus = (focused) => { recFocused = focused; if (!focused) setTimeout(() => { if (!document.hasFocus()) leave(); }, 250); };
+    window.addEventListener("blur", () => setTimeout(() => { if (!recFocused && !document.hasFocus()) leave(); }, 250));
     window.addEventListener("focus", back);
     document.addEventListener("visibilitychange", () => (document.hidden ? leave() : back()));
 
@@ -131,3 +134,82 @@ for staff replay.
     }
   })();
 </script>
+{% load screen_rec %}
+{% if contest|screen_required:user %}
+{% comment %}Contest.screen_record: the page stays covered until the recorder window (integrity:recorder) says it is
+sharing the whole screen. The pages tell it which problem is open and whether they have focus (BroadcastChannel);
+it tells them it runs, and passes on the server's warning. The server refuses a submit without a recent frame, so
+removing this cover by hand gains nothing.{% endcomment %}
+<style>
+  .ca-rec-gate { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.5rem;
+                 background: rgb(var(--ca-paper-rgb, 255 255 255)); }
+  .ca-rec-gate[hidden] { display: none; }
+  .ca-rec-card { max-width: 30rem; width: 100%; text-align: center; }
+  .ca-rec-pill { position: fixed; right: 1rem; bottom: 1rem; z-index: 55; display: inline-flex; align-items: center; gap: .4rem;
+                 padding: .3rem .7rem; border-radius: 999px; font-size: .8rem; background: rgb(var(--ca-surface-rgb, 255 255 255)); border: 1px solid rgb(127 127 127 / .3); }
+  .ca-rec-pill i { width: .55rem; height: .55rem; border-radius: 999px; background: #d4342c; display: inline-block; }
+</style>
+<div id="ca-rec-gate" class="ca-rec-gate" role="dialog" aria-modal="true" aria-labelledby="ca-rec-title" hidden>
+  <div class="ca-box ca-rec-card px-6 pb-6 pt-7">
+    <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-warn-soft text-warn"><i data-lucide="monitor" class="lu !h-6 !w-6" aria-hidden="true"></i></span>
+    <h2 id="ca-rec-title" class="text-lg font-semibold">{% trans "Bu raundda ekran yozuvi majburiy" %}</h2>
+    <p class="mt-2 text-sm text-mute" data-rec-ok>{% trans "Yozuv oynasini oching va «Butun ekran»ni ulashing. Masalalar va yuborish shundan keyin ochiladi. Oynani musobaqa tugaguncha yopmang." %}</p>
+    <p class="mt-2 text-sm text-bad" data-rec-no hidden>{% trans "Bu brauzer ekranni ulasha olmaydi. Kompyuterda Chrome, Edge yoki Firefox bilan kiring." %}</p>
+    <button type="button" class="ca-btn ca-btn-primary mt-5 w-full" data-rec-open>{% trans "Yozuv oynasini ochish" %}</button>
+    <p class="mt-3 text-xs text-mute">{% blocktrans %}Ekran rasmi har 30 soniyada (boshqa oynada bo‘lsangiz har 10 soniyada) olinadi va serverda tekshiriladi. Shubhali bo‘lmaganlari darhol o‘chiriladi.{% endblocktrans %}</p>
+  </div>
+</div>
+<p id="ca-rec-pill" class="ca-rec-pill" hidden><i aria-hidden="true"></i>{% trans "Ekran yozilmoqda" %}</p>
+<dialog id="ca-rec-warn" class="ca-dialog" aria-labelledby="ca-rec-warn-title">
+  <div class="px-6 pb-5 pt-6 text-center">
+    <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-warn-soft text-warn"><i data-lucide="shield-alert" class="lu !h-6 !w-6" aria-hidden="true"></i></span>
+    <h2 id="ca-rec-warn-title" class="text-lg font-semibold">{% trans "Ogohlantirish" %}</h2>
+    <p class="mt-2 text-sm text-mute" id="ca-rec-warn-text"></p>
+    <form method="dialog" class="mt-5"><button class="ca-btn ca-btn-primary w-full">{% trans "Tushundim" %}</button></form>
+  </div>
+</dialog>
+<script>
+  (() => {
+    const contestId = {{ contest.pk }}, problemId = {{ problem_id|default:"null" }};
+    const gate = document.getElementById("ca-rec-gate"), pill = document.getElementById("ca-rec-pill");
+    const can = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && "BroadcastChannel" in window;
+    if (!can) {
+      gate.querySelector("[data-rec-ok]").hidden = true;
+      gate.querySelector("[data-rec-no]").hidden = false;
+      gate.querySelector("[data-rec-open]").hidden = true;
+      gate.hidden = false;
+      return;
+    }
+    const ch = new BroadcastChannel(`ca-rec-${contestId}`);
+    const pageId = (crypto.randomUUID && crypto.randomUUID()) || String(Math.random());
+    let lastRec = 0, checked = false;
+    const tell = () => ch.postMessage({ type: "page", id: pageId, problemId, focused: document.hasFocus() && !document.hidden });
+    function show() {
+      const on = Date.now() - lastRec < 5000;
+      if (checked || on) { gate.hidden = on; pill.hidden = !on; document.documentElement.classList.toggle("ca-rec-locked", !on); }
+    }
+    ch.onmessage = (e) => {
+      const m = e.data || {};
+      if (m.type === "rec") { lastRec = m.on ? Date.now() : 0; show(); if (m.on && m.fresh) tell(); }
+      else if (m.type === "rec-focus") { window.caRecFocus && window.caRecFocus(!!m.focused); }
+      else if (m.type === "warn" && m.text) {
+        document.getElementById("ca-rec-warn-text").textContent = m.text;
+        const d = document.getElementById("ca-rec-warn");
+        if (!d.open) d.showModal();
+      }
+    };
+    gate.querySelector("[data-rec-open]").addEventListener("click", () => {
+      const w = window.open("{% url 'integrity:recorder' contest.pk %}", `ca-rec-${contestId}`, "popup,width=460,height=420");
+      if (w) w.focus();
+    });
+    ch.postMessage({ type: "ping" });
+    tell();
+    setTimeout(() => { checked = true; show(); }, 800);  // the recorder answers a ping at once; don't flash the cover before
+    setInterval(show, 1500);
+    window.addEventListener("focus", tell);
+    window.addEventListener("blur", tell);
+    document.addEventListener("visibilitychange", tell);
+    window.addEventListener("pagehide", () => ch.postMessage({ type: "page", id: pageId, gone: true }));
+  })();
+</script>
+{% endif %}

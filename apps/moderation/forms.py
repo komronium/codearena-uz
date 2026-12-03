@@ -182,7 +182,8 @@ class ContestForm(_SourceLang, ModelForm):
     class Meta:
         model = Contest
         fields = ["source_lang", "kind", "number", "description_md", "start", "end", "type", "is_rated", "division",
-                  "allowed_ip_prefix", "badge", "personal_minutes", "auto_finish", "blind"]
+                  "allowed_ip_prefix", "only_country", "screen_record", "badge", "personal_minutes", "auto_finish",
+                  "blind"]
         widgets = {
             "personal_minutes": forms.NumberInput(attrs={**_CA_INPUT, "min": 0, "max": 1440, "placeholder": _tl("0 — hamma uchun bir soat")}),
             "kind": forms.Select(attrs={"class": "ca-select"}),
@@ -199,6 +200,8 @@ class ContestForm(_SourceLang, ModelForm):
     division = forms.TypedChoiceField(required=False, coerce=int, empty_value=Contest.Division.OPEN, label=_tl("Divizion"),
                                       widget=forms.Select(attrs={"class": "ca-select"}))
 
+    only_country = forms.ChoiceField(required=False, label=_tl("Faqat davlat"), widget=forms.Select(attrs={"class": "ca-select"}))
+
     authors_text = forms.CharField(required=False, label=_tl("Mualliflar"), widget=forms.TextInput(attrs={
         **_CA_INPUT, "placeholder": _tl("login, login … (tanlovdan tashqari qatnashadi)")}))
 
@@ -212,6 +215,7 @@ class ContestForm(_SourceLang, ModelForm):
         self.fields["division"].choices = [(0, _t("Ochiq (hamma uchun)"))] + [
             (d.number, f"{d} ({d.span})") for d in DivisionRange.objects.all()]
         self.fields["number"].required = False
+        self.fields["only_country"].choices = [("", _t("Hamma davlatlar"))] + COUNTRY_CHOICES
         if writer:
             for name in [n for n in self.fields if n not in self.WRITER_FIELDS]:
                 del self.fields[name]
@@ -219,6 +223,8 @@ class ContestForm(_SourceLang, ModelForm):
             if self.instance.pk is None:
                 self.initial.setdefault("type", Contest.Type.CF)
             return
+        if self.instance.pk is None:
+            self.initial.setdefault("screen_record", True)  # new rounds record the screen unless staff switch it off
         if self.instance.pk:
             self.initial["authors_text"] = ", ".join(self.instance.authors.values_list("username", flat=True))
         if self.instance.pk and self.instance.has_started:

@@ -3254,6 +3254,10 @@ msgstr ""
 msgid "Bu masala boshqa musobaqada ishlatilgan."
 msgstr "This problem was used in another contest."
 
+#: apps/contests/services.py
+msgid "Bu musobaqa faqat %(country)s foydalanuvchilari uchun."
+msgstr "This contest is only for users from %(country)s."
+
 #: apps/contests/views.py
 msgid "Reyting qayta hisoblandi."
 msgstr "The rating was recalculated."
@@ -3452,6 +3456,26 @@ msgstr "Worked on {len_devices} devices at the same time"
 msgid "{label}: {other_user_username} bilan {pct}% o‘xshash"
 msgstr "{label}: {pct}% similar to {other_user_username}"
 
+#: apps/integrity/models.py templates/base.html
+msgid "Tekshirilmoqda"
+msgstr "Judging"
+
+#: apps/integrity/models.py
+msgid "Toza"
+msgstr "Clean"
+
+#: apps/integrity/models.py
+msgid "Shubhali"
+msgstr "Suspicious"
+
+#: apps/integrity/models.py templates/integrity/contest_report.html
+msgid "Tashqarida"
+msgstr "Away"
+
+#: apps/integrity/models.py
+msgid "O‘zgarmagan"
+msgstr "Unchanged"
+
 #: apps/integrity/models.py templates/contests/_standings_live.html
 msgid "Diskvalifikatsiya"
 msgstr "Disqualification"
@@ -3568,6 +3592,10 @@ msgstr "Report"
 msgid "Apellyatsiya"
 msgstr "Appeal"
 
+#: apps/integrity/models.py apps/problems/models.py
+msgid "Avtomatik"
+msgstr "Automatic"
+
 #: apps/integrity/practice.py
 msgid "kod bir zumda paydo bo‘ldi"
 msgstr "the code appeared in an instant"
@@ -3615,6 +3643,38 @@ msgstr "{grew} characters appeared at once"
 #: apps/integrity/practice.py
 msgid "{name} yechimi bilan {pct}% bir xil"
 msgstr "{pct}% identical to {name}'s solution"
+
+#: apps/integrity/screen.py
+msgid ""
+"Ekraningizda taqiqlangan dastur yoki sayt ko‘rindi (AI yordamchisi, "
+"yechimlar sayti yoki messenjer). Darhol yoping: bu vaqti va masalasi bilan "
+"hakamlarga yuborildi."
+msgstr ""
+"A forbidden program or site was seen on your screen (an AI assistant, a "
+"solutions site or a messenger). Close it now: this has been sent to the "
+"judges with the time and the problem."
+
+#: apps/integrity/screen.py
+msgid ""
+"Ekraningizda taqiqlangan dastur yoki sayt ko‘rindi ({label} masala, {when})."
+" Bu hakamlarga yuborildi."
+msgstr ""
+"A forbidden program or site was seen on your screen (problem {label}, "
+"{when}). This has been sent to the judges."
+
+#: apps/integrity/screen.py
+msgid ""
+"[{label}] {contest} — {label} masala ochiq paytda ({when}) ekranda {hits} "
+"ko‘rindi."
+msgstr ""
+"[{label}] {contest} — {hits} seen on screen while problem {label} was open "
+"({when})."
+
+#: apps/integrity/screen.py
+msgid "{contest} — kompyuterda ikkinchi monitor bor: yozuv uni ko‘rsatmaydi."
+msgstr ""
+"{contest} — the computer has a second monitor: the recording does not show "
+"it."
 
 #: apps/integrity/views.py
 msgid "Tekshirish uchun kamida bitta masalani tanlang."
@@ -3845,6 +3905,10 @@ msgstr ""
 msgid "Divizion"
 msgstr "Division"
 
+#: apps/moderation/forms.py
+msgid "Faqat davlat"
+msgstr "Country only"
+
 #: apps/moderation/forms.py templates/contests/list.html
 msgid "Mualliflar"
 msgstr "Authors"
@@ -3882,6 +3946,10 @@ msgstr "An English name in lowercase with hyphens: for example, two-pointers."
 msgid "Bu nom band (O‘rganish bo‘limidagi sahifa). Boshqa slug tanlang."
 msgstr ""
 "This name is taken (a page in the Learn section). Choose another slug."
+
+#: apps/moderation/forms.py
+msgid "Hamma davlatlar"
+msgstr "All countries"
 
 #: apps/moderation/forms.py
 msgid "Tugash vaqti allaqachon o'tib ketgan — sana va yilni tekshiring."
@@ -4524,10 +4592,6 @@ msgid "Dasturlash"
 msgstr "Programming"
 
 #: apps/problems/models.py templates/moderation/daily_problem.html
-msgid "Avtomatik"
-msgstr "Automatic"
-
-#: apps/problems/models.py templates/moderation/daily_problem.html
 msgid "Admin tanladi"
 msgstr "Chosen by an admin"
 
@@ -4863,6 +4927,14 @@ msgstr "Judge error"
 #: apps/submissions/views.py
 msgid "Juda tez yuboryapsiz. Bir daqiqa kuting va qayta yuboring."
 msgstr "You're submitting too fast. Wait a minute and submit again."
+
+#: apps/submissions/views.py
+msgid ""
+"Bu raundda ekran yozuvi majburiy: yozuv oynasini oching, butun ekranni "
+"ulashing va bir necha soniyadan keyin qayta yuboring."
+msgstr ""
+"Screen recording is required in this round: open the recorder window, share "
+"your entire screen and submit again in a few seconds."
 
 #: apps/submissions/views.py
 msgid "Kod bo‘sh yoki juda katta (64 KB gacha)."
@@ -7157,10 +7229,6 @@ msgstr "second"
 msgid "daq"
 msgstr "min"
 
-#: templates/base.html templates/submissions/_vd.html
-msgid "Tekshirilmoqda"
-msgstr "Judging"
-
 #: templates/base.html templates/base.html
 msgid "Ko‘rinish: tizim bo‘yicha"
 msgstr "Appearance: system"
@@ -8175,7 +8243,7 @@ msgstr ""
 msgid "muallif"
 msgstr "author"
 
-#: templates/contests/_standings_live.html
+#: templates/contests/_standings_live.html templates/integrity/screen.html
 msgid "tashqarida"
 msgstr "out of range"
 
@@ -8525,6 +8593,20 @@ msgstr "Questions go through “Q&A”"
 #: templates/contests/detail.html
 msgid "Shart tushunarsiz bo‘lsa, hakamlardan so‘rang."
 msgstr "If the statement is unclear, ask the judges."
+
+#: templates/contests/detail.html templates/moderation/contest_form.html
+msgid "Ekran yozuvi majburiy"
+msgstr "Screen recording required"
+
+#: templates/contests/detail.html
+msgid ""
+"Faqat kompyuterda (Chrome, Edge, Firefox). Butun ekranni ulashasiz; ekran "
+"rasmlari tekshiriladi, shubhali bo‘lmaganlari o‘chiriladi. Kamera va ovoz "
+"kerak emas."
+msgstr ""
+"Computer only (Chrome, Edge, Firefox). You share your entire screen; "
+"screenshots are checked and the ones that aren't suspicious are deleted. No "
+"camera or microphone needed."
 
 #: templates/contests/detail.html
 msgid "Masalalar boshlanganda ochiladi"
@@ -9502,6 +9584,14 @@ msgstr "%(live_n_problems)s problems. You haven't taken part yet."
 msgid "bugun <b class=\"tabular text-ink\">%(ds_solvers)s</b> kishi yechdi"
 msgstr "<b class=\"tabular text-ink\">%(ds_solvers)s</b> people solved it today"
 
+#: templates/home/dashboard.html templates/problems/_daily_card.html
+msgid ""
+"«%(ds_next_badge_name)s» nishoniga yana <b>%(ds_next_badge_left)s</b> kun "
+"ketma-ket yechish kerak."
+msgstr ""
+"<b>%(ds_next_badge_left)s</b> more days in a row for the "
+"“%(ds_next_badge_name)s” badge."
+
 #: templates/home/dashboard.html
 msgid "Bugun yeching: Olov %(next)s kunga yetadi."
 msgstr "Solve today to extend your streak to %(next)s."
@@ -9808,9 +9898,50 @@ msgstr ""
 "another window, an AI assistant or another page may lead to "
 "disqualification."
 
-#: templates/integrity/_tracker.html templates/learn/course.html
+#: templates/integrity/_tracker.html templates/integrity/_tracker.html
 msgid "Tushundim"
 msgstr "Got it"
+
+#: templates/integrity/_tracker.html
+msgid "Bu raundda ekran yozuvi majburiy"
+msgstr "Screen recording is required in this round"
+
+#: templates/integrity/_tracker.html
+msgid ""
+"Yozuv oynasini oching va «Butun ekran»ni ulashing. Masalalar va yuborish "
+"shundan keyin ochiladi. Oynani musobaqa tugaguncha yopmang."
+msgstr ""
+"Open the recorder window and share your “Entire screen”. The problems and "
+"submitting open after that. Keep the window open until the round ends."
+
+#: templates/integrity/_tracker.html
+msgid ""
+"Bu brauzer ekranni ulasha olmaydi. Kompyuterda Chrome, Edge yoki Firefox "
+"bilan kiring."
+msgstr ""
+"This browser can't share the screen. Join from a computer with Chrome, Edge "
+"or Firefox."
+
+#: templates/integrity/_tracker.html
+msgid "Yozuv oynasini ochish"
+msgstr "Open the recorder window"
+
+#: templates/integrity/_tracker.html
+msgid "Ekran yozilmoqda"
+msgstr "Screen is being recorded"
+
+#: templates/integrity/_tracker.html
+msgid "Ogohlantirish"
+msgstr "Warning"
+
+#: templates/integrity/_tracker.html
+msgid ""
+"Ekran rasmi har 30 soniyada (boshqa oynada bo‘lsangiz har 10 soniyada) "
+"olinadi va serverda tekshiriladi. Shubhali bo‘lmaganlari darhol o‘chiriladi."
+msgstr ""
+"A screenshot is taken every 30 seconds (every 10 seconds while you are in "
+"another window) and checked on the server. The ones that aren't suspicious "
+"are deleted at once."
 
 #: templates/integrity/audit.html
 msgid "Natijaga ta’sir qiluvchi har bir xodim amali: kim, qachon, nima uchun."
@@ -9823,6 +9954,10 @@ msgstr "Admin</a> /"
 #: templates/integrity/contest_report.html templates/integrity/replay.html
 msgid "Nazorat hisoboti"
 msgstr "Integrity report"
+
+#: templates/integrity/contest_report.html templates/integrity/screen.html
+msgid "Ekran rasmlari"
+msgstr "Screenshots"
 
 #: templates/integrity/contest_report.html
 msgid "Ko‘rilmagan juftlik"
@@ -9881,12 +10016,16 @@ msgstr ""
 "solve×4 + evidence + decisions in earlier rounds (12 at most)."
 
 #: templates/integrity/contest_report.html
-msgid "Sahifadan chiqish"
-msgstr "Left page"
+msgid ""
+"Ekran yozuvli raundda yana: shubhali ekran rasmi×6 + yozuvni to‘xtatish yoki"
+" noto‘g‘ri ekran×2 + ikkinchi monitor×4."
+msgstr ""
+"In a recorded round also: suspicious screenshot×6 + recording stopped or "
+"wrong screen×2 + second monitor×4."
 
 #: templates/integrity/contest_report.html
-msgid "Tashqarida"
-msgstr "Away"
+msgid "Sahifadan chiqish"
+msgstr "Left page"
 
 #: templates/integrity/contest_report.html
 msgid "Paste"
@@ -10147,6 +10286,14 @@ msgstr ""
 #: templates/integrity/contest_report.html
 msgid "Oldin: DQ %(dq)s, bekor %(voided)s · %(played)s ta raund"
 msgstr "Before: DQ %(dq)s, voided %(voided)s · %(played)s rounds"
+
+#: templates/integrity/contest_report.html
+msgid "Ekran: %(n)s shubhali"
+msgstr "Screen: %(n)s suspicious"
+
+#: templates/integrity/contest_report.html
+msgid "· to‘xtatgan %(off)s, noto‘g‘ri ekran %(bad)s, 2-monitor %(multi)s"
+msgstr "· stopped %(off)s, wrong screen %(bad)s, 2nd monitor %(multi)s"
 
 #: templates/integrity/contest_report.html
 msgid "Tavsiya: %(c_open_problems)s ni bekor qilish"
@@ -10413,6 +10560,80 @@ msgstr "<b class=\"tabular\">%(rows)s</b> suspicious solutions"
 msgid ", <b class=\"tabular text-warn\">%(open)s</b> tasi ko‘rib chiqilmagan"
 msgstr ", <b class=\"tabular text-warn\">%(open)s</b> not reviewed"
 
+#: templates/integrity/recorder.html
+msgid "Ekran yozuvi"
+msgstr "Screen recording"
+
+#: templates/integrity/recorder.html templates/integrity/recorder.html
+msgid "Yozuv o‘chiq"
+msgstr "Not recording"
+
+#: templates/integrity/recorder.html
+msgid ""
+"«Ekranni ulashish»ni bosing va ochilgan oynada «Butun ekran» (Entire screen)"
+" ni tanlang. Oyna yoki varaq emas."
+msgstr ""
+"Press “Share screen” and pick “Entire screen” in the dialog that opens. Not "
+"a window or a tab."
+
+#: templates/integrity/recorder.html
+msgid "Ekranni ulashish"
+msgstr "Share screen"
+
+#: templates/integrity/recorder.html
+msgid ""
+"Bu oynani yopmang va kichraytirmang — musobaqa sahifasiga qayting. Yopilsa, "
+"masalalar yana yopiladi."
+msgstr ""
+"Don't close or minimize this window — go back to the contest page. If it "
+"closes, the problems lock again."
+
+#: templates/integrity/recorder.html
+msgid "Yozilmoqda"
+msgstr "Recording"
+
+#: templates/integrity/recorder.html
+msgid ""
+"Butun ekranni tanlang (Entire screen) — oyna yoki varaq yozuvi qabul "
+"qilinmaydi."
+msgstr "Pick your entire screen — a window or a tab is not accepted."
+
+#: templates/integrity/recorder.html
+msgid "Ulashish bekor qilindi. Masalalarni ko‘rish uchun ekranni ulashing."
+msgstr "Sharing was cancelled. Share your screen to see the problems."
+
+#: templates/integrity/recorder.html
+msgid "Ulashish to‘xtadi. Masalalar yopildi — qayta ulashing."
+msgstr "Sharing stopped. The problems are locked — share again."
+
+#: templates/integrity/recorder.html
+msgid ""
+"Kompyuterda ikkinchi monitor bor. Uni o‘chiring: yozuv faqat bitta ekranni "
+"ko‘rsatadi va bu hakamlarga yuborildi."
+msgstr ""
+"This computer has a second monitor. Turn it off: the recording shows only "
+"one screen, and this has been sent to the judges."
+
+#: templates/integrity/recorder.html
+msgid "Musobaqa vaqtingiz tugadi. Oynani yopishingiz mumkin."
+msgstr "Your contest time is over. You can close this window."
+
+#: templates/integrity/recorder.html
+msgid "Rasm yuborilmadi — internetni tekshiring."
+msgstr "The screenshot wasn't sent — check your internet."
+
+#: templates/integrity/recorder.html
+msgid ""
+"Ekran rasmi har 30 soniyada (boshqa oynada bo‘lsangiz har 10 soniyada) "
+"olinadi. Server rasmdagi yozuvlarni o‘qiydi: toza rasmlar darhol "
+"o‘chiriladi, faqat shubhalilari hakamlar uchun %(keep_days)s kun saqlanadi. "
+"Ovoz va kamera yozilmaydi."
+msgstr ""
+"A screenshot is taken every 30 seconds (every 10 seconds while you are in "
+"another window). The server reads the text on it: clean ones are deleted at "
+"once, only suspicious ones are kept for the judges for %(keep_days)s days. "
+"No sound or camera is recorded."
+
 #: templates/integrity/replay.html
 msgid "Kod qanday yozilgan"
 msgstr "How the code was written"
@@ -10535,6 +10756,10 @@ msgid "Yuborilgan sahifa"
 msgstr "Page it was sent from"
 
 #: templates/integrity/reports.html
+msgid "Ekran tekshiruvi"
+msgstr "Screen check"
+
+#: templates/integrity/reports.html
 msgid "Javob (yuboruvchiga ko‘rinadi)"
 msgstr "Reply (visible to the sender)"
 
@@ -10553,6 +10778,70 @@ msgstr "%(open_count)s open. The open ones are on top."
 #: templates/integrity/reports.html
 msgid "Javob: %(r_outcome)s"
 msgstr "Reply: %(r_outcome)s"
+
+#: templates/integrity/screen.html
+msgid ""
+"Faqat shubhali va tashqarida olingan rasmlar saqlanadi. Shubhali — rasmdagi "
+"yozuvda AI, yechim sayti, messenjer yoki masofaviy boshqaruv nomi o‘qilgan. "
+"Bu maslahat, hukm emas: rasmni o‘zingiz ko‘ring."
+msgstr ""
+"Only suspicious screenshots and those taken while away are kept. Suspicious:"
+" the name of an AI, a solutions site, a messenger or a remote-control tool "
+"was read in it. A hint, not a verdict: look at the picture yourself."
+
+#: templates/integrity/screen.html
+msgid "Hamma ishtirokchilar"
+msgstr "All participants"
+
+#: templates/integrity/screen.html
+msgid "yozuv boshlandi"
+msgstr "recording started"
+
+#: templates/integrity/screen.html
+msgid "yozuv to‘xtadi"
+msgstr "recording stopped"
+
+#: templates/integrity/screen.html
+msgid "butun ekran emas"
+msgstr "not the entire screen"
+
+#: templates/integrity/screen.html
+msgid "ikkinchi monitor"
+msgstr "second monitor"
+
+#: templates/integrity/screen.html
+msgid "Saqlangan rasm yo‘q: hammasi toza edi."
+msgstr "No pictures kept: all were clean."
+
+#: templates/integrity/screen.html
+msgid ""
+"<b>Hali rasm yo‘q</b>Ishtirokchilar yozuvni yoqqanda shu yerda chiqadi."
+msgstr ""
+"<b>No screenshots yet</b>They appear here once participants start recording."
+
+#: templates/integrity/screen.html
+msgid "%(contest_title)s — Ekran rasmlari"
+msgstr "%(contest_title)s — Screenshots"
+
+#: templates/integrity/screen.html
+msgid "%(n)s ta rasm · %(first)s–%(last)s (%(minutes)s daq)"
+msgstr "%(n)s screenshots · %(first)s–%(last)s (%(minutes)s min)"
+
+#: templates/integrity/screen.html
+msgid "%(gaps)s ta uzilish, jami %(gap_s)s s"
+msgstr "%(gaps)s breaks, %(gap_s)s s in total"
+
+#: templates/integrity/screen.html
+msgid "%(s)s shubhali"
+msgstr "%(s)s suspicious"
+
+#: templates/integrity/screen.html
+msgid "Ekran %(t)s"
+msgstr "Screen %(t)s"
+
+#: templates/integrity/screen.html
+msgid "%(label)s masala"
+msgstr "Problem %(label)s"
 
 #: templates/learn/_plan_strip.html
 msgid "Kursdan yechilgan masalalar"
@@ -11314,6 +11603,29 @@ msgid "Faqat shu prefiksli IP dan yuborish mumkin, masalan sinf tarmog‘i."
 msgstr ""
 "Submitting is only allowed from an IP with this prefix, for example a "
 "classroom network."
+
+#: templates/moderation/contest_form.html
+msgid "Faqat davlat (ixtiyoriy)"
+msgstr "Country only (optional)"
+
+#: templates/moderation/contest_form.html
+msgid ""
+"Tanlansa, faqat profilida shu davlat ko‘rsatilganlar yozila oladi va yubora "
+"oladi."
+msgstr ""
+"If set, only users whose profile shows this country can register and submit."
+
+#: templates/moderation/contest_form.html
+msgid ""
+"Ishtirokchi butun ekranini ulashadi; ulashmaguncha masalalar va yuborish "
+"yopiq. Ekran rasmlari serverda o‘qiladi: AI, yechim sayti yoki messenjer "
+"ko‘rinsa ishtirokchi ogohlantiriladi va sizga avtomatik shikoyat keladi. "
+"Faqat kompyuterda ishlaydi."
+msgstr ""
+"Participants share their entire screen; until they do, the problems and "
+"submitting stay locked. Screenshots are read on the server: if an AI, a "
+"solutions site or a messenger shows up, the participant is warned and you "
+"get an automatic report. Works on computers only."
 
 #: templates/moderation/contest_form.html
 msgid "Shaxsiy vaqt (daqiqa)"
@@ -13263,14 +13575,6 @@ msgstr "Solve today and your streak becomes <b>%(ds_streak)s</b> days."
 #: templates/problems/_daily_card.html
 msgid "Eng uzuni <b>%(ds_best)s</b> kun."
 msgstr "Longest: <b>%(ds_best)s</b> days."
-
-#: templates/problems/_daily_card.html
-msgid ""
-"«%(ds_next_badge_name)s» nishoniga yana <b>%(ds_next_badge_left)s</b> kun "
-"ketma-ket yechish kerak."
-msgstr ""
-"<b>%(ds_next_badge_left)s</b> more days in a row for the "
-"“%(ds_next_badge_name)s” badge."
 
 #: templates/problems/_difficulty.html
 msgid "%(p_get_difficulty_display)s, reyting %(p_rating)s"
