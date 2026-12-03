@@ -87,7 +87,7 @@ the server looks for: this window is on the screen it reads.{% endcomment %}
       if (!stream) return;
       const src = await grab(stream.getVideoTracks()[0]);
       const w = src.width || src.videoWidth, h = src.height || src.videoHeight;
-      if (!w || !h) return;
+      if (!w || !h) throw new Error("no frame yet");
       const k = Math.min(1, 1600 / w), c = document.createElement("canvas");
       c.width = Math.round(w * k);
       c.height = Math.round(h * k);
@@ -128,7 +128,7 @@ the server looks for: this window is on the screen it reads.{% endcomment %}
     }
     async function tick() {
       timer = null;
-      try { await shoot(); } catch {}
+      try { await shoot(); } catch { timer = setTimeout(tick, 2000); return; }  // the stream is not ready yet: try again soon
       schedule(true);
     }
     function stop() {

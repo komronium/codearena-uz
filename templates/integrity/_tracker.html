@@ -282,6 +282,7 @@ removing this cover by hand gains nothing.{% endcomment %}
   .ca-rec-card { max-width: 30rem; width: 100%; text-align: center; }
   .ca-rec-pill { position: fixed; right: 1rem; bottom: 1rem; z-index: 55; display: inline-flex; align-items: center; gap: .4rem;
                  padding: .3rem .7rem; border-radius: 999px; font-size: .8rem; background: rgb(var(--ca-surface-rgb, 255 255 255)); border: 1px solid rgb(127 127 127 / .3); }
+  .ca-rec-pill[hidden] { display: none; }
   .ca-rec-pill i { width: .55rem; height: .55rem; border-radius: 999px; background: #d4342c; display: inline-block; }
 </style>
 <div id="ca-rec-gate" class="ca-rec-gate" role="dialog" aria-modal="true" aria-labelledby="ca-rec-title" hidden>
