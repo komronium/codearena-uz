@@ -149,7 +149,8 @@ def screen_gallery(request, pk):
         r["minutes"] = int((r["last"] - r["first"]).total_seconds() // 60)
         # nothing to look at: no suspicious frame, no break, never stopped, no second monitor (a wrong pick that was
         # put right is only confusion)
-        if r["kept"] or r["gaps"] or any(e["kind"] in ("rec_off", "rec_multi") for e in r["events"]) or only:
+        if r["kept"] or r["gaps"] or any(e["kind"] == "rec_multi" or (e["kind"] == "rec_off" and not e["resumed"])
+                                         for e in r["events"]) or only:
             rows.append(r)
         else:
             clean.append(r)
@@ -163,7 +164,12 @@ def _rec_events(evs):
         if out and fe.kind == FocusEvent.Kind.REC_BAD and out[-1]["kind"] == FocusEvent.Kind.REC_BAD:
             out[-1]["n"] += 1
         else:
-            out.append({"kind": fe.kind, "at": fe.at, "n": 1})
+            out.append({"kind": fe.kind, "at": fe.at, "n": 1, "resumed": False})
+    # a stop with a new start within FRESH_S is a short stop (a reloaded or re-shared recorder), nothing to look at
+    for i, e in enumerate(out):
+        if e["kind"] == FocusEvent.Kind.REC_OFF:
+            e["resumed"] = any(x["kind"] == FocusEvent.Kind.REC_ON and 0 <= (x["at"] - e["at"]).total_seconds()
+                               <= screen.FRESH_S for x in out[i + 1:])
     return out
 
 

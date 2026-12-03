@@ -288,10 +288,11 @@ removing this cover by hand gains nothing.{% endcomment %}
 <div id="ca-rec-gate" class="ca-rec-gate" role="dialog" aria-modal="true" aria-labelledby="ca-rec-title" hidden>
   <div class="ca-box ca-rec-card px-6 pb-6 pt-7">
     <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-warn-soft text-warn"><i data-lucide="monitor" class="lu !h-6 !w-6" aria-hidden="true"></i></span>
-    <h2 id="ca-rec-title" class="text-lg font-semibold">{% trans "Bu raundda ekran yozuvi majburiy" %}</h2>
+    <h2 id="ca-rec-title" class="text-lg font-semibold"><span data-rec-start>{% trans "Bu raundda ekran yozuvi majburiy" %}</span><span data-rec-stopped hidden>{% trans "Ekran yozuvi to‘xtadi" %}</span></h2>
+    <p class="mt-2 text-sm text-bad" data-rec-stopped hidden>{% trans "Ulashish o‘chdi, shuning uchun masalalar yopildi. Pastdagi tugmani bosing va yozuv oynasida «Ekranni ulashish»ni qayta bosib, «Butun ekran»ni tanlang." %}</p>
     <p class="mt-2 text-sm text-mute" data-rec-ok>{% trans "Yozuv oynasini oching va «Butun ekran»ni ulashing. Masalalar va yuborish shundan keyin ochiladi. Oynani musobaqa tugaguncha yopmang." %}</p>
     <p class="mt-2 text-sm text-bad" data-rec-no hidden>{% trans "Bu brauzer ekranni ulasha olmaydi. Kompyuterda Chrome, Edge yoki Firefox bilan kiring." %}</p>
-    <button type="button" class="ca-btn ca-btn-primary mt-5 w-full" data-rec-open>{% trans "Yozuv oynasini ochish" %}</button>
+    <button type="button" class="ca-btn ca-btn-primary mt-5 w-full" data-rec-open><span data-rec-start>{% trans "Yozuv oynasini ochish" %}</span><span data-rec-stopped hidden>{% trans "Yozuvni qayta yoqish" %}</span></button>
     <p class="mt-3 text-xs text-mute">{% blocktrans %}Ekran rasmi har 30 soniyada (boshqa oynada bo‘lsangiz har 10 soniyada) olinadi va serverda tekshiriladi. Shubhali bo‘lmaganlari darhol o‘chiriladi.{% endblocktrans %}</p>
   </div>
 </div>
@@ -318,10 +319,15 @@ removing this cover by hand gains nothing.{% endcomment %}
     }
     const ch = new BroadcastChannel(`ca-rec-${contestId}`);
     const pageId = (crypto.randomUUID && crypto.randomUUID()) || String(Math.random());
-    let lastRec = 0, checked = false;
+    let lastRec = 0, checked = false, wasOn = false;
     const tell = () => ch.postMessage({ type: "page", id: pageId, problemId, focused: document.hasFocus() && !document.hidden });
     function show() {
       const on = Date.now() - lastRec < 5000;
+      if (on) wasOn = true;
+      const stopped = !on && wasOn;  // it ran on this page and stopped: say so, not "recording is required"
+      gate.querySelectorAll("[data-rec-stopped]").forEach((el) => { el.hidden = !stopped; });
+      gate.querySelectorAll("[data-rec-start]").forEach((el) => { el.hidden = stopped; });
+      gate.querySelector("[data-rec-ok]").hidden = stopped;
       if (checked || on) { gate.hidden = on; pill.hidden = !on; document.documentElement.classList.toggle("ca-rec-locked", !on); }
     }
     ch.onmessage = (e) => {
@@ -335,8 +341,13 @@ removing this cover by hand gains nothing.{% endcomment %}
       }
     };
     gate.querySelector("[data-rec-open]").addEventListener("click", () => {
-      const w = window.open("{% url 'integrity:recorder' contest.pk %}", `ca-rec-${contestId}`, "popup,width=460,height=420");
-      if (w) w.focus();
+      // an open recorder is only brought to the front: loading its address again would reload it and end the share
+      const w = window.open("", `ca-rec-${contestId}`, "popup,width=460,height=420");
+      if (!w) return;
+      let fresh = true;
+      try { fresh = w.location.href === "about:blank"; } catch {}
+      if (fresh) w.location.href = "{% url 'integrity:recorder' contest.pk %}";
+      w.focus();
     });
     ch.postMessage({ type: "ping" });
     tell();

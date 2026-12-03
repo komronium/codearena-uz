@@ -1249,7 +1249,11 @@ def test_gallery_folds_clean_participants_and_groups_wrong_picks(client, rec_wor
     r = client.get(reverse("integrity:screen", args=[c.pk]))
     assert r.context["rows"] == [] and [x["user"] for x in r.context["clean"]] == [u]
     assert [(e["kind"], e["n"]) for e in r.context["clean"][0]["events"]] == [("rec_bad", 6), ("rec_on", 1)]
-    FocusEvent.objects.create(user=u, contest=c, kind="rec_off")  # stopped sharing: worth a look
+    FocusEvent.objects.create(user=u, contest=c, kind="rec_off")  # stopped and started again at once: still clean
+    FocusEvent.objects.create(user=u, contest=c, kind="rec_on")
+    r = client.get(reverse("integrity:screen", args=[c.pk]))
+    assert r.context["rows"] == [] and r.context["clean"][0]["events"][2]["resumed"]
+    FocusEvent.objects.create(user=u, contest=c, kind="rec_off")  # stopped and never started again: worth a look
     r = client.get(reverse("integrity:screen", args=[c.pk]))
     assert [x["user"] for x in r.context["rows"]] == [u] and r.context["clean"] == []
 
